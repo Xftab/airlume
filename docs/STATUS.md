@@ -4,6 +4,8 @@ _Last updated: 20 November 2026_
 
 ## Where we are
 
+**1 Dec - nearest-station rule covers Lahore's OpenStreetMap places.** Run `scripts\fetch_areas.py` once (without it nothing changes), then `test`, restart the app, then `save`. 415 tests passed, 1 skipped, in Claude's copy. Plan PDF not rebuilt. Open: decide how Experiment A treats the longer list before the freeze.
+
 **20 Nov, evening - Experiment A started (typed form against Python code against SQL, English and Roman Urdu).** Protocol fixed before any run (`docs/research/expA-protocol-2026-11-20.md`). Harness `airlume/eval/expA/` and `scripts\expA_run.py`, with a sandbox for the code and SQL arms (offline only; the app never runs model code). 51-item trick set, development only. 411 tests pass, 1 skipped. Two answer-layer fixes: CAMS model values no longer reach answers as measurements (Lahore said 182 where the EPA measured 221), and a named city with no reading now says so instead of naming the worst city. Development run with the rule-based router: 19 of 51 (a floor, not a result).
 Next, Week 2 (27 Nov to 3 Dec): make the Google Form from `docs/benchmark/expA-question-form.md` and share it [ethics requirement and contact email: confirm]; decide the three open app defects (stale "right now" readings, zero-hour counts, Lahore against yesterday); pilot the code and SQL prompts on the trick set, then freeze all prompts; choose the free plan (about 11 days per model) or the Developer plan (about USD 1 for both models) [Aftab and Dr Rimsha]; confirm the official submission date. Run `test`, then `save ExpAWeek1`.
 

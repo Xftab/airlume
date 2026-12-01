@@ -2,6 +2,13 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 1 December 2026: all Lahore place names for the nearest-station rule
+- **Why.** "Mulghalpura ke hawa kese hai?" was answered "I don't know that area": only a hand-written list of neighbourhoods was recognised. Aftab asked for every area to be added.
+- **What.** `scripts/fetch_areas.py` saves the named places of Lahore District from OpenStreetMap (ODbL) to `data/registry/lahore_areas_osm.csv`; `Registry.match_station` uses them after station names and the old list. A close spelling is accepted at 0.88 and the note says what it was read as. Beyond 5 km the note warns that the station may not represent the area. No value is estimated; the reading is still the station's.
+- **Limits.** Only places OpenStreetMap has, in Latin script, Lahore only; "every area" cannot be guaranteed. Station readings stand in for places that may differ.
+- **Experiment A.** `KNOWN_AREAS` is unchanged, but the form arm now resolves more places than the code and SQL arms are told about. See the protocol's amendment log; decide before the freeze.
+- **Tests.** 415 passed, 1 skipped, on the GitHub copy of 1 Dec with these changes (not on the laptop).
+
 ## 20 November 2026 (evening): Experiment A started: protocol, harness, sandbox, two answer fixes
 - **Why.** The afternoon's review found one novelty within reach in the 38 days to about 28 Dec: compare the typed form with Python code (the VayuChat pattern) and text-to-SQL on the same data and models, in English and Roman Urdu, and measure invented numbers and attempted disallowed actions. Aftab asked to start it.
 - **Protocol first.** `docs/research/expA-protocol-2026-11-20.md`, written before any scored run: hypotheses H1 to H4, the three arms, the same information for every arm (one table fixes what every time word means), frozen snapshots with hashes, two annotators writing executable gold calls, scoring rules, Wilson, exact McNemar and Newcombe statistics with Holm over the two primary comparisons, sample sizes (124 pairs if 16% are discordant, 155 if 20%), budget, freeze rules, threats and a six-week timeline. Changes from now on go to its amendment log.

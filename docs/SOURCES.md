@@ -12,3 +12,6 @@
 | US EPA Technical Assistance Document | AQI breakpoints | Public domain | `airlume/aqi.py` | — |
 | WorldPop | Pakistan 1 km population grid, 2025 (`pak_pop_2025_UC_1km_R2024B_UA_v1.tif`) | **CC BY 4.0** | Cut to Lahore once by `scripts/extract_population.py`; drives population coverage (2.6) and station placement (4.5). Raw raster git-ignored; the 72 KB derived CSV is committed | "Population data: WorldPop (www.worldpop.org), CC BY 4.0" |
 | OpenStreetMap, via Geofabrik Pakistan extract | Water, aerodrome and military polygons; major roads; industrial land use | **ODbL**, attribution required | Cut to Lahore once by `scripts/extract_landuse.py`; excludes unsiteable cells and scores source proximity (4.5). Raw `.osm.pbf` git-ignored; the 103 KB derived CSV is committed | "Land use: © OpenStreetMap contributors, ODbL" |
+
+## Lahore place names (added 1 December 2026)
+OpenStreetMap contributors, Open Database Licence, fetched through the Overpass API by `scripts/fetch_areas.py`. Used only to choose the nearest station.

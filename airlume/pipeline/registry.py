@@ -79,6 +79,27 @@ class City:
     notes: str
 
 
+# The full list of Lahore places, from OpenStreetMap (ODbL), written by
+# scripts/fetch_areas.py. Added 1 Dec 2026. KNOWN_AREAS above stays as it was
+# (Experiment A reads it); these names are only used by match_station below.
+OSM_AREAS_FILE = REGISTRY_DIR / "lahore_areas_osm.csv"
+
+# Above this distance the note warns that the station may not represent the area.
+FAR_KM = 5.0
+
+
+def _area_key(name: str) -> str:
+    return " ".join(name.lower().replace("-", " ").split())
+
+
+def load_osm_areas(path: Path = OSM_AREAS_FILE) -> dict[str, tuple[float, float]]:
+    """{normalised name: (lat, lon)}; empty when the file has not been fetched."""
+    if not path.exists():
+        return {}
+    with open(path, newline="", encoding="utf-8") as f:
+        return {_area_key(r["name"]): (float(r["lat"]), float(r["lon"])) for r in csv.DictReader(f)}
+
+
 def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     r = 6371.0
     p1, p2 = math.radians(lat1), math.radians(lat2)
@@ -89,7 +110,9 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 class Registry:
-    def __init__(self, stations: list[Station], cities: list[City]):
+    def __init__(self, stations: list[Station], cities: list[City],
+                 osm_areas: dict[str, tuple[float, float]] | None = None):
+        self.osm_areas = osm_areas or {}
         self.stations = stations
         self.cities = cities
         self._city_by_name = {c.name.lower(): c for c in cities}
@@ -129,7 +152,7 @@ class Registry:
                 )
                 for r in csv.DictReader(f)
             ]
-        return cls(stations, cities)
+        return cls(stations, cities, load_osm_areas(directory / OSM_AREAS_FILE.name))
 
     # --- cities ---
     CITY_ALIASES = {
@@ -169,6 +192,12 @@ class Registry:
         if not stations:
             return None
         names = [s.name for s in stations]
+        # 0. exact name of a listed place that is not part of a station name, so that
+        #    fuzzy station matching below cannot capture it
+        osm = self.osm_areas if city_id == "PB-LHE" else {}
+        if (a in osm and a not in KNOWN_AREAS
+                and not any(a in n.lower() or n.lower() in a for n in names)):
+            return self._nearest(area, osm[a], stations)
         # 1. direct / fuzzy station name
         m = get_close_matches(a, [n.lower() for n in names], n=1, cutoff=0.7)
         if m:
@@ -189,12 +218,24 @@ class Registry:
                 km = get_close_matches(key, list(KNOWN_AREAS), n=1, cutoff=0.75)
                 key = km[0] if km else ""
         if key:
-            lat, lon = KNOWN_AREAS[key]
-            best = min(stations, key=lambda s: haversine_km(lat, lon, s.lat, s.lon))
-            d = haversine_km(lat, lon, best.lat, best.lon)
-            note = (
-                f"'{area}' has no station of its own; showing the nearest one, "
-                f"{best.name}, about {d:.1f} km away."
-            )
-            return best.station_id, note
+            return self._nearest(area, KNOWN_AREAS[key], stations)
+        # 4. a close spelling of an OpenStreetMap name ("Mulghalpura"). The cutoff is
+        #    stricter than above because the list is long and names resemble each other.
+        km = get_close_matches(a, list(osm), n=1, cutoff=0.88)
+        if km:
+            return self._nearest(f"{area} (read as {km[0].title()})", osm[km[0]], stations)
         return None
+
+    @staticmethod
+    def _nearest(area: str, point: tuple[float, float],
+                 stations: list[Station]) -> tuple[str, str]:
+        lat, lon = point
+        best = min(stations, key=lambda s: haversine_km(lat, lon, s.lat, s.lon))
+        d = haversine_km(lat, lon, best.lat, best.lon)
+        note = (
+            f"'{area}' has no station of its own; showing the nearest one, "
+            f"{best.name}, about {d:.1f} km away."
+        )
+        if d > FAR_KM:
+            note += " That is far, so the air in your area may be quite different."
+        return best.station_id, note

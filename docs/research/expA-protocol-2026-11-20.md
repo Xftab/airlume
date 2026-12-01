@@ -277,3 +277,5 @@ Generation is resumable either way (`generate` skips cached items).
 ## Amendment log
 
 - 20 Nov 2026: protocol written; development run with the rule-based router only (no model).
+
+- 1 Dec 2026 (before the freeze): the app's nearest-station rule now also resolves OpenStreetMap place names (`data/registry/lahore_areas_osm.csv`). The code and SQL arms are still given only the table `areas` (KNOWN_AREAS). Open: give them the same list, or restrict scored items to places in `areas`. Decide before prompts are frozen.

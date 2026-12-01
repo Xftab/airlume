@@ -305,6 +305,8 @@ Relative dates are resolved by code, never by the model: models are unreliable a
 
 \newpage
 
+**Update, 1 December 2026.** The rule now also covers the named places of Lahore District from OpenStreetMap (`scripts/fetch_areas.py`). Beyond 5 km the answer warns that the station may not represent the area. No value is estimated for the place itself.
+
 # Part D --- Phased Build Plan
 
 The build runs **10 weeks, 13 October -- 21 December 2026**, in eight phases. Each sub-phase lists its tasks, what it produces, and the exit criterion that must be true before moving on. Phases overlap slightly where work is independent.
