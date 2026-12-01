@@ -1,0 +1,9 @@
+city_id,issued_at,target_ts,aqi,source
+PB-LHE,2026-12-01T02:00:00Z,2026-12-01T03:00:00Z,436,punjab_epa_forecast
+PB-LHE,2026-12-01T02:00:00Z,2026-12-01T04:00:00Z,434,punjab_epa_forecast
+PB-LHE,2026-12-01T02:00:00Z,2026-12-01T05:00:00Z,451,punjab_epa_forecast
+PB-LHE,2026-12-01T02:00:00Z,2026-12-01T06:00:00Z,390,punjab_epa_forecast
+PB-LHE,2026-12-01T02:00:00Z,2026-12-01T07:00:00Z,329,punjab_epa_forecast
+PB-LHE,2026-12-01T02:00:00Z,2026-12-01T08:00:00Z,323,punjab_epa_forecast
+PB-LHE,2026-12-01T02:00:00Z,2026-12-01T09:00:00Z,276,punjab_epa_forecast
+PB-LHE,2026-12-01T02:00:00Z,2026-12-01T10:00:00Z,251,punjab_epa_forecast
