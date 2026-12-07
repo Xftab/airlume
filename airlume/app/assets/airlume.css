@@ -1,9 +1,11 @@
-/* Airlume interface, 17 Nov 2026: cool white surfaces, navy ink, one blue accent.
+/* Airlume interface, design system v1 (3 Dec 2026): cool white surfaces, navy ink, one blue accent.
  *
  * One static stylesheet, read from disk by the app and passed to st.html(Path).
  * No user text, model text or data value is ever interpolated into it, and
  * st.html sanitises the markup and ignores JavaScript. It does not use
  * unsafe_allow_html (tests/test_security.py still allows exactly one use, the header).
+ * It loads nothing from the network: fonts are a stack of faces that are already
+ * installed (Inter first when present, then the system UI face).
  *
  * Colour rules
  *  - Colour means one of two things. An AQI band colour means "this is how the air
@@ -11,135 +13,255 @@
  *    the accent is outside the AQI hue family on purpose.
  *  - Band colours are the official Punjab EPA table (airlume/aqi.py) and are never
  *    changed here. tests/test_ui.py checks every hex below against that table.
- *  - No text is ever set in a band colour: five of the seven fail 3:1 on white. A
- *    band is shown as a fill (bar, chip, edge) with its name written out beside it,
- *    so the meaning never rests on colour alone.
+ *  - No text is ever set in a band colour: six of the seven fail 3:1 on white. A
+ *    band is shown as a fill (bar, chip, edge) with its name written out beside it
+ *    and a 7-pip level glyph, so the meaning never rests on colour alone. Text on a
+ *    band fill is ink on six bands and white on Hazardous (best contrast, >= 5.6:1).
+ *
+ * Contents: tokens, page, type, header, sidebar, inputs, buttons and chips, radios,
+ * tabs, metrics, band hooks and tiles, answer card, alerts, expander, tables, charts,
+ * maps, sliders, component classes (.al-*), Urdu / RTL, motion, contrast, phone.
  */
 
 :root {
+  /* neutrals */
   --bg: #F4F6FA;
+  --canvas: #F4F6FA;
   --surface: #FFFFFF;
-  --ink: #0F1B2D;
-  --ink-soft: #475467;      /* 7.5:1 on white, 6.9:1 on the page background */
-  --line: #DCE3ED;
-  --line-strong: #C3CEDD;
-  --accent: #2457C5;        /* 6.4:1 on white: controls, focus, links */
-  --accent-deep: #1B3F94;
+  --surface-2: #F1F4F9;
+  --panel: #F1F4F9;            /* quiet inner panel: the "what to do" box */
+  --ink: #0F1B2D;              /* 16.9:1 on white */
+  --ink-2: #344054;            /* 10.5:1 */
+  --ink-soft: #475467;         /* 7.7:1 on white, 7.1:1 on the page */
+  --ink-muted: #667085;        /* 4.97:1 on white, 4.6:1 on the page: captions, 12 px minimum */
+  --line: #DCE3ED;             /* decorative borders only: meaning never depends on it */
+  --line-strong: #C3CEDD;      /* dividers and table rules, not control boundaries */
+  --control-border: #738095;   /* input, select and switch boundaries: 4.0:1 on white */
+  --accent: #2457C5;           /* 6.47:1 on white: controls, focus, links */
+  --accent-deep: #1B3F94;      /* 9.6:1 */
   --accent-tint: #E8EEFB;
-  --panel: #F1F4F9;         /* quiet inner panel: the "what to do" box */
-  --radius: 16px;
-  --radius-sm: 12px;
-  --shadow: 0 1px 2px rgba(15, 27, 45, 0.06), 0 8px 22px rgba(15, 27, 45, 0.06);
-  --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.08);
-  --ring: 0 0 0 3px rgba(36, 87, 197, 0.28);
-  --band: var(--line-strong);   /* overridden by the band hooks below */
-  --band-ink: #0F1B2D;          /* text on a band-coloured chip */
+  --map-ground: #E9EDF2;
+  --band: var(--line-strong);  /* overridden by the band hooks below */
+  --band-ink: #0F1B2D;         /* text on a band-coloured chip */
+
+  /* type */
+  --font: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-ur: "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, "Arial Unicode MS", sans-serif;
+  --font-ur-answer: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", "Segoe UI", Tahoma, serif;
+  --fs-display: 3.5rem;        /* 56 */
+  --fs-h1: 2.5rem;             /* 40 */
+  --fs-h2: 1.75rem;            /* 28 */
+  --fs-h3: 1.375rem;           /* 22 */
+  --fs-lead: 1.125rem;         /* 18 */
+  --fs-body: 1rem;             /* 16 */
+  --fs-table: 0.875rem;        /* 14 */
+  --fs-caption: 0.875rem;      /* 14 */
+  --fs-overline: 0.75rem;      /* 12: the floor, nothing is smaller */
+  --lh-tight: 1.1;
+  --lh-body: 1.5;
+  --lh-ur: 1.7;
+  --lh-ur-answer: 2.2;
+
+  /* elevation: ink-tinted, two layers each */
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgba(15, 27, 45, 0.06), 0 1px 1px rgba(15, 27, 45, 0.04);
+  --elev-2: 0 2px 4px rgba(15, 27, 45, 0.06), 0 8px 20px rgba(15, 27, 45, 0.08);
+  --elev-3: 0 4px 8px rgba(15, 27, 45, 0.08), 0 16px 40px rgba(15, 27, 45, 0.14);
+  --elev-4: 0 8px 16px rgba(15, 27, 45, 0.12), 0 24px 64px rgba(15, 27, 45, 0.20);
+  --shadow: var(--elev-2);
+  --shadow-sm: var(--elev-1);
+
+  /* shape */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-pill: 999px;
+  --radius: var(--r-md);
+  --radius-sm: var(--r-sm);
+
+  /* spacing, 4 px base */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --pad-card: 20px;
+  --gap-card: 24px;
+
+  /* focus: 2 px accent outline with a white gap, 6.47:1 on white */
+  --focus: 2px solid #2457C5;
+  --focus-gap: 0 0 0 4px #FFFFFF;
 }
 
 /* ------------------------------------------------------------------ page */
 [data-testid="stApp"],
 [data-testid="stAppViewContainer"],
-[data-testid="stMain"] { background: var(--bg); color: var(--ink); }
+[data-testid="stMain"] {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
 [data-testid="stHeader"] { background: transparent; }
 [data-testid="stAppDeployButton"] { display: none; }   /* local-only "Deploy" button */
-[data-testid="stMainBlockContainer"] { padding-top: 2.4rem; max-width: 1280px; }
+[data-testid="stMainBlockContainer"] {
+  padding-top: 2.4rem;
+  padding-left: var(--sp-6);
+  padding-right: var(--sp-6);
+  max-width: 1280px;
+}
 
-h1, h2, h3, h4 { color: var(--ink); letter-spacing: -0.015em; }
-h2 { font-weight: 700; margin-top: 0.4rem; }
-h3 { font-weight: 650; }
+/* ------------------------------------------------------------------ type */
+h1, h2, h3, h4 { color: var(--ink); font-family: var(--font); }
+h1 { font-size: var(--fs-h1); line-height: 1.19; font-weight: 800; letter-spacing: -0.025em; }
+h2 { font-size: var(--fs-h2); line-height: 1.22; font-weight: 700; letter-spacing: -0.02em; margin: 1.6rem 0 0.35rem; }
+h3 { font-size: var(--fs-h3); line-height: 1.32; font-weight: 700; letter-spacing: -0.015em; margin: 1.15rem 0 0.3rem; }
+h4 { font-size: var(--fs-body); line-height: 1.5; font-weight: 600; }
+p, li { line-height: var(--lh-body); }
+[data-testid="stMarkdownContainer"] > p { max-width: 86ch; }
 
 [data-testid="stCaptionContainer"],
-[data-testid="stCaptionContainer"] p { color: var(--ink-soft); opacity: 1; }
-a { color: var(--accent-deep); }
+[data-testid="stCaptionContainer"] p {
+  color: var(--ink-soft);
+  opacity: 1;
+  font-size: var(--fs-caption);
+  line-height: 1.55;
+  max-width: 78ch;
+}
+a { color: var(--accent-deep); text-underline-offset: 0.18em; }
+a:hover { color: var(--accent); }
 hr { border: 0; border-top: 1px solid var(--line); margin: 1.6rem 0; }
 
-/* ---------------------------------------------------------------- header */
-.al-head { display: flex; align-items: center; gap: 0.7rem; margin: 0; }
-.al-mark {
-  width: 34px; height: 34px; border-radius: 11px; flex: none;
-  background: linear-gradient(135deg, #2457C5 0%, #5B8DEF 100%);
-  box-shadow: var(--shadow-sm);
+/* Focus: one rule for everything keyboard-reachable (WCAG 2.4.7, 1.4.11). */
+a:focus-visible,
+summary:focus-visible,
+[role="tab"]:focus-visible,
+[data-testid^="stBaseButton"]:focus-visible,
+[data-testid="stRadioOption"]:has(input:focus-visible),
+[data-testid="stCheckbox"] label:has(input:focus-visible) {
+  outline: var(--focus);
+  outline-offset: 2px;
+  box-shadow: var(--focus-gap);
 }
-.al-head h1 { margin: 0; padding: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
-.al-tag { margin: 0.25rem 0 0 0; color: var(--ink-soft); font-size: 0.98rem; }
+
+/* ---------------------------------------------------------------- header */
+.al-head { display: flex; align-items: center; gap: 0.75rem; margin: 0; }
+.al-mark {
+  width: 36px; height: 36px; border-radius: var(--r-sm); flex: none;
+  background: linear-gradient(135deg, #1B3F94 0%, #2457C5 100%);
+  box-shadow: var(--elev-1);
+}
+.al-head h1 { margin: 0; padding: 0; font-size: var(--fs-h1); font-weight: 800; letter-spacing: -0.025em; }
+.al-tag { margin: 0.25rem 0 0 0; color: var(--ink-soft); font-size: 1rem; line-height: 1.5; }
 
 /* --------------------------------------------------------------- sidebar */
 [data-testid="stSidebar"] { background: var(--surface); border-right: 1px solid var(--line); }
-[data-testid="stSidebar"] [data-testid="stSidebarContent"] { background: transparent; }
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] { background: transparent; padding-top: var(--sp-2); }
 [data-testid="stSidebar"] h3 {
-  font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em;
-  color: var(--ink-soft); font-weight: 700;
+  font-size: var(--fs-overline); line-height: 1.33; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--ink-soft); font-weight: 700; margin-top: var(--sp-4);
 }
+[data-testid="stSidebar"] label p { font-size: var(--fs-table); font-weight: 600; color: var(--ink-2); }
 
-/* ------------------------------------------------------------ text fields */
+/* ------------------------------------------------------------ text fields
+ * Control borders use --control-border (4.0:1), not the decorative --line-strong. */
 [data-testid="stTextInputRootElement"],
 [data-testid="stNumberInputContainer"] {
   background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
 }
 [data-testid="stTextInputRootElement"] input,
-[data-testid="stNumberInputContainer"] input { background: transparent; color: var(--ink); }
+[data-testid="stNumberInputContainer"] input { background: transparent; color: var(--ink); font-family: var(--font); }
 [data-testid="stTextInputRootElement"] input::placeholder { color: var(--ink-soft); opacity: 1; }
 [data-testid="stTextInputRootElement"]:focus-within,
-[data-testid="stNumberInputContainer"]:focus-within {
+[data-testid="stNumberInputContainer"]:focus-within,
+[data-testid="stSelectbox"] [role="group"]:focus-within {
   border-color: var(--accent);
-  box-shadow: var(--ring);
+  outline: var(--focus);
+  outline-offset: 2px;
+  box-shadow: var(--focus-gap);
 }
 /* The ask bar is the first thing on the page, so it is larger than any other field. */
-.st-key-ask [data-testid="stTextInputRootElement"] { min-height: 3.3rem; border-radius: 16px; box-shadow: var(--shadow); }
-.st-key-ask input { font-size: 1.12rem; padding-left: 1.1rem; }
+.st-key-ask [data-testid="stTextInputRootElement"] { min-height: 3.4rem; border-radius: var(--r-lg); box-shadow: var(--elev-2); }
+.st-key-ask input { font-size: 1.125rem; padding-left: 1.1rem; }
 
 [data-testid="stSelectbox"] [role="group"] {
   background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-sm);
+  box-shadow: var(--elev-1);
+  min-height: 2.5rem;
 }
 [data-testid="stSelectbox"] input { color: var(--ink); background: transparent; }
-[data-testid="stSelectbox"] [role="group"]:focus-within { border-color: var(--accent); box-shadow: var(--ring); }
 
 /* ---------------------------------------------------------------- buttons
- * Secondary buttons are also the example-question chips under the ask bar. */
+ * Secondary buttons are also the example-question chips under the ask bar.
+ * Targets are at least 40 px high (WCAG 2.5.8 asks 24). */
 [data-testid^="stBaseButton-secondary"] {
   background: var(--surface);
   color: var(--ink);
-  border: 1px solid var(--line-strong);
-  font-weight: 560;
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-pill);
+  font-family: var(--font);
+  font-weight: 600;
+  min-height: 2.5rem;
+  box-shadow: var(--elev-1);
+  transition: border-color 0.12s ease-out, color 0.12s ease-out, background 0.12s ease-out, box-shadow 0.12s ease-out;
 }
 [data-testid^="stBaseButton-secondary"]:hover {
-  color: var(--accent-deep); border-color: var(--accent); background: var(--accent-tint);
+  color: var(--accent-deep); border-color: var(--accent); background: var(--accent-tint); box-shadow: var(--elev-2);
 }
-[data-testid^="stBaseButton-secondary"]:focus-visible,
-[data-testid^="stBaseButton-secondary"]:focus { outline: none; box-shadow: var(--ring); }
+[data-testid^="stBaseButton-secondary"]:active { background: #D9E3F8; box-shadow: var(--elev-0); }
+[data-testid^="stBaseButton-secondary"]:disabled { color: var(--ink-muted); border-color: var(--line-strong); background: var(--surface-2); box-shadow: none; }
+[data-testid^="stBaseButton-primary"] {
+  background: var(--accent); color: #FFFFFF; border: 1px solid var(--accent-deep);
+  border-radius: var(--r-pill); font-weight: 600; min-height: 2.5rem; box-shadow: var(--elev-1);
+}
+[data-testid^="stBaseButton-primary"]:hover { background: var(--accent-deep); color: #FFFFFF; box-shadow: var(--elev-2); }
+
+/* Example-question chips: quieter than a button, still a 40 px target on a phone. */
 .st-key-chips [data-testid^="stBaseButton-secondary"] {
-  font-size: 0.9rem; font-weight: 500; color: var(--ink-soft);
-  min-height: 2.2rem; padding: 0.15rem 0.9rem; box-shadow: none;
+  font-size: var(--fs-table); font-weight: 500; color: var(--ink-2);
+  min-height: 2.25rem; padding: 0.15rem 0.95rem; box-shadow: var(--elev-1);
+  border-color: var(--line-strong); background: var(--surface);
 }
-.st-key-chips [data-testid^="stBaseButton-secondary"]:hover { color: var(--accent-deep); }
+.st-key-chips [data-testid^="stBaseButton-secondary"]:hover { color: var(--accent-deep); border-color: var(--accent); background: var(--accent-tint); }
+.st-key-chips [data-testid^="stBaseButton-secondary"] p { font-size: var(--fs-table); line-height: 1.43; }
 
 /* ---------------------------------------------------- toggles and radios */
 [data-testid="stCheckbox"] label:has(input[role="switch"]:checked) > div:first-of-type { background: var(--accent); }
-[data-testid="stRadioGroup"] { gap: 0.5rem; }
+[data-testid="stCheckbox"] label:has(input[role="switch"]:not(:checked)) > div:first-of-type { background: var(--control-border); }
+[data-testid="stRadioGroup"] { gap: var(--sp-2); }
 [data-testid="stRadioOption"] {
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--r-pill);
   padding: 0.25rem 0.95rem;
+  min-height: 2.25rem;
+  box-shadow: var(--elev-1);
 }
+[data-testid="stRadioOption"]:hover { border-color: var(--accent); background: var(--accent-tint); }
 [data-testid="stRadioOption"]:has(input:checked) {
-  background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); font-weight: 650;
+  background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); font-weight: 600;
 }
-[data-testid="stRadioOption"]:has(input:focus-visible) { box-shadow: var(--ring); }
 
 /* ----------------------------------------------------------------- tabs */
-[data-testid="stTabs"] [role="tablist"] { gap: 0.4rem; border-bottom: 1px solid var(--line); }
-[data-testid="stTab"] { color: var(--ink-soft); font-weight: 560; padding: 0.55rem 0.9rem; }
-[data-testid="stTab"]:hover { color: var(--ink); }
+[data-testid="stTabs"] [role="tablist"] { gap: var(--sp-2); border-bottom: 1px solid var(--line-strong); }
+[data-testid="stTab"] {
+  color: var(--ink-soft); font-weight: 600; padding: 0.6rem 0.9rem; min-height: 2.75rem;
+  border-radius: var(--r-xs) var(--r-xs) 0 0;
+}
+[data-testid="stTab"]:hover { color: var(--ink); background: var(--accent-tint); }
 [data-testid="stTab"][aria-selected="true"] { color: var(--accent-deep); font-weight: 700; }
-[data-testid="stTab"]:focus-visible { outline: none; box-shadow: var(--ring); border-radius: 8px; }
+[data-testid="stTab"] p { font-size: var(--fs-body); }
 
 /* --------------------------------------------------------------- metrics
  * A plain metric (Priority, Scenario, Coverage tabs) is a white card. Inside a
@@ -147,51 +269,61 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.6rem 0; }
 [data-testid="stMetric"] {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 0.9rem 1.1rem;
-  box-shadow: var(--shadow-sm);
+  border-radius: 20px;
+  padding: var(--sp-4) var(--pad-card);
+  box-shadow: 0 1px 2px rgba(15, 27, 45, 0.05), 0 10px 34px rgba(15, 27, 45, 0.10);
 }
-[data-testid="stMetricLabel"] { color: var(--ink-soft); }
-[data-testid="stMetricValue"] { color: var(--ink); font-weight: 750; letter-spacing: -0.02em; }
+[data-testid="stMetricLabel"],
+[data-testid="stMetricLabel"] p { color: var(--ink-soft); font-size: 0.9375rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.005em; }
+[data-testid="stMetricValue"] {
+  color: var(--ink); font-weight: 700; letter-spacing: -0.02em; line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums lining-nums;
+}
 [data-testid="stMetricDelta"],
-[data-testid="stMetricDelta"] * { background: transparent; color: var(--ink-soft) !important; }
+[data-testid="stMetricDelta"] * { background: transparent; color: var(--ink-soft) !important; font-size: var(--fs-caption); }
 [data-testid="stMetricDeltaIcon-Up"],
 [data-testid="stMetricDeltaIcon-Down"] { display: none; }
 
 /* ------------------------------------------------- band hooks and tiles
  * st.container(key="band-SLUG-ROLE") is given a class "st-key-band-SLUG-ROLE".
  * The slug comes from a fixed list in airlume/app/ui.py, never from text. */
-[class*="st-key-band-good-"]           { --band: #7FB069; --band-ink: #0F1B2D; }
-[class*="st-key-band-satisfactory-"]   { --band: #C7D66D; --band-ink: #0F1B2D; }
-[class*="st-key-band-moderate-"]       { --band: #E8A33D; --band-ink: #0F1B2D; }
-[class*="st-key-band-usg-"]            { --band: #EE9D52; --band-ink: #0F1B2D; }
-[class*="st-key-band-unhealthy-"]      { --band: #E0736A; --band-ink: #0F1B2D; }
-[class*="st-key-band-very-unhealthy-"] { --band: #C98FDB; --band-ink: #0F1B2D; }
-[class*="st-key-band-hazardous-"]      { --band: #8B3A62; --band-ink: #FFFFFF; }
+[class*="st-key-band-good-"]           { --band: #7FB069; --band-ink: #0F1B2D; --band-text: #52803D; }
+[class*="st-key-band-satisfactory-"]   { --band: #C7D66D; --band-ink: #0F1B2D; --band-text: #6D7B1A; }
+[class*="st-key-band-moderate-"]       { --band: #E8A33D; --band-ink: #0F1B2D; --band-text: #A36408; }
+[class*="st-key-band-usg-"]            { --band: #EE9D52; --band-ink: #0F1B2D; --band-text: #B65A05; }
+[class*="st-key-band-unhealthy-"]      { --band: #E0736A; --band-ink: #0F1B2D; --band-text: #DE2E1F; }
+[class*="st-key-band-very-unhealthy-"] { --band: #C98FDB; --band-ink: #0F1B2D; --band-text: #AE44CF; }
+[class*="st-key-band-hazardous-"]      { --band: #8B3A62; --band-ink: #FFFFFF; --band-text: #913462; }
 
 [class*="st-key-band-"][class*="-worst"],
 [class*="st-key-band-"][class*="-best"],
+[class*="st-key-band-"][class*="-estimate"],
 .st-key-plain-worst, .st-key-plain-best, .st-key-plain-reporting {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-top: 5px solid var(--band);
-  border-radius: var(--radius);
-  padding: 0.85rem 1.1rem 0.9rem;
-  box-shadow: var(--shadow-sm);
+  border-top: 6px solid var(--band);
+  border-radius: 20px;
+  padding: 1.15rem 1.4rem 1.25rem;
+  box-shadow: 0 1px 2px rgba(15, 27, 45, 0.05), 0 10px 34px rgba(15, 27, 45, 0.10);
 }
 [class*="st-key-band-"] [data-testid="stMetric"],
 [class*="st-key-plain-"] [data-testid="stMetric"] {
   background: none; border: 0; box-shadow: none; padding: 0;
 }
 [class*="st-key-band-"] [data-testid="stMetricValue"],
-[class*="st-key-plain-"] [data-testid="stMetricValue"] { font-size: 2.5rem; line-height: 1.1; }
+[class*="st-key-plain-"] [data-testid="stMetricValue"] {
+  font-size: 2.875rem; font-weight: 800; line-height: 1.04; letter-spacing: -0.03em;
+}
+[class*="st-key-band-"] [data-testid="stMetricValue"] { color: var(--band-text, var(--ink)); }
 /* The band name is a chip filled with the band colour, with its name written out. */
 [class*="st-key-band-"] [data-testid="stMetricDelta"] {
   display: inline-flex;
   background: var(--band);
+  border: 1px solid rgba(15, 27, 45, 0.12);
   border-radius: 999px;
-  padding: 2px 11px;
-  font-weight: 650;
+  padding: 5px 16px;
+  font-weight: 700;
+  font-size: 0.875rem;
 }
 [class*="st-key-band-"] [data-testid="stMetricDelta"],
 [class*="st-key-band-"] [data-testid="stMetricDelta"] * { color: var(--band-ink) !important; }
@@ -202,31 +334,31 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.6rem 0; }
   background: var(--surface);
   border: 1px solid var(--line);
   border-left: 7px solid var(--band, var(--accent));
-  border-radius: var(--radius);
-  padding: 1.15rem 1.4rem 1.2rem;
-  box-shadow: var(--shadow);
+  border-radius: var(--r-lg);
+  padding: 1.2rem 1.5rem 1.25rem;
+  box-shadow: var(--elev-2);
   margin: 0.4rem 0 0.2rem;
 }
 .st-key-plain-answer { --band: #2457C5; }
 [class*="st-key-band-"][class*="-answer"] [data-testid="stHeading"] h3,
 .st-key-plain-answer [data-testid="stHeading"] h3 {
-  font-size: 1.55rem; line-height: 1.28; font-weight: 720; margin: 0.15rem 0 0.35rem; padding: 0;
+  font-size: 1.5rem; line-height: 1.3; font-weight: 700; letter-spacing: -0.015em; margin: 0.15rem 0 0.4rem; padding: 0;
 }
 [class*="st-key-band-"][class*="-answer"] [data-testid="stCaptionContainer"],
 .st-key-plain-answer [data-testid="stCaptionContainer"] {
-  text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.74rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-overline); line-height: 1.33; font-weight: 700;
 }
 .st-key-advice-box {
-  background: var(--panel);
+  background: var(--surface-2);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  padding: 0.7rem 1rem 0.8rem;
+  border-radius: var(--r-sm);
+  padding: 0.75rem 1rem 0.85rem;
   margin-top: 0.5rem;
 }
 .st-key-advice-box [data-testid="stCaptionContainer"] {
-  text-transform: uppercase; letter-spacing: 0.07em; font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em; font-size: var(--fs-overline); line-height: 1.33; font-weight: 700;
 }
-.st-key-advice-box p { margin: 0; }
+.st-key-advice-box p { margin: 0; font-size: var(--fs-table); line-height: 1.5; }
 
 /* ---------------------------------------------------------------- alerts
  * One calm card for every kind; the edge bar tells the kinds apart. */
@@ -235,13 +367,13 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.6rem 0; }
   color: var(--ink);
   border: 1px solid var(--line);
   border-left: 5px solid var(--accent);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--r-sm);
+  box-shadow: var(--elev-1);
 }
 [data-testid="stAlert"] [data-testid="stAlertContainer"],
 [data-testid="stAlert"] [data-testid^="stAlertContent"] { background: transparent; color: var(--ink); }
 [data-testid="stAlert"] p, [data-testid="stAlert"] li { color: var(--ink); }
-[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) { border-left-color: var(--ink-soft); background: var(--panel); }
+[data-testid="stAlert"]:has([data-testid="stAlertContentWarning"]) { border-left-color: var(--ink-soft); background: var(--surface-2); }
 [data-testid="stAlert"]:has([data-testid="stAlertContentError"])   { border-left-color: var(--ink); }
 [data-testid="stAlert"]:has([data-testid="stAlertContentSuccess"]) { border-left-color: var(--accent-deep); }
 
@@ -249,47 +381,352 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 1.6rem 0; }
 [data-testid="stExpander"] details {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
 }
-[data-testid="stExpander"] summary { color: var(--ink); font-weight: 600; }
+[data-testid="stExpander"] summary { color: var(--ink); font-weight: 600; min-height: 2.75rem; border-radius: var(--r-md); }
+[data-testid="stExpander"] summary:hover { background: var(--surface-2); }
 
 /* -------------------------------------------------------- tables, charts */
-[data-testid="stDataFrame"] { border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+[data-testid="stDataFrame"] {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--surface);
+  font-size: var(--fs-table);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* The Altair chart frame. Title goes in a heading above, not inside the chart. */
 [data-testid="stVegaLiteChart"] {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
-  padding: 0.7rem 0.6rem 0.2rem;
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
+  padding: 0.75rem 0.75rem 0.25rem;
+  overflow: hidden;
 }
+[data-testid="stVegaLiteChart"] canvas,
+[data-testid="stVegaLiteChart"] svg { max-width: 100%; }
+/* Vega tooltip */
+#vg-tooltip-element {
+  font-family: var(--font) !important; font-size: var(--fs-overline) !important; line-height: 1.4;
+  color: var(--ink) !important; background: var(--surface) !important;
+  border: 1px solid var(--line-strong) !important; border-radius: var(--r-sm) !important;
+  box-shadow: var(--elev-3) !important; padding: var(--sp-2) var(--sp-3) !important;
+  font-variant-numeric: tabular-nums;
+}
+#vg-tooltip-element td.key { color: var(--ink-soft) !important; }
 
 /* ------------------------------------------------------------------ maps
- * The canvas is transparent when no basemap key is set, so this is the ground:
- * a pale blue-grey that the band colours stand out against. */
+ * pydeck frame. The canvas is transparent when no basemap is set, so the solid
+ * map ground sits under it (no gradient): band colours are the only saturated thing. */
 [data-testid="stDeckGlJsonChart"] {
-  background: linear-gradient(180deg, #EDF2F9 0%, #DCE5F1 100%);
+  position: relative;
+  background: var(--map-ground);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--r-lg);
+  box-shadow: var(--elev-1);
   overflow: hidden;
   padding: 0;
 }
 [data-testid="stDeckGlJsonChartZoomButton"] {
-  background: var(--surface); color: var(--ink); border-radius: 10px; box-shadow: var(--shadow-sm);
+  background: var(--surface); color: var(--ink); border-radius: var(--r-sm); box-shadow: var(--elev-2);
+  width: 36px; height: 36px; min-width: 36px; min-height: 36px;
+}
+.deckgl-tooltip, .deck-tooltip {
+  font-family: var(--font) !important; border-radius: var(--r-sm) !important; box-shadow: var(--elev-3) !important;
 }
 
 /* ---------------------------------------------------------------- sliders */
-[data-testid="stSlider"] [data-testid="stSliderThumbValue"] { color: var(--accent-deep); }
+[data-testid="stSlider"] [data-testid="stSliderThumbValue"] { color: var(--accent-deep); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------ component classes (.al-*)
+ * For markup built by code with st.html. Classes only, no inline data. */
+.al-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--elev-1);
+  padding: var(--pad-card);
+  color: var(--ink);
+  font-family: var(--font);
+}
+.al-card.al-flat { box-shadow: var(--elev-0); }
+.al-card.al-raised { box-shadow: var(--elev-2); border-radius: var(--r-lg); }
+.al-card.al-clickable { transition: transform 0.12s ease-out, box-shadow 0.12s ease-out; }
+.al-card.al-clickable:hover { transform: translateY(-1px); box-shadow: var(--elev-2); }
+.al-card.al-edge { border-top: 5px solid var(--band); }
+.al-card h3, .al-card .al-title { margin: 0 0 var(--sp-2); font-size: var(--fs-h3); line-height: 1.45; font-weight: 600; }
+.al-overline {
+  font-size: var(--fs-overline); line-height: 1.33; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft);
+}
+.al-muted { color: var(--ink-muted); font-size: var(--fs-caption); line-height: 1.4; }
+.al-soft { color: var(--ink-soft); }
+.al-num { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum" 1, "lnum" 1; }
+.al-display { font-size: var(--fs-display); line-height: 1; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums; }
+.al-lead { font-size: var(--fs-lead); line-height: 1.55; font-weight: 450; }
+.al-sr-only {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+}
+
+/* KPI tile: label, big number, small note. */
+.al-kpi {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  box-shadow: var(--elev-1); padding: var(--sp-4) var(--pad-card);
+  display: flex; flex-direction: column; gap: var(--sp-2);
+}
+.al-kpi .al-kpi-label { font-size: var(--fs-overline); line-height: 1.33; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+.al-kpi .al-kpi-value { font-size: 2.5rem; line-height: var(--lh-tight); font-weight: 700; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+.al-kpi .al-kpi-note { font-size: var(--fs-caption); line-height: 1.4; color: var(--ink-soft); }
+
+/* Pill: fill and name, 1 px inner edge. Add one .al-b-* class for a band. */
+.al-pill {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  min-height: 24px; padding: 2px 12px;
+  background: var(--band); color: var(--band-ink);
+  border: 1px solid rgba(15, 27, 45, 0.12);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-overline); line-height: 1.33; font-weight: 600; white-space: nowrap;
+  overflow: visible;
+}
+.al-pill.al-neutral { background: var(--surface-2); color: var(--ink-2); border-color: var(--line-strong); }
+
+/* Band classes: fill from the official table; text colour chosen for contrast
+ * (ink on six bands, white on Hazardous). Text is never set in the band colour. */
+.al-b-good           { --band: #7FB069; --band-ink: #0F1B2D; background: #7FB069; color: #0F1B2D; }
+.al-b-satisfactory   { --band: #C7D66D; --band-ink: #0F1B2D; background: #C7D66D; color: #0F1B2D; }
+.al-b-moderate       { --band: #E8A33D; --band-ink: #0F1B2D; background: #E8A33D; color: #0F1B2D; }
+.al-b-usg            { --band: #EE9D52; --band-ink: #0F1B2D; background: #EE9D52; color: #0F1B2D; }
+.al-b-unhealthy      { --band: #E0736A; --band-ink: #0F1B2D; background: #E0736A; color: #0F1B2D; }
+.al-b-very-unhealthy { --band: #C98FDB; --band-ink: #0F1B2D; background: #C98FDB; color: #0F1B2D; }
+.al-b-hazardous      { --band: #8B3A62; --band-ink: #FFFFFF; background: #8B3A62; color: #FFFFFF; }
+
+/* Level glyph: seven 6 px pips, 2 px gap, n filled in ink. Use .al-n0 to .al-n7
+ * (Good 1 pip, USG 4, Hazardous 7). On a dark fill the filled pips turn white. */
+.al-pips {
+  --n: 0;
+  position: relative; display: inline-block; flex: none;
+  width: 54px; height: 6px; vertical-align: middle;
+  background: repeating-linear-gradient(90deg, rgba(15, 27, 45, 0.28) 0, rgba(15, 27, 45, 0.28) 6px, transparent 6px, transparent 8px);
+  border-radius: var(--r-xs);
+}
+.al-pips::before {
+  content: ""; position: absolute; left: 0; top: 0; height: 6px;
+  width: calc(var(--n) * 8px - 2px);
+  background: repeating-linear-gradient(90deg, var(--ink) 0, var(--ink) 6px, transparent 6px, transparent 8px);
+}
+.al-n0::before { width: 0; }
+.al-n1 { --n: 1; } .al-n2 { --n: 2; } .al-n3 { --n: 3; } .al-n4 { --n: 4; }
+.al-n5 { --n: 5; } .al-n6 { --n: 6; } .al-n7 { --n: 7; }
+.al-b-hazardous .al-pips { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.40) 0, rgba(255, 255, 255, 0.40) 6px, transparent 6px, transparent 8px); }
+.al-b-hazardous .al-pips::before { background: repeating-linear-gradient(90deg, #FFFFFF 0, #FFFFFF 6px, transparent 6px, transparent 8px); }
+
+/* Mini bar: set width with a class .al-w0 to .al-w100 (steps of 5) or an inline
+ * width. The fill is neutral ink, never a band colour (a pollutant is not a band).
+ * .al-over adds a darker fill when above the limit. */
+.al-bar { display: block; width: 100%; height: 6px; background: var(--line); border-radius: var(--r-pill); overflow: hidden; position: relative; }
+.al-bar > span { display: block; height: 100%; background: var(--ink-2); border-radius: var(--r-pill); }
+.al-bar.al-over > span { background: var(--ink); }
+.al-bar.al-over { outline: 1px solid var(--ink); outline-offset: 1px; }
+
+/* Table for st.html: calm header, 44 px rows, tabular numbers, numbers right. */
+.al-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--fs-table); line-height: 1.43; color: var(--ink); font-variant-numeric: tabular-nums lining-nums; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.al-table th {
+  position: sticky; top: 0; background: var(--surface-2); color: var(--ink-soft);
+  font-size: var(--fs-overline); line-height: 1.33; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+  text-align: start; padding: 0 var(--sp-3); height: 40px; border-bottom: 1px solid var(--line-strong);
+}
+.al-table td { height: 44px; padding: 0 var(--sp-3); border-bottom: 1px solid var(--line); vertical-align: middle; unicode-bidi: plaintext; }
+.al-table tr:last-child td { border-bottom: 0; }
+.al-table tbody tr:hover td { background: var(--surface-2); }
+.al-table .al-r, .al-table td.al-num, .al-table th.al-r { text-align: end; }
+.al-table td.al-num { font-weight: 600; }
+
+/* ----------------------------------------- station card and town-wise table
+ * The two st.html components (airlume/viz/station_card.py, town_table.py).
+ * Every rule they need lives here: those modules return markup only and export
+ * no CSS, so the app still needs exactly one st.html for the stylesheet.
+ * Nothing here comes from data. A bar width is picked from a fixed ladder of
+ * classes (.al-sc-w0 to .al-sc-w100, steps of 2 per cent) because an inline
+ * style attribute would be stripped by Streamlit's sanitiser.
+ */
+
+/* Card frame, header, status. The status dot is never the only signal: the
+ * words "Reporting" / "Not reporting" are always next to it. */
+.al-sc { max-width: 460px; }
+.al-sc-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-3); }
+.al-sc-name { margin: 0; font-size: var(--fs-h3); line-height: 1.33; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); overflow-wrap: anywhere; }
+.al-sc-city { font-size: var(--fs-caption); line-height: 1.4; color: var(--ink-muted); overflow-wrap: anywhere; }
+.al-sc-status { display: flex; align-items: center; flex: none; font-size: var(--fs-caption); line-height: 1.4; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.al-sc-dot { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--ink); }
+.al-sc-dot-off { width: 10px; height: 10px; background: transparent; border: 2px solid var(--ink-muted); box-sizing: border-box; }
+
+/* AQI display: 56 px number, band pill beside it, update time under it. */
+.al-sc-main { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-4); margin: var(--sp-3) 0 var(--sp-2); }
+.al-sc-big { font-size: var(--fs-display); line-height: 1; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
+.al-sc-est { margin-top: 2px; font-size: var(--fs-caption); line-height: 1.4; color: var(--ink-2); }
+.al-sc-upd { margin-top: var(--sp-1); font-size: var(--fs-overline); line-height: 1.33; color: var(--ink-muted); }
+.al-sc-pilltxt { font-weight: 650; }
+
+/* Level glyph: seven pips as real elements, so the glyph survives printing and
+ * forced colours, where a background gradient does not. The pips are the
+ * elements here, so the .al-pips gradient track and its pseudo-element (which
+ * need an .al-n1 to .al-n7 class) are switched off in this component. */
+.al-sc-pips { display: inline-flex; align-items: center; flex: none; gap: 2px; width: auto; height: auto; background: none; line-height: 0; }
+.al-sc-pips::before { content: none; }
+.al-sc-pip { display: inline-block; width: 6px; height: 6px; border-radius: 1px; background: rgba(15, 27, 45, 0.28); }
+.al-sc-pip.al-sc-on { background: var(--ink); }
+/* 0.32, not the 0.40 of the .al-pips track: at 0.40 a white filled pip is only
+ * 2.93:1 against an empty one, and the filled count is the whole point. */
+.al-b-hazardous .al-sc-pip { background: rgba(255, 255, 255, 0.32); }
+.al-b-hazardous .al-sc-pip.al-sc-on { background: #FFFFFF; }
+
+/* Advice box and source lines. */
+.al-sc-advice { margin: var(--sp-2) 0 var(--sp-3); padding: 10px var(--sp-3) 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); }
+.al-sc-advice h4 { margin: 0 0 var(--sp-1); font-size: var(--fs-overline); line-height: 1.33; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-soft); }
+.al-sc-advice h4 ~ h4 { margin-top: var(--sp-3); }
+.al-sc-advice p { margin: 0 0 var(--sp-1); font-size: var(--fs-table); line-height: 1.5; color: var(--ink); }
+.al-sc-src { margin: var(--sp-2) 0 0; font-size: var(--fs-overline); line-height: 1.4; color: var(--ink-muted); }
+.al-sc-advice .al-sc-src { margin-top: var(--sp-2); color: var(--ink-muted); }
+
+/* Pollutant rows: name, value with unit, exceedance note, mini bar. */
+.al-sc-rows { display: grid; grid-template-columns: 3.4rem 1fr; gap: var(--sp-2) var(--sp-3); align-items: center; margin: var(--sp-3) 0 var(--sp-2); }
+.al-sc-pn { font-size: var(--fs-caption); line-height: 1.4; font-weight: 600; color: var(--ink-2); }
+.al-sc-pv { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-table); line-height: 1.43; color: var(--ink); }
+.al-sc-unit { font-size: var(--fs-overline); font-weight: 400; color: var(--ink-muted); }
+.al-sc-x { font-size: var(--fs-overline); line-height: 1.33; font-weight: 700; color: var(--ink); white-space: nowrap; }
+
+/* Mini bar against the guideline value: track 0 to 3x the limit, so the tick
+ * at the limit sits at one third. The fill and the tick do different jobs, so
+ * the tick is an i element, not a second span: the .al-bar span rule above
+ * then styles the fill alone and cannot stretch the tick across the track.
+ * The fill is ink, never a band colour: a concentration is not an AQI band. */
+.al-sc-bar { position: relative; display: block; width: 100%; height: 6px; margin-top: 3px; background: var(--line); border-radius: var(--r-pill); overflow: visible; }
+.al-sc-bar .al-sc-fill { position: absolute; left: 0; top: 0; height: 6px; background: var(--ink-2); border-radius: var(--r-pill); }
+.al-sc-bar .al-sc-fill-hi { background: var(--ink); }
+.al-sc-bar .al-sc-tick { position: absolute; left: 33.33%; top: -3px; width: 2px; height: 12px; background: var(--ink); border-radius: 1px; }
+.al-sc-bar.al-over { outline: 1px solid var(--ink); outline-offset: 2px; border-radius: var(--r-pill); }
+.al-sc-w0{width:0}.al-sc-w2{width:2%}.al-sc-w4{width:4%}.al-sc-w6{width:6%}.al-sc-w8{width:8%}
+.al-sc-w10{width:10%}.al-sc-w12{width:12%}.al-sc-w14{width:14%}.al-sc-w16{width:16%}.al-sc-w18{width:18%}
+.al-sc-w20{width:20%}.al-sc-w22{width:22%}.al-sc-w24{width:24%}.al-sc-w26{width:26%}.al-sc-w28{width:28%}
+.al-sc-w30{width:30%}.al-sc-w32{width:32%}.al-sc-w34{width:34%}.al-sc-w36{width:36%}.al-sc-w38{width:38%}
+.al-sc-w40{width:40%}.al-sc-w42{width:42%}.al-sc-w44{width:44%}.al-sc-w46{width:46%}.al-sc-w48{width:48%}
+.al-sc-w50{width:50%}.al-sc-w52{width:52%}.al-sc-w54{width:54%}.al-sc-w56{width:56%}.al-sc-w58{width:58%}
+.al-sc-w60{width:60%}.al-sc-w62{width:62%}.al-sc-w64{width:64%}.al-sc-w66{width:66%}.al-sc-w68{width:68%}
+.al-sc-w70{width:70%}.al-sc-w72{width:72%}.al-sc-w74{width:74%}.al-sc-w76{width:76%}.al-sc-w78{width:78%}
+.al-sc-w80{width:80%}.al-sc-w82{width:82%}.al-sc-w84{width:84%}.al-sc-w86{width:86%}.al-sc-w88{width:88%}
+.al-sc-w90{width:90%}.al-sc-w92{width:92%}.al-sc-w94{width:94%}.al-sc-w96{width:96%}.al-sc-w98{width:98%}
+.al-sc-w100{width:100%}
+
+/* 24 hour sparkline. station_card.py also sets fill, stroke and stroke-width as
+ * presentation attributes on every element, so the line still draws as a line
+ * if this file is missing; CSS wins where both are present. */
+.al-sc-spark { display: block; margin: var(--sp-2) 0 2px; overflow: visible; }
+.al-sc-spark polyline { fill: none; stroke: var(--accent-deep); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.al-sc-spark circle { fill: var(--accent-deep); stroke: none; }
+.al-sc-spark line { fill: none; stroke: var(--line-strong); stroke-width: 1; }
+
+/* Not reporting: hollow dashed pill and a quiet panel, never a band colour. */
+.al-pill.al-sc-hollow { background: transparent; border: 1px dashed var(--ink-muted); color: var(--ink-2); }
+.al-sc-off { display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); padding: 10px var(--sp-3); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-sm); font-size: var(--fs-table); line-height: 1.43; color: var(--ink-2); }
+
+/* Town-wise table. The wrapper is the scroll container, so it carries the frame
+ * and a height: a sticky header can only stick inside a box that scrolls, and
+ * the .al-table overflow clip would otherwise trap it. The wrapper is focusable
+ * in the markup so the table can be scrolled from the keyboard. */
+.al-tt-wrap { max-height: 70vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.al-tt-wrap:focus-visible { outline: var(--focus); outline-offset: 2px; box-shadow: var(--focus-gap); }
+/* min-width, so a narrow screen scrolls the table sideways inside the wrapper
+ * instead of crushing the Town column until the names break mid-word. */
+.al-tt { min-width: 680px; overflow: visible; border: 0; border-radius: 0; }
+.al-tt thead th { position: sticky; top: 0; z-index: 2; height: 40px; padding: 0 var(--sp-3); background: var(--surface-2); color: var(--ink-soft); border-bottom: 0; box-shadow: 0 1px 0 0 var(--line-strong); }
+.al-tt .al-tt-row th, .al-tt .al-tt-row td { position: static; height: 44px; padding: var(--sp-1) var(--sp-3); background: none; border-bottom: 1px solid var(--line); text-align: start; text-transform: none; letter-spacing: 0; font-size: var(--fs-table); line-height: 1.43; font-weight: 400; vertical-align: middle; }
+.al-tt .al-tt-row th { font-weight: 600; color: var(--ink); overflow-wrap: break-word; }
+.al-tt .al-tt-r { text-align: end; }
+.al-tt .al-tt-row td.al-tt-r { text-align: end; font-variant-numeric: tabular-nums lining-nums; }
+.al-tt .al-tt-aqi { font-size: var(--fs-table); font-weight: 650; color: var(--ink); }
+.al-tt .al-tt-pm { min-width: 148px; }
+.al-tt .al-tt-pm .al-num { display: inline-block; min-width: 2.4rem; }
+.al-tt .al-tt-off { color: var(--ink-muted); }
+.al-tt tbody tr:hover th, .al-tt tbody tr:hover td { background: var(--surface-2); }
+.al-tt tbody tr:last-child th, .al-tt tbody tr:last-child td { border-bottom: 0; }
+
+/* Phone: the card fills the column, the table scrolls sideways inside its frame. */
+@media (max-width: 640px) {
+  .al-sc { max-width: 100%; }
+  .al-sc-main { gap: var(--sp-3); }
+  .al-sc-rows { grid-template-columns: 2.9rem 1fr; gap: var(--sp-2); }
+  .al-tt-wrap { max-height: 65vh; }
+  .al-tt thead th { padding: 0 var(--sp-2); }
+  .al-tt .al-tt-row th, .al-tt .al-tt-row td { padding: var(--sp-1) var(--sp-2); }
+  .al-tt .al-tt-pm { min-width: 132px; }
+}
+
+/* ----------------------------------------------------------- Urdu and RTL
+ * Naskh for the interface, Nastaliq for the answer sentence only. Arabic script
+ * never takes letter-spacing or uppercase (both break joining). Numbers stay
+ * left-to-right inside RTL text. */
+[dir="rtl"], .al-ur, :lang(ur) {
+  font-family: var(--font-ur);
+  line-height: var(--lh-ur);
+  letter-spacing: 0;
+  text-transform: none;
+  word-spacing: 0;
+  font-size: 1.0625rem;          /* Latin size + 1 px */
+}
+[dir="rtl"] .al-table td, .al-ur .al-table td, .al-table[dir="rtl"] td { font-size: 0.9375rem; padding-top: 4px; padding-bottom: 4px; overflow: visible; }
+[dir="rtl"] .al-pill, .al-ur .al-pill, .al-pill:lang(ur) { overflow: visible; padding-top: 4px; padding-bottom: 4px; line-height: 1.6; letter-spacing: 0; text-transform: none; }
+[dir="rtl"] .al-overline, .al-ur .al-overline, [dir="rtl"] .al-kpi-label, [dir="rtl"] th { letter-spacing: 0; text-transform: none; }
+.al-ur-answer, .al-ur-answer:lang(ur), [dir="rtl"].al-ur-answer {
+  font-family: var(--font-ur-answer);
+  font-size: 1.375rem;           /* Latin 18 + 4 px */
+  line-height: var(--lh-ur-answer);
+  padding-top: 4px; padding-bottom: 4px; overflow: visible;
+}
+[dir="rtl"] .al-num, .al-ur .al-num, bdi { direction: ltr; unicode-bidi: isolate; }
+[dir="rtl"] .al-card.al-edge, .al-ur .al-card.al-edge { border-top-width: 5px; }
+[dir="rtl"] [class*="st-key-band-"][class*="-answer"],
+[dir="rtl"] .st-key-plain-answer { border-left: 1px solid var(--line); border-right: 7px solid var(--band, var(--accent)); }
 
 /* --------------------------------------------------------- reduced motion */
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+  .al-card.al-clickable:hover { transform: none; }
+}
+
+/* ---------------------------------------------------------- more contrast
+ * Users who ask for more contrast get solid ink borders and no tinted shadows. */
+@media (prefers-contrast: more) {
+  :root { --line: #475467; --line-strong: #344054; --control-border: #0F1B2D; --ink-soft: #0F1B2D; --ink-muted: #344054; }
+  [data-testid="stMetric"], .al-card, .al-kpi, [data-testid="stVegaLiteChart"], [data-testid="stDeckGlJsonChart"] { box-shadow: none; }
+  .al-pill, [class*="st-key-band-"] [data-testid="stMetricDelta"] { border-color: var(--ink); }
+}
+@media (forced-colors: active) {
+  .al-pill, .al-card, .al-kpi { border: 1px solid CanvasText; }
+  .al-pips::before { background: CanvasText; }
+  .al-sc-pip { background: Canvas; border: 1px solid CanvasText; box-sizing: border-box; }
+  .al-sc-pip.al-sc-on { background: CanvasText; }
+  .al-sc-bar { border: 1px solid CanvasText; box-sizing: border-box; }
+  .al-sc-bar .al-sc-fill, .al-sc-bar .al-sc-tick { background: CanvasText; }
+}
 
 /* ------------------------------------------------------------ phone width */
 @media (max-width: 640px) {
-  [data-testid="stMainBlockContainer"] { padding-left: 1rem; padding-right: 1rem; padding-top: 1.4rem; }
-  .al-head h1 { font-size: 1.6rem; }
+  :root { --fs-display: 2.75rem; --fs-h1: 1.625rem; --pad-card: 16px; --gap-card: 16px; }
+  [data-testid="stMainBlockContainer"] { padding-left: var(--sp-4); padding-right: var(--sp-4); padding-top: 1.4rem; }
+  .al-head h1 { font-size: var(--fs-h1); }
   [class*="st-key-band-"] [data-testid="stMetricValue"],
   [class*="st-key-plain-"] [data-testid="stMetricValue"] { font-size: 2rem; }
+  [class*="st-key-band-"][class*="-answer"],
+  .st-key-plain-answer { padding: var(--sp-4); }
   [class*="st-key-band-"][class*="-answer"] [data-testid="stHeading"] h3,
   .st-key-plain-answer [data-testid="stHeading"] h3 { font-size: 1.3rem; }
+  [data-testid="stDeckGlJsonChart"] { max-height: 55vh; }
+  [data-testid="stVegaLiteChart"] { padding: var(--sp-2) var(--sp-2) 0; }
+  [data-testid="stTab"] { padding: 0.55rem 0.7rem; }
+  .al-table th, .al-table td { padding: 0 var(--sp-2); }
+  .al-kpi .al-kpi-value { font-size: 2rem; }
+  .al-ur-answer, .al-ur-answer:lang(ur) { font-size: 1.25rem; }
 }

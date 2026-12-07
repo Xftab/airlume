@@ -124,7 +124,41 @@ def _area_help(registry: Registry, city) -> str:
     return f"I don't know that area in {city.name}. Try a station name ({', '.join(names[:4])}){tail}."
 
 
-def resolve(intent: ViewIntent, registry: Registry, now: datetime | None = None) -> ResolvedQuery:
+def _stations_named_in(question: str, registry: Registry, city_id: str) -> list[str]:
+    """Station names of this city that the question mentions, in the order written."""
+    q = " ".join(question.lower().replace("-", " ").split())
+    if not q:
+        return []
+    found = []
+    for st in registry.stations_in(city_id):
+        at = q.find(" ".join(st.name.lower().replace("-", " ").split()))
+        if at >= 0:
+            found.append((at, st.name))
+    return [name for _, name in sorted(found)]
+
+
+def _two_place_help(places: list[str], city_name: str) -> str:
+    """The reply when the question names two places the form cannot hold at once.
+
+    Added 2 Dec 2026. The form carries one `city`, one `area` inside it and one
+    `other_city`; there is no second area. So "compare DHA Phase 6 and Multan Road"
+    had nowhere to put the second station and was answered with the plain Lahore
+    figure, and "compare DHA Phase 6 and Narowal" kept only the station's city and
+    answered "Lahore: 455, Narowal: 190". Both looked like wrong numbers rather than
+    an unanswerable question. The 17 Nov benchmark had already flagged two-place
+    comparison as the largest failure class, 6 of 40 classmate questions.
+
+    Saying so is the honest stop-gap until the form gains a second area; it must not
+    be mistaken for the feature.
+    """
+    both = " and ".join(places[:2])
+    return (f"I cannot compare {both} yet: I can hold one area at a time, so a "
+            f"comparison has to be between two cities. Ask for one of them on its own, "
+            f"or try \"which {city_name} station is worst right now?\" to see them all ranked.")
+
+
+def resolve(intent: ViewIntent, registry: Registry, now: datetime | None = None,
+            question: str = "") -> ResolvedQuery:
     kind = intent.response_kind()
     if kind == "clarify":
         raise ResolveError(f"clarify: {intent.clarify}")
@@ -172,6 +206,24 @@ def resolve(intent: ViewIntent, registry: Registry, now: datetime | None = None)
             raise ResolveError(f"I don't have data for '{intent.other_city}'. Try a monitored city such as Lahore, Faisalabad or Multan.")
         compare_city_id = other.city_id
         cstart, cend = start, end
+
+    # An area against a city: the city-level branch in answer.py ignores station_id
+    # entirely, so this would silently answer for the station's whole city.
+    if station_id is not None and compare_city_id is not None:
+        area_name = next((s.name for s in registry.stations_in(city.city_id)
+                          if s.station_id == station_id), intent.area or "that area")
+        other_name = next((c.name for c in registry.cities
+                           if c.city_id == compare_city_id), "that city")
+        raise ResolveError(
+            f"I cannot compare {area_name} with {other_name} yet: a comparison has to be "
+            f"between two cities. Ask for {area_name} on its own, or compare "
+            f"{city.name} with {other_name}.")
+
+    # Two areas of one city: the second never reaches the form at all, so the only
+    # place it can be seen is the question itself.
+    named = _stations_named_in(question, registry, city.city_id)
+    if len(named) >= 2:
+        raise ResolveError(_two_place_help(named, city.name))
 
     return ResolvedQuery(
         metric=intent.metric,

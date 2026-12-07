@@ -25,14 +25,22 @@ import streamlit as st  # noqa: E402
 
 from airlume import __version__  # noqa: E402
 from airlume.app.ui import TIME_WORDS, advice_parts, band_slug, split_answer  # noqa: E402
-from airlume.aqi import PUNJAB_BANDS, band_for  # noqa: E402
+from airlume.aqi import PUNJAB_BANDS, aqi_estimate, band_for  # noqa: E402
 from airlume.config import check_secrets, load_settings  # noqa: E402
 from airlume.nl import router, stub_router  # noqa: E402
-from airlume.nl.answer import answer  # noqa: E402
+from airlume.nl.answer import answer, pick_extreme  # noqa: E402
 from airlume.nl.resolve import ResolveError, resolve  # noqa: E402
 from airlume.nl.schema import ViewIntent  # noqa: E402
+from airlume.forecast import serve as fserve  # noqa: E402
+from airlume.forecast.head_to_head import compare as fc_compare  # noqa: E402
 from airlume.forecast.skill import SOURCE_LABELS, by_horizon, scorecard  # noqa: E402
 from airlume.forecast.window import describe, lowest_window  # noqa: E402
+from airlume.insights import alerts as alerts_mod  # noqa: E402
+from airlume.spatial import field as spatial  # noqa: E402
+from airlume.insights import faq as faq_mod  # noqa: E402
+from airlume.insights import portal_advisory as padv  # noqa: E402
+from airlume.insights import station_table as stab  # noqa: E402
+from airlume.insights import trend_grid as tgrid  # noqa: E402
 from airlume.insights.graded_response import full_advisory, response_for_band  # noqa: E402
 from airlume.insights.priority import score_all_stations  # noqa: E402
 from airlume.insights.scenario import (  # noqa: E402
@@ -45,6 +53,10 @@ from airlume.pipeline.fake import fake_city_hourly, fake_readings  # noqa: E402
 from airlume.pipeline.registry import Registry  # noqa: E402
 from airlume.pipeline.store import Store  # noqa: E402
 from airlume.viz import coverage as cov_mod  # noqa: E402
+from airlume.viz import station_map as station_map_mod  # noqa: E402
+from airlume.viz.forecast_chart import forecast_chart  # noqa: E402
+from airlume.viz.gauge import gauge  # noqa: E402
+from airlume.viz.trend_chart import heat_grid  # noqa: E402
 from airlume.viz.views import deck_city_overview, deck_stations_3d  # noqa: E402
 
 st.set_page_config(page_title="Airlume", page_icon="🌫️", layout="wide", initial_sidebar_state="collapsed")
@@ -109,6 +121,17 @@ def station_frame(city_id: str) -> pd.DataFrame:
     now = datetime.now(timezone.utc)
     df["stale"] = df["ts"].map(lambda t: pd.isna(t) or (now - t.to_pydatetime()).total_seconds() > 3 * 3600)
     df.loc[df["stale"], ["aqi", "pm25", "pm10"]] = None
+    # Past the 500 ceiling the portal publishes 500 for everything, which on 2 Dec
+    # 2026 made six Lahore stations identical when they were between about 506 and
+    # 705. `aqi_est` is the top band continued from the concentrations and is an
+    # estimate; `aqi_shown` is what the user should read, estimate where there is
+    # one. `aqi` is left exactly as the portal published it.
+    df["aqi_est"] = [aqi_estimate(a, b)[0] for a, b in zip(df["pm25"], df["pm10"])]
+    # aqi_estimate returns NaN, not None, below the ceiling, and `e is not None` is True for
+    # NaN - so every station under 500 lost its value and dropped out of the ranked bars,
+    # the worst/cleanest cards and the spatial estimate. Found 4 Dec 2026.
+    df["aqi_shown"] = [a if e is None or pd.isna(e) else e
+                       for e, a in zip(df["aqi_est"], df["aqi"])]
     return df
 
 
@@ -137,6 +160,65 @@ def city_frame() -> pd.DataFrame:
 # Light band colours (Satisfactory is 1.6:1 on white) keep a thin ink edge so the bar is
 # still readable. The fill is the official band colour and is never changed.
 BAR_EDGE = {"stroke": "#0F1B2D", "strokeWidth": 0.6, "cornerRadiusEnd": 4}
+
+
+@st.cache_data(ttl=600, show_spinner="Estimating the rest of the city")
+def city_surface(city_id: str, signature: tuple):
+    """An estimated AQI for every 1 km cell of the city, for the map surface.
+
+    `signature` is the current station readings; it is an argument only so the cache refreshes
+    when they change. Cells with no station within range are not returned, so the painted area
+    stops where the evidence does."""
+    cells = reg.grid_cells(city_id)
+    if cells is None or cells.empty:
+        return pd.DataFrame()
+    g = spatial.grid(station_frame(city_id), cells, value_col="aqi_shown")
+    # the map layer reads a column called "aqi"; the estimate was built from aqi_shown
+    return g.rename(columns={"aqi_shown": "aqi"}) if not g.empty else g
+
+
+@st.cache_data(ttl=600, show_spinner="Estimating every neighbourhood")
+def area_estimates(city_id: str, signature: tuple) -> pd.DataFrame:
+    """Every named place in the city with an estimated AQI and the error on it."""
+    places = reg.all_area_points(city_id)
+    if not places:
+        return pd.DataFrame()
+    sf_ = station_frame(city_id)
+    rows = []
+    for nm, la, lo in places:
+        e = spatial.estimate_at(sf_, la, lo, nm, value_col="aqi_shown")
+        if e.refused or e.value is None:
+            continue
+        rows.append({"Place": nm, "AQI": e.value,
+                     "Level": band_for(min(e.value, 500)).label,
+                     "Give or take": round(e.mae) if e.mae else 0,
+                     "Nearest station": e.nearest_name,
+                     "km": round(e.nearest_km, 1) if e.nearest_km else 0.0,
+                     "Measured here": bool(e.measured)})
+    if not rows:          # nothing is reporting, so nothing can be estimated
+        return pd.DataFrame()
+    return pd.DataFrame(rows).sort_values("AQI", ascending=False).reset_index(drop=True)
+
+
+@st.cache_data(ttl=1800, show_spinner="Fitting our forecast")
+def own_forecast(city_id: str, hours: int = 24):
+    """Our own next-24-hours forecast, fitted here on history only, with its measured error.
+
+    Cached for 30 minutes: the fit is a few seconds and the archive updates hourly. Returns the
+    observed series and the forecast with lower/upper where the error at that lead was measured."""
+    lo, hi = store.archive_bounds()
+    if lo is None:
+        return pd.Series(dtype=float), pd.DataFrame()
+    h = store.city_series(city_id, lo, hi + pd.Timedelta(hours=1), "aqi")
+    s = pd.Series(h["value"].to_numpy(dtype=float), index=pd.to_datetime(h["ts"], utc=True)).dropna()
+    aux = fserve.wind_aux(archive.load_all("readings"))
+    return s, fserve.with_error_band(fserve.forecast_now(s, aux=aux, hours=hours), skill_scored())
+
+
+@st.cache_data(ttl=24 * 3600)
+def skill_scored():
+    """The offline scoring result, or None if scripts/score_forecasts.py has never been run."""
+    return fserve.load_skill()
 
 
 def ink_chart(chart, **kwargs):
@@ -196,6 +278,24 @@ with st.sidebar:
         "Show wind", value=False,
         help="Wind measured at each station, from the EPA's own data. Context only: "
              "wind moves pollution around, but an arrow never explains a reading.")
+    show_surface = st.toggle(
+        "Estimate the whole city", value=True,
+        help="Paints every square kilometre with an AQI worked out from the reporting "
+             "stations. It is an estimate between monitors, not a measurement, and it stops "
+             "where no station is near enough.")
+    alert_on = st.toggle(
+        "Alert me above a level", value=False,
+        help="Shows a banner while this page is open when a station goes above your level. "
+             "It cannot reach you when the page is closed: nothing is sent anywhere.")
+    alert_level = st.number_input(
+        "Alert level (AQI)", min_value=alerts_mod.MIN_THRESHOLD, max_value=alerts_mod.MAX_THRESHOLD,
+        value=300, step=10, disabled=not alert_on,
+        help=f"Re-arms once the reading falls {alerts_mod.HYSTERESIS} points back below the level, "
+             "so a reading hovering on the line does not alert over and over.")
+    map_3d = st.toggle(
+        "3D columns", value=False,
+        help="The default map is flat, with the AQI written on every station so it can be read "
+             "at a glance. Turn this on for the 3D column view.")
     if st.button("Start over", help="Forget the previous questions; the next one is read on its own."):
         for k in ("previous_form", "thread", "last_question"):
             st.session_state.pop(k, None)
@@ -292,7 +392,10 @@ if intent is not None:
                 "\"What is the AQI forecast for Lahore?\"")
     else:
         try:
-            resolved = resolve(intent, reg)
+            # The question text goes in too (2 Dec 2026): when it names two areas of
+            # one city the form can only carry one, and resolve() can say so.
+            resolved = resolve(intent, reg,
+                               question=st.session_state.get("last_question", ""))
         except ResolveError as e:
             st.warning(md_escape(str(e)))
 
@@ -339,8 +442,48 @@ def answer_card(text: str, slug: str | None, kicker: str) -> None:
 if resolved is not None:
     text = answer(resolved, store, reg)
     when = TIME_WORDS.get(resolved.time_label)
-    answer_card(text, headline_slug(resolved), f"Answer · {when}" if when else "Answer")
+    # A named place with no station of its own: estimate the air there from every reporting
+    # station, weighted by distance, and say how wrong that is likely to be. Measured by
+    # leave-one-station-out on the archive; see airlume/spatial/field.py. Display only -
+    # an estimate is never stored, like the WAQI relay and the above-ceiling figure.
+    _replaced_note = False
+    _area = getattr(intent, "area", None) if intent is not None else None
+    _pt = reg.area_point(_area, resolved.city_id) if _area else None
+    if _pt is not None:
+        _name, _plat, _plon = _pt
+        _est = spatial.estimate_at(station_frame(resolved.city_id), _plat, _plon, _name,
+                                   value_col="aqi_shown")
+        if _est.refused:
+            st.info(spatial.sentence(_est))
+        else:
+            _eband = band_for(min(_est.value, 500))
+            _eslug = band_slug(min(_est.value, 500))
+            with st.container(key=f"band-{_eslug}-estimate"):
+                st.caption(f"ANSWER · {when.upper()} · ESTIMATED, NO STATION IN {_name.upper()}"
+                           if when else f"ANSWER · ESTIMATED, NO STATION IN {_name.upper()}")
+                st.subheader(md_escape(spatial.headline(_est, _eband.label,
+                                                        when or "right now")), anchor=False)
+                _c1, _c2 = st.columns([1, 2])
+                _c1.metric(_name, f"~{_est.value}", _eband.label, delta_color="off")
+                _c2.markdown(
+                    f"Likely between **{_est.low} and {_est.high}** "
+                    f"(give or take about {_est.mae:.0f} AQI points). "
+                    f"Worked out from **{_est.n_stations} reporting stations**, the nearest "
+                    f"**{_est.nearest_km:.1f} km** away ({_est.nearest_name}). "
+                    f"No station measures {_name} itself.")
+            with st.expander("How this estimate is worked out, and where it is weak"):
+                st.markdown(spatial.method_note(_est.value))
+            _replaced_note = True
+    # When the place itself was answered above, the station reading is supporting detail,
+    # so it is labelled as such instead of competing for the headline.
+    _kicker = ("Nearest measured station" if _replaced_note
+               else (f"Answer · {when}" if when else "Answer"))
+    answer_card(text, headline_slug(resolved), _kicker)
     for n in resolved.notes:
+        # The estimate card above already says there is no station here, with a number;
+        # repeating the old nearest-station note would contradict it.
+        if _replaced_note and "has no station of its own" in n:
+            continue
         st.info(n)
     thread = st.session_state.setdefault("thread", [])
     if not thread or thread[-1][0] != question:
@@ -405,15 +548,34 @@ elif timeline:
 if not (split or timeline or national):
     sf_main = station_frame(city_id)
     _shown = sf_main.dropna(subset=["aqi"])
-    _t1, _t2, _t3 = st.columns(3)
+    # When nothing is reporting the worst/cleanest cards have nothing to say, so the row
+    # collapses to one card instead of leaving two empty columns (seen 4 Dec 2026).
+    _t1, _t2, _t3 = st.columns(3) if not _shown.empty else (None, None, st.columns([1, 2])[0])
     if not _shown.empty:
         for _col, _role, _title, _row in (
-            (_t1, "worst", "Worst right now", _shown.loc[_shown["aqi"].idxmax()]),
-            (_t2, "best", "Cleanest right now", _shown.loc[_shown["aqi"].idxmin()]),
+            # Rank on what the user reads, and break a remaining tie by name so the
+            # card and the answer sentence never name different stations (2 Dec 2026).
+            (_t1, "worst", "Worst right now", pick_extreme(_shown, "aqi_shown", _shown["name"], worst=True)),
+            (_t2, "best", "Cleanest right now", pick_extreme(_shown, "aqi_shown", _shown["name"], worst=False)),
         ):
-            with _col, st.container(key=f"band-{band_slug(_row['aqi'])}-{_role}"):
-                st.metric(f"{_title} · {_row['name']}", f"{int(_row['aqi'])}",
-                          band_for(int(_row["aqi"])).label, delta_color="off")
+            _v = int(_row["aqi_shown"])
+            _est = _row["aqi_est"] is not None and not pd.isna(_row["aqi_est"])
+            _note = f"{band_for(_v).label} · estimated, past 500" if _est else band_for(_v).label
+            with _col, st.container(key=f"band-{band_slug(min(_v, 500))}-{_role}"):
+                st.metric(f"{_title} · {_row['name']}", f"~{_v}" if _est else f"{_v}",
+                          _note, delta_color="off")
+    if alert_on and not _shown.empty:
+        _ar = pick_extreme(_shown, "aqi_shown", _shown["name"], worst=True)
+        _av = float(_ar["aqi_shown"])
+        _state = st.session_state.get("alert_state", alerts_mod.AlertState())
+        _state, _fire = alerts_mod.step(_state, _av, int(alert_level))
+        st.session_state["alert_state"] = _state
+        if _fire or _av >= int(alert_level):
+            _when = (f"{pd.to_datetime(sf_main['ts'].max()).tz_convert(KARACHI):%H:%M} PKT"
+                     if sf_main["ts"].notna().any() else "the latest reading")
+            st.warning(alerts_mod.alert_text(str(_ar["name"]), _av,
+                                             band_for(int(min(_av, 500))).label,
+                                             int(alert_level), _when))
     with _t3, st.container(key="plain-reporting"):
         _stamp = (f"Updated {pd.to_datetime(sf_main['ts'].max()).tz_convert(KARACHI):%H:%M} PKT"
                   if sf_main["ts"].notna().any() else "No readings yet")
@@ -448,8 +610,31 @@ with left:
                     "round collected in the last few minutes may need a restart to appear.")
             else:
                 st.warning("No columns are drawn because no station readings are stored yet.")
-        st.pydeck_chart(deck_stations_3d(sf, cam, target, wind=show_wind), width="stretch",
-                        height=560, key=map_key("stations"))
+        if map_3d:
+            st.pydeck_chart(deck_stations_3d(sf, cam, target, wind=show_wind), width="stretch",
+                            height=560, key=map_key("stations"))
+        else:
+            _frame = station_map_mod.prepare(sf.assign(city="Lahore"), datetime.now(timezone.utc),
+                                             selected=resolved.station_id if resolved else None)
+            if _frame.empty:
+                st.warning("No station has coordinates to draw yet.")
+            else:
+                _sig = tuple(sorted(
+                    (str(r_), float(v_)) for r_, v_ in zip(sf["station_id"], sf["aqi_shown"].fillna(-1))))
+                _cells = city_surface(city_id, _sig) if show_surface else None
+                st.pydeck_chart(
+                    station_map_mod.deck_with_surface(
+                        _frame, _cells, wind=show_wind, center=target,
+                        zoom=12.2 if target else None),
+                    width="stretch", height=560, key=map_key("stations2d"))
+                st.altair_chart(station_map_mod.legend_chart(), width="stretch")
+                if _cells is not None and not _cells.empty:
+                    st.caption(
+                        f"The shaded squares are an estimate for each square kilometre, worked "
+                        f"out from the {int(sf['aqi_shown'].notna().sum())} reporting stations - "
+                        "an interpolation between monitors, not a measurement. Squares stop "
+                        "where no station is within 15 km rather than fading into country "
+                        "nobody measures. The bright circles are the measured stations.")
         if sf["ts"].notna().any():
             latest_ts = pd.to_datetime(sf["ts"].max()).tz_convert(KARACHI)
             st.caption(f"Data as of {latest_ts:%d %b %Y, %H:%M} PKT · Source: Environmental Protection Agency, Punjab · station coordinates as published by the EPA")
@@ -477,12 +662,107 @@ with right:
     else:
         sf = station_frame("PB-LHE")
         reporting = int(sf["aqi"].notna().sum())
+        # The dial the portal leads with, with one difference: our band segments are as wide
+        # as the bands really are. The portal draws seven equal slices, which makes the top
+        # bands look like a third of the scale when 300-500 is two fifths of it.
+        _gv = float(sf["aqi_shown"].max()) if reporting else None
+        _gest = bool(reporting and sf["aqi_est"].notna().any()
+                     and sf["aqi_shown"].idxmax() in sf.index[sf["aqi_est"].notna()])
+        st.markdown(f"**Worst station in {reg.city(city_id).name} now**")
+        ink_chart(gauge(_gv, estimated=_gest, width=330, height=210), width="stretch")
         st.markdown("**Stations, worst to best**")
         if reporting:
-            ink_chart(ranked_bar(sf, "name", height=330), width="stretch")
+            ink_chart(ranked_bar(sf, "name", value_col="aqi_shown", height=330), width="stretch")
+            if sf["aqi_est"].notna().any():
+                st.caption(
+                    f"{int(sf['aqi_est'].notna().sum())} station(s) are past the 500 ceiling the "
+                    "portal stops at. Those bars are estimated by continuing the top published "
+                    "band from the measured concentration; they are not published readings.")
         stale = sf[sf["stale"]]["name"].tolist()
         if stale:
             st.caption("No recent data: " + ", ".join(stale))
+        _cf = city_frame().dropna(subset=["aqi"])
+        if not _cf.empty:
+            st.markdown("**Cities, worst to best**")
+            ink_chart(ranked_bar(_cf.head(10), "name", height=240), width="stretch")
+            st.caption(
+                f"The ten worst of {len(_cf)} cities reporting now. The portal ranks cities the "
+                "same way; a city here is the mean of its own reporting stations, and a city "
+                "with nothing reporting is left out rather than carried forward.")
+
+# ---------------------------------------------------------------- town-wise table
+# The portal publishes a town-wise page. Ours adds what theirs leaves out: a station that is
+# not reporting is listed with no value rather than dropped, and a reading at the 500 ceiling
+# is marked, because at the ceiling the order between stations is not known.
+_city_name = reg.city(city_id).name
+_fsf = station_frame(city_id)
+_expected = pd.DataFrame([{"station_id": s_.station_id, "name": s_.name}
+                          for s_ in reg.stations_in(city_id)])
+_tt = stab.town_table(_fsf.assign(city=_city_name), _city_name,
+                      datetime.now(timezone.utc), expected=_expected)
+with st.expander(f"Every station in {_city_name}, worst first", expanded=False):
+    if _tt.empty:
+        st.caption("No stations are registered for this city yet.")
+    else:
+        _n_rep, _n_all = stab.reporting_count(_fsf.assign(city=_city_name), _city_name,
+                                              datetime.now(timezone.utc), expected_n=len(_expected))
+        _show = _tt.rename(columns={
+            "rank": "#", "station": "Station", "aqi": "AQI", "level": "Level", "pm25": "PM2.5",
+            "pm10": "PM10", "co": "CO", "so2": "SO2", "no2": "NO2", "o3": "O3",
+            "updated": "Updated", "status": "Status"})
+        st.dataframe(_show.drop(columns=["at_ceiling"]), width="stretch", hide_index=True,
+                     column_config={
+                         "#": st.column_config.NumberColumn(width="small"),
+                         "AQI": st.column_config.NumberColumn(format="%d"),
+                         "PM2.5": st.column_config.NumberColumn(format="%.1f", help="micrograms per cubic metre"),
+                         "PM10": st.column_config.NumberColumn(format="%.1f", help="micrograms per cubic metre"),
+                         "CO": st.column_config.NumberColumn(format="%.2f", help="milligrams per cubic metre"),
+                         "SO2": st.column_config.NumberColumn(format="%.1f", help="micrograms per cubic metre"),
+                         "NO2": st.column_config.NumberColumn(format="%.1f", help="micrograms per cubic metre"),
+                         "O3": st.column_config.NumberColumn(format="%.1f", help="micrograms per cubic metre")})
+        _n_ceil = int(_tt["at_ceiling"].sum())
+        _msg = (f"{_n_rep} of {_n_all} stations reporting. A station that is not reporting keeps its "
+                "row with no values, instead of disappearing from the table.")
+        if _n_ceil > 1:
+            _msg += (f" {_n_ceil} stations are at the published 500 ceiling, so the order among "
+                     "those is not known from the published number alone.")
+        st.caption(_msg)
+
+# ---------------------------------------------------------------- every named place
+# The portal can only tell you about its 11 Lahore stations. This estimates the air at every
+# named place in the city from those stations and says how wrong each one is likely to be.
+_sig_area = tuple(sorted((str(r_), float(v_)) for r_, v_ in
+                         zip(_fsf["station_id"], _fsf["aqi_shown"].fillna(-1))))
+_areas = area_estimates(city_id, _sig_area)
+with st.expander(f"Air at any place in {_city_name}, estimated", expanded=False):
+    if _areas.empty:
+        st.caption("No station is reporting, so nothing can be estimated right now.")
+    else:
+        _q = st.text_input("Find a place", placeholder="Johar Town, Model Town, Bahria Town...",
+                           key="area_search")
+        _show_a = _areas[_areas["Place"].str.contains(_q, case=False, na=False)] if _q else _areas
+        st.caption(f"{len(_show_a)} of {len(_areas)} places. Worst first.")
+        st.dataframe(_show_a, width="stretch", hide_index=True, height=420,
+                     column_config={
+                         "AQI": st.column_config.NumberColumn(format="%d"),
+                         "Give or take": st.column_config.NumberColumn(
+                             format="±%d", help="The measured error of this estimate at this level"),
+                         "km": st.column_config.NumberColumn(
+                             format="%.1f km", help="Distance to the nearest reporting station")})
+        st.caption(
+            "Every figure here is an estimate between the reporting stations, not a "
+            "measurement, except the rows marked measured, where a station sits on the place. "
+            "The error column is what the method got wrong on held-out stations at that level.")
+
+with st.expander("Common questions, answered from the stored readings"):
+    _fwhen = (f"{pd.to_datetime(_fsf['ts'].max()).tz_convert(KARACHI):%d %b %Y, %H:%M} PKT"
+              if _fsf["ts"].notna().any() else "no reading yet")
+    for _q, _ans in faq_mod.faq_items(_city_name, _tt, _fwhen):
+        st.markdown(f"**{_q}**")
+        st.markdown(_ans)
+    st.caption(
+        "Every answer here is written by code from the numbers in the archive, never by the "
+        "language model (design rule 2), so it cannot invent a figure.")
 
 # ---------------------------------------------------------------- priority and response
 st.divider()
@@ -498,8 +778,8 @@ SEVERITY_COLOUR = {
     "Moderate": "#C7D66D", "Low": "#7FB069", "Unknown": "#8A8272",
 }
 
-tab_pri, tab_resp, tab_scn = st.tabs(
-    ["Station priority", "Health response", "Scenario calculator"])
+tab_pri, tab_resp, tab_adv, tab_scn = st.tabs(
+    ["Station priority", "Health response", "Official advisory (Punjab EPA)", "Scenario calculator"])
 
 with tab_pri:
     PRI_WINDOWS = {"Last 24 hours": 1, "Last 7 days": 7, "Last 30 days": 30}
@@ -609,6 +889,35 @@ with tab_resp:
             "column records what those documents recommend at each level; it is not a claim "
             "about what is being done.")
 
+with tab_adv:
+    st.markdown(
+        "The Punjab government publishes a health advisory for each AQI band. This is that "
+        "advisory, adapted, next to what the air is doing right now. It is not medical advice.")
+    _sf_adv = station_frame(city_id).dropna(subset=["aqi"])
+    if not _sf_adv.empty:
+        _worst = pick_extreme(_sf_adv, "aqi_shown", _sf_adv["name"], worst=True)
+        _wv = int(_worst["aqi_shown"])
+        st.markdown(f"**{padv.advisory_sentence(_wv, place=reg.city(city_id).name)}**")
+        _a = padv.advisory_for_aqi(_wv)
+        if _a is not None:
+            _ac1, _ac2 = st.columns(2)
+            _ac1.markdown("**Everyone**\n\n"
+                          + "\n".join(f"- {_l}" for _l in _a.general_public))
+            _ac2.markdown("**People more at risk**\n\n"
+                          + "\n".join(f"- {_l}" for _l in _a.vulnerable_groups))
+            if _a.mask_advised:
+                st.markdown(f"**Masks** - {padv.MASK_NOTE}" if _a.n95_advised else "**Masks** - "
+                            + _a.mask_note)
+    else:
+        st.caption("No station is reporting, so no band is shown. The advisory table is below.")
+    # st.table wraps; st.dataframe would cut each sentence off mid-word (seen on screen 4 Dec).
+    st.table(pd.DataFrame(
+        [{"Band": _x.band_label, "AQI": _x.aqi_range,
+          "Everyone": " ".join(_x.general_public),
+          "People more at risk": " ".join(_x.vulnerable_groups)} for _x in padv.all_advisories()]
+    ).set_index("Band"))
+    st.caption(padv.SOURCE_LINE)
+
 with tab_scn:
     st.caption(
         "How many anti-smog guns it would take to cover an area, under assumptions you set. "
@@ -657,7 +966,7 @@ with tab_scn:
 # ---------------------------------------------------------------- history
 st.divider()
 st.subheader("History")
-tab_fc, tab_daily, tab_replay, tab_hourly, tab_cov, tab_dq = st.tabs(["Next 24 hours", "Daily bulletins (EPD, 2022-2025)", "Replay a day", "Hourly readings (our collection)", "Where the city is blind", "Data quality"])
+tab_fc, tab_trend, tab_daily, tab_replay, tab_hourly, tab_cov, tab_dq = st.tabs(["Next 24 hours", "Last 7 days by hour", "Daily bulletins (EPD, 2022-2025)", "Replay a day", "Hourly readings (our collection)", "Where the city is blind", "Data quality"])
 
 with tab_fc:
     fc = store.latest_forecast("PB-LHE")
@@ -668,12 +977,28 @@ with tab_fc:
         fc["source"] = fc["source"].map({"punjab_epa_forecast": "EPA Punjab forecast", "open_meteo_cams_forecast": "CAMS model (Open-Meteo)"}).fillna(fc["source"])
         issued = pd.to_datetime(fc["issued_at"].iloc[0], utc=True).tz_convert(KARACHI)
         st.caption(f"Issued {issued:%d %b %H:%M} PKT. These are relayed forecasts, not ours; whose they are is always shown.")
-        base = alt.Chart(fc).encode(x=alt.X("target_ts:T", title=None))
-        palette = alt.Scale(domain=["EPA Punjab forecast", "CAMS model (Open-Meteo)"], range=["#C2531B", "#5A5448"])
-        lines = base.mark_line(point=True).encode(y=alt.Y("forecast:Q", title="AQI"), color=alt.Color("source:N", title=None, scale=palette),
-                                                  tooltip=["source", alt.Tooltip("target_ts:T", format="%d %b %H:%M"), alt.Tooltip("forecast:Q", title="forecast AQI")])
-        actual = base.mark_point(shape="diamond", size=90, filled=True, color="#1B1A17").encode(y="actual:Q", tooltip=[alt.Tooltip("actual:Q", title="actual AQI")]).transform_filter("isValid(datum.actual)")
-        ink_chart((lines + actual).properties(height=280), width="stretch")
+        # Our own forecast beside the relayed ones (3 Dec 2026). The band is this model's
+        # measured error, the sentence is written by airlume/forecast/serve.py from the scored
+        # numbers, and nothing is claimed at a lead time where the interval includes zero.
+        hist, mine = own_forecast("PB-LHE")
+        others = {}
+        for src, lab in (("EPA Punjab forecast", "Punjab portal"), ("CAMS model (Open-Meteo)", "CAMS model")):
+            d = fc[fc["source"] == src]
+            if not d.empty:
+                others[lab] = pd.DataFrame({"t": d["target_ts"].to_numpy(), "aqi": d["forecast"].to_numpy()})
+        if hist.empty:
+            st.caption("No observed history yet, so no forecast of ours is drawn.")
+        else:
+            tail = hist[hist.index >= hist.index.max() - pd.Timedelta(hours=48)]
+            observed = pd.DataFrame({"t": tail.index, "aqi": tail.to_numpy()})
+            ink_chart(forecast_chart(observed, mine if not mine.empty else None,
+                                     others=others, height=320), width="stretch")
+            st.markdown(fserve.headline(skill_scored()))
+            st.caption(fserve.band_caption(mine, skill_scored())
+                       + " The thin grey lines are other people's forecasts, relayed unchanged.")
+            if mine.empty:
+                st.caption("Our own forecast is not drawn: the archive does not yet hold the "
+                           "21 days of history the model was scored with.")
 
         # Plan 4.6: the lowest predicted two-hour window, with the source's own error
         # beside it. A prediction, never advice about going outside.
@@ -706,6 +1031,17 @@ with tab_fc:
                         "next to the two no-skill baselines on the same hours. Skill = 1 - forecast error / baseline error: "
                         "above 0 the forecast adds information; at or below 0 you could have guessed as well from yesterday.")
             st.dataframe(show[cols].round(2).astype(object).where(show[cols].notna(), "not yet"), width="stretch")
+            with st.expander("Which of the two relayed forecasts is actually better?"):
+                _h2h = fc_compare(err)
+                if _h2h.empty:
+                    st.caption("Not enough hours forecast by both sources yet to compare them fairly.")
+                else:
+                    st.dataframe(_h2h.round(2), width="stretch", hide_index=True)
+                    st.caption(
+                        "Paired on the hours both sources forecast, so neither is helped by an "
+                        "easier set of hours. The interval is a bootstrap over whole days; where "
+                        "it crosses zero the two are not distinguishable on this much data, "
+                        "whatever the point estimate says.")
             hz = by_horizon(err)
             if not hz.empty and hz["horizon_h"].nunique() >= 3:
                 long = hz.melt(id_vars=["source", "horizon_h"], value_vars=["abs_forecast", "abs_persist"], var_name="series", value_name="mae")
@@ -716,6 +1052,52 @@ with tab_fc:
                     tooltip=["source", "series", "horizon_h", alt.Tooltip("mae:Q", format=".1f")])
                 ink_chart(chart.properties(height=220), width="stretch")
             st.caption("Baselines: 'same hour yesterday' repeats the city's AQI 24 h before the target hour; 'last value' repeats the AQI at the time the forecast was issued. A forecast that cannot beat these has no skill (plan 4.1).")
+
+with tab_trend:
+    # The portal publishes a 7 x 24 grid of the past week. Ours marks an hour with no reading
+    # as an empty dashed cell instead of leaving a gap that reads as clean air, and it says
+    # how much of the week was actually captured.
+    _now = datetime.now(timezone.utc)
+    _hist = store.city_series(city_id, _now - timedelta(days=8), _now + timedelta(hours=1), "aqi")
+    _grid = tgrid.build_grid(_hist, _now, days=7)
+    if _grid.empty:
+        st.caption("No hourly readings for the last seven days yet.")
+    else:
+        _s = tgrid.summarise(_grid)
+        _c1, _c2, _c3, _c4 = st.columns(4)
+        # Never call a stale reading "now": the project rule is that a value which is not
+        # current is labelled with its own time (seen on screen, 4 Dec 2026).
+        if _s.current is None:
+            _c1.metric("Latest stored", "-")
+        else:
+            _age_h = (pd.Timestamp(_now).tz_convert(KARACHI) - _s.current.at).total_seconds() / 3600
+            _fresh = _age_h <= 3
+            _c1.metric("Now" if _fresh else "Latest stored",
+                       f"{_s.current.value:.0f}",
+                       band_for(int(min(_s.current.value, 500))).label if _fresh
+                       else f"{band_for(int(min(_s.current.value, 500))).label} · {_s.current.at:%d %b %H:%M} PKT",
+                       delta_color="off")
+        _c2.metric("Worst hour this week", "-" if _s.maximum is None else f"{_s.maximum.value:.0f}",
+                   "" if _s.maximum is None else _s.maximum.label(), delta_color="off")
+        _c3.metric("Cleanest hour this week", "-" if _s.minimum is None else f"{_s.minimum.value:.0f}",
+                   "" if _s.minimum is None else _s.minimum.label(), delta_color="off")
+        _c4.metric("Hours captured", f"{_s.cells_with_data} of {_s.cells_expected}",
+                   f"{100 * _s.coverage:.0f}% of the week", delta_color="off")
+        ink_chart(heat_grid(_grid, height=300), width="stretch")
+        _y_now, _y_then = tgrid.same_hour_yesterday(_hist, _now)
+        if _y_now is not None and _y_then is not None:
+            _d = _y_now - _y_then
+            _word = "worse than" if _d > 0 else ("better than" if _d < 0 else "the same as")
+            _lbl = "This hour is" if _s.current is not None and (
+                pd.Timestamp(_now).tz_convert(KARACHI) - _s.current.at).total_seconds() / 3600 <= 3 \
+                else "The latest stored hour is"
+            st.markdown(f"{_lbl} **{abs(_d):.0f} AQI points {_word}** the same hour the day before "
+                        f"({_y_now:.0f} against {_y_then:.0f}).")
+        st.caption(
+            "One cell per hour of Pakistan time. A dashed empty cell is an hour with no reading: "
+            "the archive does not have it, and no value is guessed to fill it. The portal's own "
+            "grid leaves such hours blank without saying so, which reads as clean air. "
+            f"Captured {100 * _s.coverage:.0f}% of the {_s.cells_expected} hours in this window.")
 
 with tab_daily:
     end = datetime.now(timezone.utc)

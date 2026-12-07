@@ -25,15 +25,30 @@ def _colour(aqi: float | None) -> list[int]:
     return hex_to_rgb(b.colour) if b else MISSING_RGB
 
 
-def station_columns(df: pd.DataFrame, value_col: str = "aqi", scale: float = 12.0) -> pdk.Layer:
-    """df: station_id, name, lat, lon, <value_col>, stale(bool)."""
+def station_columns(df: pd.DataFrame, value_col: str | None = None, scale: float = 12.0) -> pdk.Layer:
+    """df: station_id, name, lat, lon, aqi, stale(bool); optionally aqi_shown, aqi_est.
+
+    Where the frame carries `aqi_shown` the columns are drawn from it, so a station
+    past the 500 ceiling stands as tall as it really is (2 Dec 2026: six Lahore
+    columns were the same height at 500 while the readings ran to about 705). An
+    estimated value says so in its tooltip. Frames without those columns, such as
+    the window aggregates, are drawn from `aqi` exactly as before.
+    """
     d = df.copy()
+    if value_col is None:
+        value_col = "aqi_shown" if "aqi_shown" in d.columns else "aqi"
     d["elevation"] = d[value_col].fillna(0).astype(float) * scale
     d["colour"] = d[value_col].map(_colour)
-    d["label"] = d.apply(
-        lambda r: f"{r['name']}: " + ("no data" if pd.isna(r[value_col]) else f"AQI {int(r[value_col])}"),
-        axis=1,
-    )
+    has_est = "aqi_est" in d.columns
+
+    def _label(r):
+        if pd.isna(r[value_col]):
+            return f"{r['name']}: no data"
+        if has_est and r["aqi_est"] is not None and not pd.isna(r["aqi_est"]):
+            return f"{r['name']}: AQI ~{int(r[value_col])} (estimated, past the 500 ceiling)"
+        return f"{r['name']}: AQI {int(r[value_col])}"
+
+    d["label"] = d.apply(_label, axis=1)
     return pdk.Layer(
         "ColumnLayer",
         data=d,
@@ -152,7 +167,11 @@ def labels(df: pd.DataFrame, text_col: str = "name", size: int = 13) -> pdk.Laye
         get_text=text_col,
         get_size=size,
         get_color=[15, 27, 45],
-        get_alignment_baseline="bottom",
+        # Quoted: pydeck 0.9 rewrites a bare string prop into a data accessor, so "bottom"
+        # became getAlignmentBaseline="@@=bottom", deck.gl looked up a non-existent `bottom`
+        # field on every row and fell back to its own default, so the label sat on the column
+        # top instead of above it (same fault class as radius_units="pixels", 3 Dec 2026).
+        get_alignment_baseline="'bottom'",
         get_pixel_offset=[0, -8],
         # white halo keeps navy labels readable over dark columns (needs the SDF font atlas)
         outline_width=3,

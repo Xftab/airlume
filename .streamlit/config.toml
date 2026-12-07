@@ -11,11 +11,15 @@ secondaryBackgroundColor = "#FFFFFF"
 textColor = "#0F1B2D"
 borderColor = "#DCE3ED"
 linkColor = "#1B3F94"
+font = "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif"
+baseFontSize = 16
+headingFontSizes = ["2rem", "1.5rem", "1.125rem"]
+headingFontWeights = [700, 700, 600]
 baseRadius = "large"
 buttonRadius = "full"
 showWidgetBorder = true
 showSidebarBorder = true
-dataframeHeaderBackgroundColor = "#E8EEFB"
+dataframeHeaderBackgroundColor = "#F1F4F9"
 
 [server]
 headless = true

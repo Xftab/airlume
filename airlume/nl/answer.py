@@ -8,11 +8,33 @@ from __future__ import annotations
 
 import pandas as pd
 
-from airlume.aqi import band_for
+from airlume.aqi import aqi_estimate, band_for
 from airlume.insights.graded_response import response_for_aqi
 from airlume.nl.resolve import ResolvedQuery, window_coverage
 from airlume.pipeline.registry import Registry
 from airlume.pipeline.store import Store
+
+
+def pick_extreme(df: pd.DataFrame, value_col: str, labels: pd.Series, *, worst: bool):
+    """The highest (or lowest) row, with ties broken by label.
+
+    Added 2 Dec 2026. Whenever the index saturates, several stations carry exactly
+    the same value -- on 2 Dec seven of the eleven Lahore stations read 500 -- and
+    the winner was then decided by whichever sort each caller happened to use.
+    `answer.py` used `sort_values`, whose default kind is not stable, and the app's
+    KPI card used `idxmax`, which takes the first row in frame order, so the card
+    said "Worst right now: GT Road, 500" while the sentence below it said "worst:
+    DHA Phase 6 at 500". Both were true and the pair looked like a bug in the data.
+
+    Sorting on (value, label) makes the choice deterministic and identical in every
+    caller: among equal values the alphabetically first name wins. It does not make
+    the tie meaningful -- only the top-band refit can do that -- but the app now
+    tells one story about it.
+    """
+    order = pd.DataFrame(
+        {"_v": df[value_col].astype(float).to_numpy(), "_k": labels.astype(str).to_numpy()}
+    ).sort_values(["_v", "_k"], ascending=[not worst, True], kind="mergesort")
+    return df.iloc[int(order.index[0])]   # positional: safe if the frame's index repeats
 
 _METRIC_NAME = {"aqi": "AQI", "pm25": "PM2.5 (ug/m3)", "pm10": "PM10 (ug/m3)"}
 
@@ -440,20 +462,54 @@ def _answer_body(q: ResolvedQuery, store: Store, reg: Registry,
         v = float(df[col].iloc[0])
         tail = f" ({band_for(int(v)).label.lower()})" if q.metric == "aqi" else ""
         when = "right now" if agg == "latest" else f"{q.aggregation}, {window}"
-        return (f"{name_of[q.station_id]}: {_METRIC_NAME[q.metric]} {_fmt(v, q.metric)}{tail}, {when}."
+        shown = _fmt(v, q.metric)
+        if q.metric == "aqi" and agg == "latest":
+            lv = store.latest_station_values([q.station_id])
+            if not lv.empty:
+                e, _ = aqi_estimate(lv["pm25"].iloc[0], lv["pm10"].iloc[0])
+                if e is not None:
+                    shown = f"~{e}"
+                    tail = (f" ({band_for(500).label.lower()}), an estimate past the 500 "
+                            "ceiling the portal stops at")
+        return (f"{name_of[q.station_id]}: {_METRIC_NAME[q.metric]} {shown}{tail}, {when}."
                 + _advice(q, v, name_of[q.station_id]))
-    worst = df.sort_values(col, ascending=False).iloc[0]
-    best = df.sort_values(col).iloc[0]
+    # Past the 500 ceiling every saturated station reads the same number, so both
+    # the ranking and the sentence would be arbitrary among them (2 Dec 2026: six
+    # stations at 500, truly between about 506 and 705, and the app named the
+    # cleanest of the six as worst). Where a station is past the ceiling, rank and
+    # report the estimate instead, marked as an estimate. Only for "right now":
+    # an estimate built on an average of capped values would mean nothing.
+    est_of: dict[str, int] = {}
+    if q.metric == "aqi" and agg == "latest":
+        for r in store.latest_station_values(ids).itertuples():
+            e, _ = aqi_estimate(getattr(r, "pm25", None), getattr(r, "pm10", None))
+            if e is not None:
+                est_of[r.station_id] = e
+
+    def _val(sid: str, v: float) -> str:
+        """The number as the user should read it: an estimate is labelled as one."""
+        e = est_of.get(sid)
+        return f"an estimated {e}" if e is not None else _fmt(v, q.metric)
+
+    _labels = df["station_id"].map(name_of)
+    _rank = "_rank_value"
+    df = df.assign(**{_rank: [est_of.get(sid, v) for sid, v in zip(df["station_id"], df[col])]})
+    worst = pick_extreme(df, _rank, _labels, worst=True)
+    best = pick_extreme(df, _rank, _labels, worst=False)
     missing = len(ids) - len(df)
     miss = f" {missing} station(s) have no data." if missing else ""
+    over = sum(1 for sid in df["station_id"] if sid in est_of)
+    ceiling = (f" {over} station{'s are' if over > 1 else ' is'} past the 500 ceiling the "
+               f"portal stops at; figures above it are estimated from the concentrations.") if over else ""
     if q.aggregation == "latest":
         # "How is the air?" / "should I go out?" with no place: the city's own level first,
         # then the spread, and the advice for the city level (6 Nov 2026, group 2 of the
         # 2 Nov run: ten such questions got only "Worst right now" and the worst station's
         # advice). A ranking question now arrives as max or min and is answered below.
         cv = _latest_city_value(store, reg, q)
-        spread = (f"Across {len(df)} stations it ranges from {_fmt(float(best[col]), q.metric)} at "
-                  f"{name_of[best.station_id]} to {_fmt(float(worst[col]), q.metric)} at {name_of[worst.station_id]}.{miss}")
+        spread = (f"Across {len(df)} stations it ranges from {_val(best.station_id, float(best[col]))} at "
+                  f"{name_of[best.station_id]} to {_val(worst.station_id, float(worst[col]))} at "
+                  f"{name_of[worst.station_id]}.{miss}{ceiling}")
         if cv is not None:
             v, ts = cv
             from zoneinfo import ZoneInfo
@@ -465,9 +521,9 @@ def _answer_body(q: ResolvedQuery, store: Store, reg: Registry,
                 + _advice(q, worst[col], name_of[worst.station_id]))
     when = "right now" if agg == "latest" else f"({q.aggregation}, {window})"
     if q.aggregation == "min":
-        return (f"Cleanest {when}: {name_of[best.station_id]} at {_fmt(float(best[col]), q.metric)}; "
-                f"worst: {name_of[worst.station_id]} at {_fmt(float(worst[col]), q.metric)}.{miss}"
+        return (f"Cleanest {when}: {name_of[best.station_id]} at {_val(best.station_id, float(best[col]))}; "
+                f"worst: {name_of[worst.station_id]} at {_val(worst.station_id, float(worst[col]))}.{miss}{ceiling}"
                 + _advice(q, best[col], name_of[best.station_id]))
-    return (f"Worst {when}: {name_of[worst.station_id]} at {_fmt(float(worst[col]), q.metric)}; "
-            f"cleanest: {name_of[best.station_id]} at {_fmt(float(best[col]), q.metric)}.{miss}"
+    return (f"Worst {when}: {name_of[worst.station_id]} at {_val(worst.station_id, float(worst[col]))}; "
+            f"cleanest: {name_of[best.station_id]} at {_val(best.station_id, float(best[col]))}.{miss}{ceiling}"
             + _advice(q, worst[col], name_of[worst.station_id]))

@@ -1,0 +1,68 @@
+station_id,name,city,lat,lon,portal_station_id,source,confidence
+NET-179,Attok,Attock,33.7667,72.3667,179,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-204,Suthra Punjab Office Fateh Jang,Attock,33.563734,72.649639,204,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-189,THQ Haroonabad,Bahawalnagar,29.611856,73.142394,189,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-209,DD Development Bahawalnagar,Bahawalnagar,30.00898,73.25332,209,"Punjab EPA portal home page embedded station list (window.owmMapData), read 3 Dec 2026",official
+NET-016,IUB (Baghdad Campus) Bahawalpur,Bahawalpur,29.376833,71.762672,16,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-017,IUB (Khawaja Fareed Campus) Bahawalpur,Bahawalpur,29.397708,71.691636,17,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-181,Bhakkar,Bhakkar,31.6167,71.0833,181,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-193,Govt. High School Dajal,Bhakkar,31.739915,71.003582,193,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-191,AC Office Choa Saidan Shah,Chakwal,32.718706,72.970519,191,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-210,MC Office Kallar Kahar,Chakwal,32.77495,72.699061,210,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-004,DC Office DG Khan,DG Khan,30.051793,70.629662,4,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-202,Maryam Nawaz Clinic DG Khan,DG Khan,29.846032,70.492643,202,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-005,DC Office Faisalabad,Faisalabad,31.425449,73.081156,5,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-013,GCU Faisalabad,Faisalabad,31.416246,73.070003,13,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-021,NTU Faisalabad,Faisalabad,31.462113,73.148547,21,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-206,GANGA PUR,Faisalabad,31.450536,73.563883,206,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-006,DC Office Gujranwala,Gujranwala,32.17468,74.195131,6,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-014,GCW Gujranwala,Gujranwala,32.25587,74.159453,14,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-205,Govt Girls College Ladhewala,Gujranwala,32.157472,74.1208,205,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-035,DC Office Gujrat,Gujrat,32.5739,74.0776,35,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-034,DC Office Hafizabad,Hafizabad,32.0679,73.685,34,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-188,GHSS Kolo Tarar,Hafizabad,32.129169,73.537869,188,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-178,Jhang,Jhang,31.270876,72.32414,178,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-176,Jhelum,Jhelum,32.947392,73.716363,176,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-192,AC Office Pind Dadan Khan,Jhelum,32.593683,73.055106,192,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-032,DC Office Kasur,Kasur,31.1156,74.4466,32,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-199,PS Ganda Singh Wala,Kasur,31.041858,74.516928,199,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-037,DC Office Khanewal,Khanewal,30.3,71.9333,37,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-203,Govt Girls College Mian Channu,Khanewal,30.450344,72.354778,203,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-184,Khushab,Khushab,32.3,72.35,184,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-201,Govt Boys College Quaidabad,Khushab,32.339322,71.879575,201,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-180,Kot Addu,Kot Addu,30.1833,70.9667,180,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-207,DC Office Layyah,Layyah,30.983867,70.964053,207,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-208,Gymkhana Lodhran,Lodhran,29.537322,71.627086,208,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-173,Mandi Bahauddin,Mandi Bahauddin,32.543044,73.480468,173,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-185,Mianwali,Mianwali,32.5833,71.55,185,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-003,BZU Multan,Multan,30.262346,71.512538,3,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-020,M. Nawaz Sharif University of Engineering & Technology Multan,Multan,30.02911,71.541511,20,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-186,Murree,Murree,33.914222,73.40375,186,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-038,DC Office Muzaffargarh,Muzaffargarh,30.0703,71.1933,38,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-200,THQ Alipur,Muzaffargarh,29.388017,70.915669,200,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-177,Nankana Sahib,Nankana Sahib,31.448638,73.698135,177,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-033,DC Office Narowal,Narowal,32.1019,74.8733,33,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-196,Kot Naina Shakargarh,Narowal,32.185492,75.252292,196,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-170,Okara,Okara,30.800364,73.425004,170,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-169,Pakpattan,Pakpattan,30.362432,73.381848,169,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-039,DC Office Rahim Yar Khan,Rahim Yar Khan,28.4212,70.2989,39,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-174,Rajanpur,Rajanpur,29.106311,70.327103,174,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-001,ARID University Rawalpindi,Rawalpindi,33.650618,73.080671,1,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-007,DC Office Rawalpindi,Rawalpindi,33.584625,73.068916,7,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-011,Drug Testing Laboratory Rawalpindi,Rawalpindi,33.542264,73.01392,11,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-198,Gujar Khan,Rawalpindi,33.258883,73.304758,198,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-171,Sahiwal,Sahiwal,30.666301,73.095806,171,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-195,PS Harappa,Sahiwal,30.62595,72.871919,195,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-002,BISE Sargodha,Sargodha,32.035588,72.700633,2,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-008,DC Office Sargodha,Sargodha,32.071611,72.672795,8,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-010,DHQ Sheikhupura,Sheikhupura,31.711907,73.978873,10,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-028,Lathepur,Sheikhupura,31.717878,74.391185,28,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-031,BHU Jandiala Kalsan,Sheikhupura,31.849951,74.515707,31,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-194,AC Office Sharaqpur,Sheikhupura,31.454506,74.072528,194,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-197,Narang Mandi,Sheikhupura,31.905794,74.499431,197,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-009,DC Office Sialkot,Sialkot,32.505256,74.533034,9,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-183,Talagang,Talagang,32.9167,72.4167,183,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-187,AC Office Taunsa,Taunsa,30.701842,70.651158,187,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-190,DC Office Toba Tek Singh,Toba Tek Singh,30.96585,72.486061,190,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-175,Vehari,Vehari,30.049883,72.357252,175,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official
+NET-172,Wazirabad,Wazirabad,32.441994,74.11808,172,"Punjab EPA portal home page embedded station list (window.owmMapData), read 2 Dec 2026",official

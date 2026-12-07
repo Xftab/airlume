@@ -24,10 +24,10 @@ Two things live here and must stay separate:
    PM2.5 up to 350 and PM10 up to 650 are confirmed (6 Nov 2026, 3,293
    station-hours). PM2.5 above 350 on the current table has not been observed and
    is extrapolated. O3 is confirmed to 260 and NO2 to 180; above those the gas
-   sub-index is refused rather than guessed. SO2 and CO bands are NEQS-anchored
-   placeholders: CO was the portal's dominant pollutant in 21 hours (0.6%) and
-   none is reproduced (the portal puts about 10 mg/m3 at AQI 200, twice our
-   placeholder), so those hours read low by 2 to 96 points.
+   sub-index is refused rather than guessed. SO2 and CO now carry the published
+   Annexure IV bands (2 Dec 2026), which reproduce 20 of 20 CO-dominant and 1 of 1
+   SO2-dominant archived rows; above their top published band both are still
+   refused rather than extrapolated.
 
    **The portal changed its table on 3 Nov 2026, between 05:00 and 07:00 UTC**
    (found 6 Nov from the archive; `docs/research/w1-top-band-2026-11-06.md`). Two
@@ -78,7 +78,7 @@ _PK = {
     # Current table (from 3 Nov 2026 06:00 UTC). The 150 breakpoint is 75 ug/m3.
     "pm25": [(0.0, 15.0, 0, 50), (15.1, 35.0, 51, 100), (35.1, 75.0, 101, 150),
              (75.1, 150.0, 151, 200), (150.1, 250.0, 201, 300), (250.1, 350.0, 301, 400),
-             (350.1, 500.0, 401, 500)],          # last band extrapolated, not yet observed
+             (350.1, 450.0, 401, 500)],          # 2 Dec 2026: fitted on 39 readings, 39/39 exact
     "pm10": [(0.0, 75.0, 0, 50), (75.1, 150.0, 51, 100), (150.1, 250.0, 101, 150),
              (250.1, 350.0, 151, 200), (350.1, 450.0, 201, 300), (450.1, 550.0, 301, 400),
              (550.1, 650.0, 401, 500)],          # last band extrapolated
@@ -88,8 +88,15 @@ _PK = {
            (195.1, 260.0, 151, 200)],
     "no2": [(0.0, 40.0, 0, 50), (40.1, 80.0, 51, 100), (80.1, 130.0, 101, 150),
             (130.1, 180.0, 151, 200)],
-    "so2": [(0.0, 80.0, 0, 50), (80.1, 120.0, 51, 100)],   # placeholder: never dominant yet
-    "co": [(0.0, 5.0, 0, 50), (5.1, 10.0, 51, 100)],       # placeholder: never dominant yet
+    # SO2 and CO from the published table (Annexure IV, "Breakpoints for calculation of
+    # AQI by EPA Punjab", Punjab State of Environment Report 2022, p. 133), applied 2 Dec
+    # 2026. They replace NEQS-anchored placeholders that put the limit at AQI 50 instead of
+    # AQI 100 and so read a factor of two low: on the archive, CO went from 9 of 20 rows
+    # computable and MAE 83.33 to 20 of 20 and MAE 0.35, SO2 from 0 of 1 to 1 of 1 exact.
+    "so2": [(0.0, 60.0, 0, 50), (60.1, 120.0, 51, 100), (120.1, 220.0, 101, 150),
+            (220.1, 320.0, 151, 200), (320.1, 800.0, 201, 300), (800.1, 1600.0, 301, 400)],
+    "co": [(0.0, 2.5, 0, 50), (2.6, 5.0, 51, 100), (5.1, 7.5, 101, 150),
+           (7.6, 10.0, 151, 200), (10.1, 25.0, 201, 300), (25.1, 40.0, 301, 400)],
 }
 # Pollutants whose table is only partly known: above the last fitted band the
 # sub-index is refused (None) instead of extrapolated, so a guess never sets the AQI.
@@ -99,7 +106,7 @@ _PK_REFUSE_ABOVE = {"o3", "no2", "so2", "co"}
 # 150 breakpoint (70 ug/m3), and the portal published 500 for anything above 400.
 _PK_V1 = {**_PK, "pm25": [(0.0, 15.0, 0, 50), (15.1, 35.0, 51, 100), (35.1, 70.0, 101, 150),
                           (70.1, 150.0, 151, 200), (150.1, 250.0, 201, 300), (250.1, 350.0, 301, 400),
-                          (350.1, 500.0, 401, 500)]}
+                          (350.1, 450.0, 401, 500)]}
 _PK_V1_SATURATES_ABOVE = 400
 
 # (conc_lo, conc_hi, aqi_lo, aqi_hi)
@@ -276,6 +283,76 @@ def aqi_from_concentrations(
     if not candidates:
         return None, None
     pollutant, value = max(candidates, key=lambda t: t[1])
+    return value, pollutant
+
+
+# --- Above the 500 ceiling --------------------------------------------------
+# The portal stops at 500, and so did everything here, which made stations that
+# differ by 200 points look identical: on 2 Dec 2026 at 09:00 PKT six Lahore
+# stations all read 500 while the concentrations put them between about 506
+# (DHA Phase 6) and about 705 (Shahdara), and the app called the cleanest of the
+# six joint worst.
+#
+# The ceiling is not a property of the index. EPA Punjab's published table
+# (Annexure IV) writes its top row open-ended, "350.1+ -> 401-500+", and the
+# agency's own reports have printed 559, 596, 607 and 666. So the number above
+# the ceiling is recoverable in principle, but no published band gives it: this
+# continues the top band at its own slope, which is an extrapolation and is
+# always shown as an estimate, never as a reading.
+#
+# Refused beyond twice the top band's upper edge (PM2.5 900, PM10 1300). Over the
+# 2,610 archived station-hours of Nov and Dec 2026, no PM2.5 reading exceeds 900
+# and 8 PM10 readings of 2,588 (0.3%) exceed 1300; those eight are the suspected
+# sensor spikes, including a PM10 of 1,821 that would otherwise estimate past
+# AQI 1,600. Past the bound the app says "above 500" and gives no number.
+#
+# Only PM2.5 and PM10 are estimated. The gas tables stop below their open row, so
+# a gas above its last fitted band is still refused rather than guessed, and only
+# the current portal table is estimated: the earlier one saturated at a different
+# place and reconstructing its ceiling is a separate question.
+ESTIMATE_BOUND_MULTIPLE = 2.0
+_ESTIMABLE = ("pm25", "pm10")
+
+
+def estimate_above_ceiling(pollutant: str, conc: float | None,
+                           scale: Scale = DEFAULT_SCALE) -> int | None:
+    """One pollutant's sub-index with the top band continued past its edge.
+
+    None when the reading is not past the top band, when the pollutant is not
+    estimable, or when the concentration is beyond the plausibility bound.
+    """
+    if _missing(conc) or conc < 0 or pollutant not in _ESTIMABLE or scale != "pk_portal":
+        return None
+    lo, hi, ilo, ihi = _PK[pollutant][-1]
+    c = round(float(conc), 1)
+    if c <= hi or c > hi * ESTIMATE_BOUND_MULTIPLE:
+        return None
+    return round((ihi - ilo) / (hi - lo) * (c - lo) + ilo)
+
+
+def aqi_estimate(
+    pm25: float | None = None,
+    pm10: float | None = None,
+    scale: Scale = DEFAULT_SCALE,
+    o3: float | None = None,
+    no2: float | None = None,
+    so2: float | None = None,
+    co: float | None = None,
+) -> tuple[int | None, str | None]:
+    """(estimate, dominant) when the reading is past the ceiling, else (None, None).
+
+    The capped value from `aqi_from_concentrations` stays canonical: it is what the
+    portal publishes and what W1 is scored against. This is for display only.
+    """
+    capped, _ = aqi_from_concentrations(pm25, pm10, scale, o3, no2, so2, co)
+    if capped is None:
+        return None, None
+    cands = [(p, estimate_above_ceiling(p, v, scale))
+             for p, v in (("pm25", pm25), ("pm10", pm10))]
+    cands = [(p, v) for p, v in cands if v is not None and v > capped]
+    if not cands:
+        return None, None
+    pollutant, value = max(cands, key=lambda t: t[1])
     return value, pollutant
 
 

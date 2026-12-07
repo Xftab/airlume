@@ -226,6 +226,67 @@ class Registry:
             return self._nearest(f"{area} (read as {km[0].title()})", osm[km[0]], stations)
         return None
 
+    def grid_cells(self, city_id: str) -> "pd.DataFrame | None":
+        """The 1 km grid of a city, for estimating a surface. Lahore only for now."""
+        if city_id != "PB-LHE":
+            return None
+        f = ROOT / "data" / "registry" / "lahore_population_1km.csv"
+        if not f.exists():
+            return None
+        import pandas as pd
+        return pd.read_csv(f)[["lat", "lon"]]
+
+    def all_area_points(self, city_id: str) -> list[tuple[str, float, float]]:
+        """Every named place in the city, for estimating the air at each one."""
+        if city_id != "PB-LHE":
+            return []
+        seen, out = set(), []
+        for name, (lat, lon) in self.osm_areas.items():
+            k = name.strip().lower()
+            if k and k not in seen:
+                seen.add(k)
+                out.append((name.title(), float(lat), float(lon)))
+        for name, (lat, lon) in KNOWN_AREAS.items():
+            k = name.strip().lower()
+            if k not in seen:
+                seen.add(k)
+                out.append((name.title(), float(lat), float(lon)))
+        return sorted(out)
+
+    def area_point(self, area: str, city_id: str) -> tuple[str, float, float] | None:
+        """Where a named place is, so the air there can be estimated between the stations.
+
+        Mirrors the three branches of `match_station` that end in a nearest-station
+        substitution (an exact listed place, a known neighbourhood, a close spelling of a
+        listed name). The branches that match a station by name are not mirrored: there the
+        place IS a station and nothing needs estimating. Returns (display name, lat, lon).
+        """
+        a = " ".join(area.lower().replace("-", " ").split())
+        osm = self.osm_areas if city_id == "PB-LHE" else {}
+        names = [s.name for s in self.stations_in(city_id)]
+        if (a in osm and a not in KNOWN_AREAS
+                and not any(a in n.lower() or n.lower() in a for n in names)):
+            return (area.title(), *osm[a])
+        if any(a in n.lower() or n.lower() in a for n in names):
+            return None                      # the place is a station; no estimate needed
+        if city_id != "PB-LHE":
+            return None          # KNOWN_AREAS and the OSM list are both Lahore-only
+        key = a
+        if key not in KNOWN_AREAS:
+            pre = [k for k in KNOWN_AREAS
+                   if len(a) >= 4 and (k.startswith(a + " ") or a.startswith(k + " "))]
+            if len(pre) == 1:
+                key = pre[0]
+            else:
+                m = get_close_matches(key, list(KNOWN_AREAS), n=1, cutoff=0.75)
+                key = m[0] if m else ""
+        if key:
+            return (area.title(), *KNOWN_AREAS[key])
+        m = get_close_matches(a, list(osm), n=1, cutoff=0.88)
+        if m:
+            return (m[0].title(), *osm[m[0]])
+        return None
+
     @staticmethod
     def _nearest(area: str, point: tuple[float, float],
                  stations: list[Station]) -> tuple[str, str]:
