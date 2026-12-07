@@ -15,3 +15,4 @@ pdfplumber==0.11.10
 # 6 Nov 2026: Pillow is a transitive dependency (Streamlit, pdfplumber). 12.3.0 had 39 known
 # vulnerabilities (pip-audit, audit 29 Oct); Streamlit 1.65 capped it below 13, 1.66.1 allows 13.
 pillow==13.0.0
+vl-convert-python==1.9.0.post1
