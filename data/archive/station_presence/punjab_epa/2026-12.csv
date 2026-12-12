@@ -67,25 +67,25 @@ date,source,station_id,portal_station_id,name,city,published,n_hours,hours_utc,l
 2026-12-11,punjab_epa,NET-208,208,Gymkhana Lodhran,Lodhran,1,4,"08,12,13,14",2026-12-11T14:00:00Z
 2026-12-11,punjab_epa,NET-209,209,DD Development Bahawalnagar,Bahawalnagar,1,4,"08,12,13,14",2026-12-11T14:00:00Z
 2026-12-11,punjab_epa,NET-210,210,MC Office Kallar Kahar,Chakwal,1,4,"08,12,13,14",2026-12-11T14:00:00Z
-2026-12-12,punjab_epa,NET-001,1,ARID University Rawalpindi,Rawalpindi,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-002,2,BISE Sargodha,Sargodha,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-003,3,BZU Multan,Multan,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-004,4,DC Office DG Khan,DG Khan,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-005,5,DC Office Faisalabad,Faisalabad,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-006,6,DC Office Gujranwala,Gujranwala,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-007,7,DC Office Rawalpindi,Rawalpindi,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-008,8,DC Office Sargodha,Sargodha,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-009,9,DC Office Sialkot,Sialkot,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-010,10,DHQ Sheikhupura,Sheikhupura,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-011,11,Drug Testing Laboratory Rawalpindi,Rawalpindi,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-013,13,GCU Faisalabad,Faisalabad,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-014,14,GCW Gujranwala,Gujranwala,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-016,16,IUB (Baghdad Campus) Bahawalpur,Bahawalpur,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-017,17,IUB (Khawaja Fareed Campus) Bahawalpur,Bahawalpur,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-020,20,M. Nawaz Sharif University of Engineering & Technology Multan,Multan,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-021,21,NTU Faisalabad,Faisalabad,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-028,28,Lathepur,Sheikhupura,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-031,31,BHU Jandiala Kalsan,Sheikhupura,1,3,"02,03,04",2026-12-12T04:00:00Z
+2026-12-12,punjab_epa,NET-001,1,ARID University Rawalpindi,Rawalpindi,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-002,2,BISE Sargodha,Sargodha,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-003,3,BZU Multan,Multan,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-004,4,DC Office DG Khan,DG Khan,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-005,5,DC Office Faisalabad,Faisalabad,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-006,6,DC Office Gujranwala,Gujranwala,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-007,7,DC Office Rawalpindi,Rawalpindi,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-008,8,DC Office Sargodha,Sargodha,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-009,9,DC Office Sialkot,Sialkot,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-010,10,DHQ Sheikhupura,Sheikhupura,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-011,11,Drug Testing Laboratory Rawalpindi,Rawalpindi,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-013,13,GCU Faisalabad,Faisalabad,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-014,14,GCW Gujranwala,Gujranwala,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-016,16,IUB (Baghdad Campus) Bahawalpur,Bahawalpur,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-017,17,IUB (Khawaja Fareed Campus) Bahawalpur,Bahawalpur,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-020,20,M. Nawaz Sharif University of Engineering & Technology Multan,Multan,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-021,21,NTU Faisalabad,Faisalabad,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-028,28,Lathepur,Sheikhupura,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-031,31,BHU Jandiala Kalsan,Sheikhupura,1,4,"02,03,04,05",2026-12-12T05:00:00Z
 2026-12-12,punjab_epa,NET-032,32,DC Office Kasur,Kasur,0,0,,
 2026-12-12,punjab_epa,NET-033,33,DC Office Narowal,Narowal,0,0,,
 2026-12-12,punjab_epa,NET-034,34,DC Office Hafizabad,Hafizabad,0,0,,
@@ -93,45 +93,45 @@ date,source,station_id,portal_station_id,name,city,published,n_hours,hours_utc,l
 2026-12-12,punjab_epa,NET-037,37,DC Office Khanewal,Khanewal,0,0,,
 2026-12-12,punjab_epa,NET-038,38,DC Office Muzaffargarh,Muzaffargarh,0,0,,
 2026-12-12,punjab_epa,NET-039,39,DC Office Rahim Yar Khan,Rahim Yar Khan,0,0,,
-2026-12-12,punjab_epa,NET-169,169,Pakpattan,Pakpattan,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-170,170,Okara,Okara,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-171,171,Sahiwal,Sahiwal,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-172,172,Wazirabad,Wazirabad,1,1,00,2026-12-12T00:00:00Z
-2026-12-12,punjab_epa,NET-173,173,Mandi Bahauddin,Mandi Bahauddin,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-174,174,Rajanpur,Rajanpur,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-175,175,Vehari,Vehari,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-176,176,Jhelum,Jhelum,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-177,177,Nankana Sahib,Nankana Sahib,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-178,178,Jhang,Jhang,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-179,179,Attok,Attock,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-180,180,Kot Addu,Kot Addu,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-181,181,Bhakkar,Bhakkar,1,3,"02,03,04",2026-12-12T04:00:00Z
+2026-12-12,punjab_epa,NET-169,169,Pakpattan,Pakpattan,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-170,170,Okara,Okara,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-171,171,Sahiwal,Sahiwal,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-172,172,Wazirabad,Wazirabad,1,2,"00,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-173,173,Mandi Bahauddin,Mandi Bahauddin,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-174,174,Rajanpur,Rajanpur,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-175,175,Vehari,Vehari,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-176,176,Jhelum,Jhelum,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-177,177,Nankana Sahib,Nankana Sahib,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-178,178,Jhang,Jhang,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-179,179,Attok,Attock,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-180,180,Kot Addu,Kot Addu,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-181,181,Bhakkar,Bhakkar,1,4,"02,03,04,05",2026-12-12T05:00:00Z
 2026-12-12,punjab_epa,NET-182,182,Chiniot,Chiniot,0,0,,
-2026-12-12,punjab_epa,NET-183,183,Talagang,Talagang,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-184,184,Khushab,Khushab,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-185,185,Mianwali,Mianwali,1,3,"02,03,04",2026-12-12T04:00:00Z
+2026-12-12,punjab_epa,NET-183,183,Talagang,Talagang,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-184,184,Khushab,Khushab,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-185,185,Mianwali,Mianwali,1,4,"02,03,04,05",2026-12-12T05:00:00Z
 2026-12-12,punjab_epa,NET-186,186,Murree,Murree,1,2,"02,03",2026-12-12T03:00:00Z
-2026-12-12,punjab_epa,NET-187,187,AC Office Taunsa,Taunsa,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-188,188,GHSS Kolo Tarar,Hafizabad,1,3,"02,03,04",2026-12-12T04:00:00Z
+2026-12-12,punjab_epa,NET-187,187,AC Office Taunsa,Taunsa,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-188,188,GHSS Kolo Tarar,Hafizabad,1,4,"02,03,04,05",2026-12-12T05:00:00Z
 2026-12-12,punjab_epa,NET-189,189,THQ Haroonabad,Bahawalnagar,1,1,04,2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-190,190,DC Office Toba Tek Singh,Toba Tek Singh,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-191,191,AC Office Choa Saidan Shah,Chakwal,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-192,192,AC Office Pind Dadan Khan,Jhelum,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-193,193,Govt. High School Dajal,Bhakkar,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-194,194,AC Office Sharaqpur,Sheikhupura,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-195,195,PS Harappa,Sahiwal,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-196,196,Kot Naina Shakargarh,Narowal,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-197,197,Narang Mandi,Sheikhupura,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-198,198,Gujar Khan,Rawalpindi,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-199,199,PS Ganda Singh Wala,Kasur,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-200,200,THQ Alipur,Muzaffargarh,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-201,201,Govt Boys College Quaidabad,Khushab,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-202,202,Maryam Nawaz Clinic DG Khan,DG Khan,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-203,203,Govt Girls College Mian Channu,Khanewal,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-204,204,Suthra Punjab Office Fateh Jang,Attock,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-205,205,Govt Girls College Ladhewala,Gujranwala,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-206,206,GANGA PUR,Faisalabad,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-207,207,DC Office Layyah,Layyah,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-208,208,Gymkhana Lodhran,Lodhran,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-209,209,DD Development Bahawalnagar,Bahawalnagar,1,3,"02,03,04",2026-12-12T04:00:00Z
-2026-12-12,punjab_epa,NET-210,210,MC Office Kallar Kahar,Chakwal,1,3,"02,03,04",2026-12-12T04:00:00Z
+2026-12-12,punjab_epa,NET-190,190,DC Office Toba Tek Singh,Toba Tek Singh,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-191,191,AC Office Choa Saidan Shah,Chakwal,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-192,192,AC Office Pind Dadan Khan,Jhelum,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-193,193,Govt. High School Dajal,Bhakkar,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-194,194,AC Office Sharaqpur,Sheikhupura,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-195,195,PS Harappa,Sahiwal,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-196,196,Kot Naina Shakargarh,Narowal,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-197,197,Narang Mandi,Sheikhupura,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-198,198,Gujar Khan,Rawalpindi,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-199,199,PS Ganda Singh Wala,Kasur,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-200,200,THQ Alipur,Muzaffargarh,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-201,201,Govt Boys College Quaidabad,Khushab,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-202,202,Maryam Nawaz Clinic DG Khan,DG Khan,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-203,203,Govt Girls College Mian Channu,Khanewal,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-204,204,Suthra Punjab Office Fateh Jang,Attock,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-205,205,Govt Girls College Ladhewala,Gujranwala,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-206,206,GANGA PUR,Faisalabad,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-207,207,DC Office Layyah,Layyah,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-208,208,Gymkhana Lodhran,Lodhran,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-209,209,DD Development Bahawalnagar,Bahawalnagar,1,4,"02,03,04,05",2026-12-12T05:00:00Z
+2026-12-12,punjab_epa,NET-210,210,MC Office Kallar Kahar,Chakwal,1,4,"02,03,04,05",2026-12-12T05:00:00Z
