@@ -51,7 +51,7 @@ def summary(err: pd.Series, days: pd.Series, rng: np.random.Generator) -> dict:
 
 
 def main() -> int:
-    df = archive.load_all("readings")
+    df = archive.load_lahore_readings()  # Lahore only (11 Dec 2026)
     df = df[(df.source == "punjab_epa") & df.aqi.notna()].copy()
     df["dated"] = recompute(df)
     df["v1_only"] = recompute(df, "pk_portal_v1")

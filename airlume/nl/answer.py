@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import pandas as pd
 
-from airlume.aqi import aqi_estimate, band_for
+from airlume.aqi import (GAS_NAMES, aqi_estimate, band_for, city_cap_estimate,
+                        gas_on_published_table, portal_scale_at)
 from airlume.insights.graded_response import response_for_aqi
 from airlume.nl.resolve import ResolvedQuery, window_coverage
 from airlume.pipeline.registry import Registry
@@ -72,6 +73,83 @@ def _advice(q: ResolvedQuery, aqi: float | None, where: str | None = None) -> st
     if r is None:
         return ""
     return f" Advice for {where}: {r.outdoor_activity}" if where else f" Advice: {r.outdoor_activity}"
+
+
+def _published_table_note(r, published: float | None) -> str:
+    """What EPA Punjab's own published table gives, when the portal's figure is lower.
+
+    Added 10 Dec 2026 (claude/30 section 4, claude/31 section 2). From about 12 Nov the
+    portal prints the PM sub-index whenever PM is reported, even in the hours when a
+    gas is higher on its own Annexure IV table: 28 archived hours read 4 to 69 points
+    below it, in the afternoon and evening hours when traffic and photochemistry
+    rather than dust drive exposure.
+
+    The portal's number stays the answer -- it is what the public sees and what W1 is
+    scored against. This adds one labelled line saying what is left out, the same
+    shape as the above-ceiling estimate: never a substitution, and always named as
+    the published table rather than as the reading.
+
+    Compared against the figure actually shown, not against a date, so an hour the
+    portal did count the gas for stays silent (the two agree), and a fourth
+    unannounced portal change cannot make this line lie.
+    """
+    if published is None or pd.isna(published):
+        return ""
+    g, gas = gas_on_published_table(
+        getattr(r, "pm25", None), getattr(r, "pm10", None), portal_scale_at(r.ts),
+        o3=getattr(r, "o3", None), no2=getattr(r, "no2", None),
+        so2=getattr(r, "so2", None), co=getattr(r, "co", None))
+    if g is None or g <= float(published):
+        return ""
+    return (f" {GAS_NAMES[gas]} here is {g} on EPA Punjab's published breakpoint table; "
+            "the portal's figure counts particulates only.")
+
+
+def _city_cap_note(store: Store, reg: Registry, city_id: str, ts,
+                   published: float | None, n_stations=None) -> str:
+    """One labelled line when the published city figure averages in capped stations.
+
+    Added 10 Dec 2026 (claude/31 section 4). The city headline is the mean of the
+    published station indices, and the portal truncates each of those at 500, so on
+    about half of all Lahore hours the city number is held down -- by a median of 13
+    points and up to 113. Since 2 Dec the app has shown a station through the ceiling
+    as a labelled estimate while the city card showed the capped mean, so the two
+    could disagree on one screen.
+
+    `aqi.city_cap_estimate` says nothing unless our station set is exactly the set the
+    portal averaged and the rule reproduces the published figure for that hour, so a
+    thin hour or a changed portal rule is silent rather than wrong.
+    """
+    if published is None or pd.isna(published):
+        return ""
+    ids = [st.station_id for st in reg.stations_in(city_id)]
+    if not ids:
+        return ""
+    if n_stations is None:
+        row = store.city_row_at(city_id, ts)
+        if row.empty:
+            return ""
+        n_stations = row["n_stations"].iloc[0]
+    if pd.isna(n_stations):
+        # The portal leaves `n_stations` blank on a large minority of hours -- 211 of
+        # 542 matched Lahore city-hours to 10 Dec. Requiring it would have silenced
+        # this line on 184 hours where we hold the whole registered network and the
+        # rule is exact (184 of 184). Fall back to the registry's own count, which
+        # means the line still demands a complete station set; the reproduction check
+        # inside `city_cap_estimate` remains the real guard, and it is what refuses
+        # the hour if the portal averaged a set we do not hold.
+        n_stations = len(ids)
+    rows = store.station_values_at(ids, ts)
+    if rows.empty:
+        return ""
+    est = city_cap_estimate(
+        [(r.aqi, r.pm25, r.pm10) for r in rows.itertuples()], n_stations, published)
+    if est is None:
+        return ""
+    name = reg.city(city_id).name
+    return (f" {est.capped} of {name}'s {est.n_stations} stations are published at the 500 "
+            f"ceiling and the city figure is their mean, so averaging the estimates past "
+            f"the ceiling puts it nearer {est.estimate}.")
 
 
 _FC_SOURCES = (("punjab_epa_forecast", "EPA Punjab"), ("open_meteo_cams_forecast", "CAMS model"))
@@ -406,7 +484,10 @@ def _answer_body(q: ResolvedQuery, store: Store, reg: Registry,
             tail = f" ({band_for(int(round(v))).label.lower()})" if q.metric == "aqi" else ""
             ctx = ("" if worst.city_id == q.city_id else
                    f" Worst monitored city right now: {names[worst.city_id]} at {_fmt(float(worst[q.metric]), q.metric)}.")
-            return (f"{city.name} right now: {_METRIC_NAME[q.metric]} {_fmt(v, q.metric)}{tail}.{ctx}"
+            cap = (_city_cap_note(store, reg, q.city_id, row["ts"].iloc[0], v,
+                                  row["n_stations"].iloc[0])
+                   if q.metric == "aqi" and "n_stations" in row.columns else "")
+            return (f"{city.name} right now: {_METRIC_NAME[q.metric]} {_fmt(v, q.metric)}{tail}.{ctx}{cap}"
                     + _advice(q, v if q.metric == "aqi" else None))
         if q.aggregation == "min":
             r = cf.sort_values(q.metric).iloc[0]
@@ -463,6 +544,7 @@ def _answer_body(q: ResolvedQuery, store: Store, reg: Registry,
         tail = f" ({band_for(int(v)).label.lower()})" if q.metric == "aqi" else ""
         when = "right now" if agg == "latest" else f"{q.aggregation}, {window}"
         shown = _fmt(v, q.metric)
+        gas_note = ""
         if q.metric == "aqi" and agg == "latest":
             lv = store.latest_station_values([q.station_id])
             if not lv.empty:
@@ -471,8 +553,10 @@ def _answer_body(q: ResolvedQuery, store: Store, reg: Registry,
                     shown = f"~{e}"
                     tail = (f" ({band_for(500).label.lower()}), an estimate past the 500 "
                             "ceiling the portal stops at")
+                else:
+                    gas_note = _published_table_note(next(lv.itertuples()), v)
         return (f"{name_of[q.station_id]}: {_METRIC_NAME[q.metric]} {shown}{tail}, {when}."
-                + _advice(q, v, name_of[q.station_id]))
+                + gas_note + _advice(q, v, name_of[q.station_id]))
     # Past the 500 ceiling every saturated station reads the same number, so both
     # the ranking and the sentence would be arbitrary among them (2 Dec 2026: six
     # stations at 500, truly between about 506 and 705, and the app named the
@@ -515,8 +599,10 @@ def _answer_body(q: ResolvedQuery, store: Store, reg: Registry,
             from zoneinfo import ZoneInfo
             at = ts.tz_convert(ZoneInfo("Asia/Karachi")).strftime("%H:%M")
             tail = f" ({band_for(int(round(v))).label.lower()})" if q.metric == "aqi" else ""
+            cap = _city_cap_note(store, reg, q.city_id, ts, v) if q.metric == "aqi" else ""
             return (f"{city.name} right now: {_METRIC_NAME[q.metric]} {_fmt(v, q.metric)}{tail}, the city figure for {at}. "
-                    + spread + _advice(q, v if q.metric == "aqi" else None, f"{city.name} as a whole"))
+                    + spread + cap
+                    + _advice(q, v if q.metric == "aqi" else None, f"{city.name} as a whole"))
         return ("Right now: " + spread[0].lower() + spread[1:]
                 + _advice(q, worst[col], name_of[worst.station_id]))
     when = "right now" if agg == "latest" else f"({q.aggregation}, {window})"

@@ -47,5 +47,14 @@
 }
 \let\hawaoldmaketitle\maketitle
 \renewcommand{\maketitle}{\hawaoldmaketitle\hawainfo}
+% Bitstream Charter has no subscript digits, so every NO2 and O3 in the source was
+% silently DROPPED by xelatex -- the PDF read "NO 80" where the plan says "NO2 80".
+% Noted in HISTORY on 4 Nov and again on 18 Nov 2026 and left unfixed both times;
+% fixed 10 Dec. Mapping them to \textsubscript keeps the Markdown source readable
+% and renders correctly in Charter. 15 characters in plan.md were affected; no other
+% document built by docs/build.sh contains any (checked over U+2070-U+209F).
+\usepackage{newunicodechar}
+\newunicodechar{₂}{\textsubscript{2}}
+\newunicodechar{₃}{\textsubscript{3}}
 \usepackage{xurl}
 \setcounter{secnumdepth}{2}

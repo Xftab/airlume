@@ -1,0 +1,133 @@
+{
+  "generated": "2026-12-07 20:18:35.484372+05:00",
+  "span_pkt": [
+    "2026-10-17 00:00:00+05:00",
+    "2026-12-07 19:00:00+05:00"
+  ],
+  "rows_scored": 4892,
+  "rows_portal_500_excluded": 559,
+  "code_all": {
+    "n": 4892,
+    "days": 49,
+    "exact_pct": 99.22,
+    "exact_ci95": [
+      98.78,
+      99.58
+    ],
+    "within1_pct": 99.43,
+    "mae": 0.138,
+    "mae_ci95": [
+      0.06,
+      0.25
+    ],
+    "off_by_more_than_1": 28,
+    "max_abs": 69
+  },
+  "code_since_12nov": {
+    "n": 1719,
+    "days": 25,
+    "exact_pct": 98.25,
+    "exact_ci95": [
+      97.37,
+      99.06
+    ],
+    "within1_pct": 98.43,
+    "mae": 0.369,
+    "mae_ci95": [
+      0.172,
+      0.593
+    ],
+    "off_by_more_than_1": 27,
+    "max_abs": 69
+  },
+  "gas_rule_all": {
+    "n": 4892,
+    "days": 49,
+    "exact_pct": 99.78,
+    "exact_ci95": [
+      99.61,
+      99.92
+    ],
+    "within1_pct": 99.98,
+    "mae": 0.008,
+    "mae_ci95": [
+      0.001,
+      0.024
+    ],
+    "off_by_more_than_1": 1,
+    "max_abs": 31
+  },
+  "gas_rule_since_12nov": {
+    "n": 1719,
+    "days": 25,
+    "exact_pct": 99.83,
+    "exact_ci95": [
+      99.6,
+      100.0
+    ],
+    "within1_pct": 100.0,
+    "mae": 0.002,
+    "mae_ci95": [
+      0.0,
+      0.004
+    ],
+    "off_by_more_than_1": 0,
+    "max_abs": 1
+  },
+  "holdout_after_7dec_code": {
+    "n": 11,
+    "days": 1,
+    "exact_pct": 100.0,
+    "exact_ci95": [
+      100.0,
+      100.0
+    ],
+    "within1_pct": 100.0,
+    "mae": 0.0,
+    "mae_ci95": [
+      0.0,
+      0.0
+    ],
+    "off_by_more_than_1": 0,
+    "max_abs": 0
+  },
+  "holdout_after_7dec_gas_rule": {
+    "n": 11,
+    "days": 1,
+    "exact_pct": 100.0,
+    "exact_ci95": [
+      100.0,
+      100.0
+    ],
+    "within1_pct": 100.0,
+    "mae": 0.0,
+    "mae_ci95": [
+      0.0,
+      0.0
+    ],
+    "off_by_more_than_1": 0,
+    "max_abs": 0
+  },
+  "stored_aqi_computed_for_trace_only": {
+    "n": 4892,
+    "days": 49,
+    "exact_pct": 95.81,
+    "exact_ci95": [
+      93.16,
+      97.58
+    ],
+    "within1_pct": 96.87,
+    "mae": 0.394,
+    "mae_ci95": [
+      0.261,
+      0.559
+    ],
+    "off_by_more_than_1": 153,
+    "max_abs": 72
+  },
+  "code_misses_by_portal_dominant": {
+    "PM10": 20,
+    "PM25": 7,
+    "NO2": 1
+  }
+}

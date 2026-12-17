@@ -1,0 +1,220 @@
+{
+  "generated": "2026-12-10 21:05:49.973721+05:00",
+  "span_pkt": [
+    "2026-10-17 00:00:00+05:00",
+    "2026-12-10 20:00:00+05:00"
+  ],
+  "rows_scored": 5106,
+  "rows_portal_500_excluded": 566,
+  "pct_excluded": 10.0,
+  "W1_portal_rule": {
+    "n": 5106,
+    "days": 52,
+    "decisive_hours": 160,
+    "exact_pct": 99.75,
+    "exact_ci95": [
+      99.58,
+      99.89
+    ],
+    "within1_pct": 99.98,
+    "mae": 0.008,
+    "mae_ci95": [
+      0.001,
+      0.023
+    ],
+    "off_by_more_than_1": 1,
+    "max_abs": 31
+  },
+  "W1_portal_rule_since_12nov": {
+    "n": 1933,
+    "days": 28,
+    "decisive_hours": 28,
+    "exact_pct": 99.74,
+    "exact_ci95": [
+      99.51,
+      99.91
+    ],
+    "within1_pct": 100.0,
+    "mae": 0.003,
+    "mae_ci95": [
+      0.001,
+      0.005
+    ],
+    "off_by_more_than_1": 0,
+    "max_abs": 1
+  },
+  "table_only": {
+    "n": 5106,
+    "days": 52,
+    "decisive_hours": 160,
+    "exact_pct": 99.2,
+    "exact_ci95": [
+      98.77,
+      99.54
+    ],
+    "within1_pct": 99.43,
+    "mae": 0.134,
+    "mae_ci95": [
+      0.055,
+      0.236
+    ],
+    "off_by_more_than_1": 29,
+    "max_abs": 69
+  },
+  "table_only_since_12nov": {
+    "n": 1933,
+    "days": 28,
+    "decisive_hours": 28,
+    "exact_pct": 98.29,
+    "exact_ci95": [
+      97.49,
+      99.05
+    ],
+    "within1_pct": 98.55,
+    "mae": 0.333,
+    "mae_ci95": [
+      0.145,
+      0.548
+    ],
+    "off_by_more_than_1": 28,
+    "max_abs": 69
+  },
+  "stored_column_for_trace_only": {
+    "n": 5106,
+    "days": 52,
+    "decisive_hours": 160,
+    "exact_pct": 95.93,
+    "exact_ci95": [
+      93.6,
+      97.67
+    ],
+    "within1_pct": 96.98,
+    "mae": 0.38,
+    "mae_ci95": [
+      0.249,
+      0.535
+    ],
+    "off_by_more_than_1": 154,
+    "max_abs": 72
+  },
+  "holdout_portal_rule": {
+    "n": 225,
+    "days": 4,
+    "decisive_hours": 1,
+    "exact_pct": 99.11,
+    "exact_ci95": [
+      98.09,
+      100.0
+    ],
+    "within1_pct": 100.0,
+    "mae": 0.009,
+    "mae_ci95": [
+      0.0,
+      0.019
+    ],
+    "off_by_more_than_1": 0,
+    "max_abs": 1
+  },
+  "holdout_table_only": {
+    "n": 225,
+    "days": 4,
+    "decisive_hours": 1,
+    "exact_pct": 98.67,
+    "exact_ci95": [
+      98.08,
+      100.0
+    ],
+    "within1_pct": 99.56,
+    "mae": 0.04,
+    "mae_ci95": [
+      0.0,
+      0.061
+    ],
+    "off_by_more_than_1": 1,
+    "max_abs": 7
+  },
+  "dominant_label_on_decisive_hours": {
+    "before_12nov": {
+      "n": 132,
+      "names_a_gas": 132
+    },
+    "from_12nov": {
+      "n": 28,
+      "names_a_gas": 0
+    }
+  },
+  "decisive_hours_total": 160,
+  "last_decisive_hour_pkt": "2026-12-08 17:00:00+05:00",
+  "decisive_hours_in_holdout": [
+    {
+      "pkt": "2026-12-08 17:00:00+05:00",
+      "station": "LHR-GB3",
+      "portal": 147.0,
+      "portal_names": "PM10",
+      "pm_index": 147.0,
+      "gas_index": 154.0,
+      "gas": "no2",
+      "portal_rule": 147.0,
+      "table_only": 154.0
+    }
+  ],
+  "portal_rule_misses_by_portal_dominant": {
+    "NO2": 1
+  },
+  "city_index": {
+    "matched_city_hours": 542,
+    "portal_states_no_n_stations": 211,
+    "we_are_short_of_a_stated_count": 80,
+    "arm_portal_stated_count": 251,
+    "arm_blank_count_full_network": 184,
+    "registered_network_size": 11,
+    "full_set_hours": 435,
+    "span_pkt": [
+      "2026-10-17 00:00:00+05:00",
+      "2026-12-10 19:00:00+05:00"
+    ],
+    "rounded_mean_exact": 435,
+    "rounded_mean_exact_pct": 100.0,
+    "rounded_mean_mae": 0.0,
+    "rounded_mean_max_abs": 0,
+    "hours_after_holdout_line": 13,
+    "hours_after_holdout_line_exact": 13,
+    "hours_averaging_a_capped_station": 181,
+    "pct_averaging_a_capped_station": 41.6,
+    "lift_median": 2,
+    "lift_mean": 17,
+    "lift_max": 113,
+    "lift_p75": 24,
+    "lift_p90": 52,
+    "hours_understated_by_10_or_more": 73,
+    "hours_understated_by_50_or_more": 21,
+    "hours_whose_published_band_changes": 19,
+    "completeness_control": {
+      "stated_count_and_we_match": {
+        "n": 251,
+        "exact_pct": 100.0,
+        "mae": 0.0
+      },
+      "blank_count_full_network": {
+        "n": 184,
+        "exact_pct": 100.0,
+        "mae": 0.0
+      },
+      "blank_count_one_station_short": {
+        "n": 18,
+        "exact_pct": 44.44,
+        "mae": 2.833
+      },
+      "blank_count_more_than_one_short": {
+        "n": 9,
+        "exact_pct": 11.11,
+        "mae": 43.556
+      },
+      "short_of_a_stated_count": {
+        "n": 80,
+        "exact_pct": 7.5,
+        "mae": 11.512
+      }
+    }
+  }
+}

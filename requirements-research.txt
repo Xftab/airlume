@@ -1,0 +1,7 @@
+# Airlume: offline research scripts only (11 Dec 2026). The app does not need these.
+# Versions are the ones installed on K:\airlume\.venv on 11 Dec 2026.
+#   K:\airlume\.venv\Scripts\python.exe -m pip install -r K:\airlume\requirements-research.txt
+-r requirements.txt
+lightgbm==4.7.0      # scripts/forecast_fit.py, model_a_*.py, forecast_models_v2.py
+torch==2.15.0        # scripts/model_a_neural.py, model_a_v2.py
+psutil==7.2.2        # scripts/benchmark_parallel.py

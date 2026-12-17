@@ -34,7 +34,7 @@ def _ci(t):
 
 
 def main() -> int:
-    r = archive.load_all("readings")
+    r = archive.load_lahore_readings()
     r = r[r["source"] == "punjab_epa"]
     c = archive.load_all("city_hourly")
     c = c[(c["source"] == "open_meteo_cams") & (c["city_id"] == "PB-LHE")]

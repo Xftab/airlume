@@ -35,6 +35,9 @@ def main(hours: int | None, city: str) -> int:
 
     reg = Registry.load()
     expected = [s.station_id for s in reg.stations_in(city)]
+    # `readings` also holds the rest of the network from 11 Dec 2026; report on the
+    # stations of the city asked for and nothing else.
+    df = df[df["station_id"].isin(expected)]
     rep = quality.check_readings(df, all_stations=expected)
 
     span = f"{df.ts.min():%Y-%m-%d %H:%MZ} to {df.ts.max():%Y-%m-%d %H:%MZ}"

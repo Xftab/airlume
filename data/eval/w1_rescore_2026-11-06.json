@@ -1,0 +1,71 @@
+{
+  "generated": "2026-11-06",
+  "rows": 3293,
+  "span": [
+    "2026-10-14 04:00:00+00:00",
+    "2026-11-06 12:00:00+00:00"
+  ],
+  "switch_utc": "2026-11-03 06:00:00+00:00",
+  "dated_tables_all": {
+    "n": 3293,
+    "exact_pct": 99.1,
+    "within1_pct": 99.3,
+    "mae": 0.16,
+    "mae_ci95": [
+      0.05,
+      0.31
+    ],
+    "max_abs": 96,
+    "days": 22
+  },
+  "dated_tables_before_3nov": {
+    "n": 2987,
+    "exact_pct": 99.1,
+    "within1_pct": 99.3,
+    "mae": 0.16,
+    "mae_ci95": [
+      0.05,
+      0.33
+    ],
+    "max_abs": 96,
+    "days": 19
+  },
+  "dated_tables_from_3nov": {
+    "n": 306,
+    "exact_pct": 99.7,
+    "within1_pct": 99.7,
+    "mae": 0.1,
+    "mae_ci95": [
+      0.0,
+      0.39
+    ],
+    "max_abs": 31,
+    "days": 4
+  },
+  "october_table_from_3nov": {
+    "n": 306,
+    "exact_pct": 64.1,
+    "within1_pct": 74.8,
+    "mae": 3.94,
+    "mae_ci95": [
+      1.96,
+      6.75
+    ],
+    "max_abs": 96,
+    "days": 4
+  },
+  "top_of_scale_rows": {
+    "before": 214,
+    "from_3nov": 35,
+    "exact_before": 214,
+    "exact_from_3nov": 35
+  },
+  "errors_over_10": {
+    "n": 14,
+    "by_portal_dominant": {
+      "CO": 12,
+      "SO2": 1,
+      "NO2": 1
+    }
+  }
+}

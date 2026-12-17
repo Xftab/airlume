@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from airlume.forecast.models import all_models  # noqa: E402
+from airlume.pipeline.archive import lahore_only  # noqa: E402
 from airlume.forecast.scoring import day_of, folds, paired, rolling_origin  # noqa: E402
 
 warnings.filterwarnings("ignore")
@@ -45,7 +46,7 @@ def load_city(city: str) -> pd.Series:
 
 def load_wind() -> pd.DataFrame:
     """City-mean wind by hour from the Lahore station readings (vector mean of direction); sparse."""
-    r = read_dir(ARCH / "readings" / "punjab_epa")
+    r = lahore_only(read_dir(ARCH / "readings" / "punjab_epa"))
     r["ts"] = pd.to_datetime(r.ts, utc=True)
     r = r.dropna(subset=["wind_speed", "wind_direction"])
     th = np.deg2rad(r["wind_direction"])
@@ -128,7 +129,7 @@ def main():
     s_no = s.mask(s >= CEILING)
     n_days = len(pd.unique(day_of(full)))
     fl = folds(full)
-    st = read_dir(ARCH / "readings" / "punjab_epa")
+    st = lahore_only(read_dir(ARCH / "readings" / "punjab_epa"))
     n_st = st["station_id"].nunique()
 
     res = {}

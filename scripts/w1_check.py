@@ -19,7 +19,7 @@ POLS = ["pm25", "pm10", "o3", "no2", "so2", "co"]
 
 # Read the CSV archive (data of record, includes rows the cloud collector committed),
 # not the local DuckDB cache, which only sees rounds run on this machine.
-df = archive.load_all("readings")
+df = archive.load_lahore_readings()  # Lahore only (11 Dec 2026)
 df = df[(df["source"] == "punjab_epa") & df["aqi"].notna()].copy()
 df["ts"] = pd.to_datetime(df["ts"], utc=True)
 for c in POLS:

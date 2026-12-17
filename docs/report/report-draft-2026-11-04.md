@@ -2,7 +2,7 @@
 
 **Status: working draft, 4 November 2026.** Written early, against the outline in `09-report-outline.md`, so that results land in finished prose as they arrive rather than in a rush in Week 4. Every number here is traced to a file named beside it. Anything not yet measured is marked `[PENDING]` and must not be filled with an estimate. Format, template, page limit and citation style: `[get from UMT FYP guidelines or Dr Rimsha Anam]`.
 
-**Revised 6 November 2026** with the results of the 6 Nov audit (`docs/research/*-2026-11-06.md`): restored archive and coverage (3.1, 5.1), the portal's table change and the new W1 figure (3.3, 5.2), CAMS on 313 hours (5.3), the forecast against the same-hour-yesterday baseline (5.4, RQ1), the prompt v5 schema freeze (3.4, 3.5), and verified Chapter 2 citations (`docs/report/citation-check-2026-11-06.md`).
+**Revised 10 December 2026**: W1 re-scored on 5,106 station-hours with the portal's combination rule in the code, the published Annexure IV table identified, the 500-ceiling and gas-rule display decisions recorded, and the published city index reconstructed (3.3, 5.1, 5.2, 7). Previously **revised 6 November 2026** with the results of the 6 Nov audit (`docs/research/*-2026-11-06.md`): restored archive and coverage (3.1, 5.1), the portal's table change and the new W1 figure (3.3, 5.2), CAMS on 313 hours (5.3), the forecast against the same-hour-yesterday baseline (5.4, RQ1), the prompt v5 schema freeze (3.4, 3.5), and verified Chapter 2 citations (`docs/report/citation-check-2026-11-06.md`).
 
 **Revised 17 November 2026** with the forecast work of 17 Nov (`docs/research/forecast-models-v2-2026-11-17.md`): the hourly re-run on 519 test origins, the diagnosis of the 6 Nov overfit, five deep models against classical ones, and the corrected daily Model A with winter in the test (3.6, 5.4, 6, 7 W7, 9 RQ1, ledger). Sections 5.5 and 5.6 were written on 17 November (they had been referred to but never drafted): the language layer with the Part B score and the Part A first look, and performance. 5.7 and 5.8 are placeholders.
 
@@ -22,7 +22,7 @@ Three chapters are substantially complete (3 Materials and Methods, 5 Results, 7
 
 **Statement of contributions.** `[Fill factually with the team before submission.]` The dated record in `docs/HISTORY.md` shows the implementation, data pipeline, modelling and evaluation work concentrated in one member. The benchmark annotation is owned by Kiran Saif and Tehreem Fatima (Chapter 3.5), which is both a methodological requirement and a documented contribution. State this plainly rather than distributing credit evenly by default; an examiner can read the commit history.
 
-**Abstract.** Air-quality data for Pakistani cities is scattered, hard to compare and hard to question in plain language. Airlume is a conversational 3D digital twin of air quality for Lahore's monitoring stations and Pakistan's monitored cities. A person asks in English or Roman Urdu; a language model fills a typed form, never SQL or code; code validates the form, queries the data and writes the answer from the numbers. Over an hourly archive of about 40 days (one season), 53.4% of Lahore's station-hours are present, and the portal's AQI table is reproduced exactly for 99.1% of 3,293 station-hours (MAE 0.16 [0.05, 0.31]). On 313 hours, the CAMS model follows the trend (r 0.68) but under-reads the level (PM2.5 bias −57.7 [−73.2, −44.0] µg/m³) and cannot see structure within the city. Learned 1 to 24 hour forecasters beat persistence in every hourly setting (+0.34 to +0.38 skill) but are level with the same hour yesterday on the split fixed in advance, and deep and classical models are indistinguishable. On 30 constructed questions the language layer is correct on 25 (83.3% [66.4, 92.7]), against 9 for a rule-based router; a fresh-question test and a user study are not yet complete `[update before submission]`.
+**Abstract.** Air-quality data for Pakistani cities is scattered, hard to compare and hard to question in plain language. Airlume is a conversational 3D digital twin of air quality for Lahore's monitoring stations and Pakistan's monitored cities. A person asks in English or Roman Urdu; a language model fills a typed form, never SQL or code; code validates the form, queries the data and writes the answer from the numbers. Over an hourly archive of 55 days (one smog season), under half of Lahore's calendar station-hours are present, and the portal's published index is reproduced exactly for **99.75% of 5,106 station-hours below its 500 ceiling (MAE 0.008 [99.58, 99.89])**. Reproducing it required dating three unannounced changes the agency made during the study window, two to its breakpoint table and one to the rule by which it combines pollutants; the published **city** index was separately reconstructed as the rounded mean of the published station indices, exactly, in 435 of 435 hours — and because that mean is taken over values the portal truncates at 500, two in five of those hours understate the city's own headline figure. The same reconstructions hold outside the data they came from — on one published hour, 66 of 67 stations and all 39 city figures elsewhere in Punjab — and the portal's daily figure is the same mean taken over a day's hours (62 of 63 days); meanwhile the method the portal itself states, the highest of six pollutant sub-indices, no longer describes what it publishes. On 313 hours, the CAMS model follows the trend (r 0.68) but under-reads the level (PM2.5 bias −57.7 [−73.2, −44.0] µg/m³) and cannot see structure within the city. Learned 1 to 24 hour forecasters beat persistence in every hourly setting (+0.34 to +0.38 skill) but are level with the same hour yesterday on the split fixed in advance, and deep and classical models are indistinguishable; against the portal's own forecast on the same hours, the served model is better at one hour (MAE 18.0 against 29.9, difference −11.9 [−16.4, −7.3]) and not distinguishable at three and six. On 30 constructed questions the language layer is correct on 25 (83.3% [66.4, 92.7]), against 9 for a rule-based router; a fresh-question test and a user study are not yet complete `[update before submission]`.
 
 ---
 
@@ -82,8 +82,8 @@ C1 is the central one, and its framing matters: the contribution is **scoring th
 
 Each line states the result with its interval and its main limit; the chapter that supports it is named.
 
-- **Data (5.1).** 53.4% of Lahore's station-hours are present over the hourly archive to 6 November (8.0% missing in the stable window); the city-level series is complete. A collector fault had lost 7,215 committed rows to git merges; the cause was found and fixed and the rows restored. The archive is about 40 days of one season.
-- **AQI (5.2).** With the portal's table in force at each hour, 99.1% of 3,293 station-hours reproduce exactly (MAE 0.16 [0.05, 0.31]). The portal changed its table on 3 November, which the project found from its own archive.
+- **Data (5.1).** Measured against the calendar rather than against the rows collected, **only 45% of station-hours were captured, falling to 22% between 03:00 and 05:00 against 73% at 20:00**, so the archive under-samples nights and no diurnal statistic from it is unbiased. The city-level series is complete. A collector fault had lost 7,215 committed rows to git merges; the cause was found and fixed, the rows restored, and a full-history check confirmed none still missing. The usable station series runs from 17 October — 55 days of one smog season.
+- **AQI (5.2).** With the portal's table *and* its combination rule in force at each hour, **99.75% of 5,106 station-hours below the 500 ceiling reproduce exactly** (MAE 0.008, 95% CI [99.58, 99.89]). Three unannounced changes were found from the project's own archive and dated: the breakpoint table on 3 November, the top of the scale on the same date, and the combination rule about 12 November. The published city index is a second, separate reconstruction: **435 of 435 hours exact**, and it shows that the portal's 500 ceiling propagates into the city headline on 41.6% of hours.
 - **RQ2 (5.3).** CAMS follows the trend (r 0.68) but misses the level (PM2.5 bias −57.7 [−73.2, −44.0] µg/m³) and the structure within the city (per-station error 27.8 to 102.5), on 313 hours.
 - **RQ1 (5.4).** Learned forecasters beat the last reading over 1 to 24 hours in every hourly setting tested. Against the stronger baseline, the same hour yesterday, they are level overall on the split fixed in advance and ahead at 1 to 8 hours, and ahead overall with more training data. Deep and classical models are not distinguishable. The first version lost to yesterday beyond 3 hours because 16 days of training had never seen the smog level of the test period. This rests on 40 days and one season, and several variants were chosen after seeing results.
 - **RQ3 (5.5).** On a constructed set covering every form field, the language layer is correct on 25 of 30 questions (83.3% [66.4, 92.7]) against 9 of 30 for a rule-based router. On fresh classmate questions the first look suggests it is clearly harder, because users ask for comparisons and windows the form cannot express; that score is pending and no claim is made.
@@ -166,21 +166,32 @@ Recovered from 304 stored rows on 16 October: **the portal uses its own NEQS-anc
 
 Confirmed at scale on 24 October over 2,206 station-hours (MAE 1.7, median 0.0); the latest-hour window was adopted against 8-hour (MAE 45.1) and 24-hour (54.7) means.
 
-**The portal changed its table on 3 November 2026, between 05:00 and 07:00 UTC** (found 6 November from the archive; no notice found). Two things changed together:
+**A published table does exist, and it was found on 28 November 2026.** An earlier version of this chapter stated that EPA Punjab publishes no breakpoint table. That claim is withdrawn. The full table — PM10, PM2.5, SO₂, NO₂, O₃ and CO — is printed as **Annexure IV, "Breakpoints for calculation of AQI by EPA Punjab", page 133 of the Punjab State of Environment Report 2022**. It had been missed for two weeks because it is an **image**, invisible to text search and to PDF text extraction. Checked against the agency's own daily reports, which print concentration and AQI side by side, it reproduces 12 of 17 pairs exactly and 17 of 17 within one point.
 
-- the PM2.5 breakpoint at AQI 150 moved from 70 to 75 µg/m³ (1,494 of 1,496 distinguishing hours before match the old table, and 102 of 102 after match the new one);
-- until the change, the portal published 500 for every reading above the 301–400 band (PM2.5 over 350, PM10 over 550), in all 130 such hours. Since then the 401–500 band is used (22 of 22 PM10 hours between 550 and 650 match exactly).
+The replacement claim is narrower and stronger. The table was published **once**, undated, inside an annexure of one annual report; it does not appear on the portal, in the daily reports, in the 2023 or 2024 annual reports, or in the order that currently governs the index (No. 355/PA-to-DG/EPA/2025, effective 3 October 2025), which specifies no breakpoints at all. It is also **out of date**, and it is silent on two things the portal demonstrably does: how station values are combined into a city figure, and which pollutants are allowed to set the index.
 
-The earlier "top-band saturation" residual and the 99-point outlier are this behaviour, not a fault in the recovered table. Two gas bands were added from the archive, in-sample: O₃ 195.1–260 and NO₂ 130.1–180 (151–200). `aqi.py` holds both tables with the date of the change.
+Our independently fitted bands match the published table **exactly** for PM10, O₃ and NO₂, and at five of six edges for PM2.5. The two divergences are themselves findings: the AQI-200 edge sits at 140 µg/m³ in the publication against 150 on the live portal (moved between 2022 and the portal's launch), and the AQI-150 edge moved from 70 to 75 during this study.
 
-| Comparison (day-block bootstrap, 2,000 resamples) | n | Exact | MAE [95% CI] |
-|---|---:|---:|---|
-| **Table in force at each hour, all hours** | 3,293 | **99.1%** | **0.16 [0.05, 0.31]** |
-| Before 3 Nov 06:00 | 2,987 | 99.1% | 0.16 [0.05, 0.33] |
-| From 3 Nov 06:00 | 306 | 99.7% | 0.10 [0.00, 0.39] |
-| October table applied after the change | 306 | 64.1% | 3.94 [1.96, 6.75] |
+**The portal changed three times during the study window, and none of the changes was announced.**
 
-12 of the 14 hours still off by more than 10 points are CO-dominant (21 CO-dominant hours, 0.6% of the total), where the portal's CO bands are unknown. PM2.5 above 350 has not yet occurred under the new table, so that band is still extrapolated. Source: `scripts/w1_rescore.py`, `data/eval/w1_rescore_2026-11-06.json`.
+1. **3 November 2026, between 05:00 and 07:00 UTC — the PM2.5 breakpoint at AQI 150 moved from 70 to 75 µg/m³.** 1,494 of 1,496 distinguishing hours before the change match the old table; 102 of 102 after it match the new one.
+2. **3 November 2026, the same window — the top of the scale opened.** Until then the portal published 500 for every reading above the 301–400 band, in all 130 such hours; since then the 401–500 band is used, and 22 of 22 PM10 hours between 550 and 650 match it exactly. The "top-band saturation" residual and the 99-point outlier reported in the 6 November draft are this behaviour, not a fault in the recovered table.
+3. **About 12 November 2026 — the portal stopped letting a gas set the index whenever PM is reported.** This is a change to the *combination rule*, not to the table. Before it, a gas with the highest sub-index set the published AQI in **131 of 131** such hours; after it, in **0 of 27**. The change lies between 11 November 18:00 and 13 November 19:00 PKT. Gases still count when PM is missing: the single PM-missing hour in the archive (12 November 23:00, LHR-EG) published 61, exactly the hourly CO sub-index, so the gas monitors are alive and only the combination changed.
+
+Because the third change is not a table change, it is modelled separately. `aqi.py` holds both breakpoint tables with the date of the 3 November change (`portal_scale_at`), and a dated combination rule (`PK_GAS_IGNORED_FROM`, 12 November 2026 00:00 PKT). Passing an hour to `aqi_from_concentrations` reproduces what the portal published; omitting it returns what the published table prescribes. Both are reported in 5.2, because they are different quantities and the difference is itself the result.
+
+**Three corrections to the recovered table, applied 2 December 2026**, after a full dataset audit:
+
+- the PM2.5 401–500 band had been extrapolated as 350.1–500.0; the observed band is **350.1–450.0**, which reproduces 39 of 39 readings exactly against 1 of 39;
+- the SO₂ and CO placeholder tables were wrong by a factor of two, because they anchored the NEQS limit at AQI 50 instead of AQI 100. With the published Annexure IV bands, CO goes from 9 of 20 dominant rows computable at MAE 83.33 to **20 of 20 at MAE 0.35**, and SO₂ from 0 of 1 to 1 of 1 exact.
+
+Two gas bands remain fitted from the archive and in-sample: O₃ 195.1–260 and NO₂ 130.1–180. Above the last fitted band for any gas the sub-index is **refused rather than extrapolated**, so a guess can never set a published value; one hour (4 November 18:00, NO₂ 183.5 µg/m³) is refused for exactly this reason and is the single residual error in 5.2.
+
+**Above the 500 ceiling.** The portal caps at 500 and so, until 2 December, did this system — which meant stations differing by 200 points displayed as identical. At 09:00 on 2 December six Lahore stations all published 500 while their concentrations placed them between about 506 and about 705. `aqi.estimate_above_ceiling` now continues the top published band, and every figure derived from it is **labelled an estimate and never substituted for the published value**, which remains canonical because it is what the public sees and what W1 is scored against. It is refused beyond twice the top band's upper edge (PM2.5 900, PM10 1300), a bound set from the archive's own maxima so that it excludes eight suspected PM10 sensor spikes and nothing real. **This carries a caveat the results must repeat, narrowed on 11 December: the PM10 top band is validated up to the ceiling (242 of 242 PM10-dominant station-hours at AQI 401–499, PM10 550–649 µg/m³, reproduce exactly), but its continuation above 500 is an assumption that no published value can test. So the ordering above the ceiling is reliable and the exact figures are a linear extrapolation of a validated band.** (The 2 December wording, "the PM10 top band is itself unvalidated", was wrong: `aqi.py` had recorded the band as confirmed on 6 November.) **The method is not ours: it is the one the US EPA prescribes.** The EPA's May 2026 *Technical Assistance Document for the Reporting of Daily Air Quality* (EPA-403/B-26-003) says AQI values above 500 are to be calculated with the same linear equation and the concentration that defines AQI 500 (footnote 4 to Table 6, p. 15; FAQ, p. 24), and that a reporting area with several monitors reports the **highest** monitor, not their average (p. 14). Punjab's portal differs on both counts — it caps at 500 and averages its stations — and the public defence of the cap in November, that the United States also stops at 500, is contradicted by the EPA's own guidance. [Page references read from the PDF's extracted text on 11 December; check them against the pages before citing.]
+
+**The city index is a separate quantity with a separate rule.** The portal publishes a city figure as well as station figures, and it is the number the press and the public actually read. It is **not** an index computed from the city's mean concentration: that reproduces 2.5% of hours exactly with MAE 18.4. It is the **mean of the published station indices, rounded half up** — see 5.2. Because that mean is taken over values the portal has already truncated at 500, the ceiling propagates into the headline.
+
+Source: `scripts/w1_rescore_2026_12_10.py`, `data/eval/w1_rescore_2026-12-10.json`.
 
 ### 3.4 The language layer
 
@@ -273,11 +284,77 @@ Engineering detail stays in `docs/plan/plan.md`; this chapter is short by design
 
 ### 5.1 Data quality and coverage
 
-As Chapter 3.1: 53.4% of station-hours over the whole archive (to 6 Nov), 8.0% missing in the stable window, by station 4.2% to 9.9%. One permanent 76-hour gap, plus night gaps from 30 Oct. The city-level series is complete. 7,215 rows lost to merge conflicts were restored. `[Figure: hourly coverage by station.]`
+As Chapter 3.1: 53.4% of station-hours over the archive to 6 November, 8.0% missing in the stable window, by station 4.2% to 9.9%. One permanent 76-hour gap, plus night gaps from 30 October. The city-level series is complete. 7,215 rows lost to merge conflicts were restored, and a full-history check on 28 November confirmed **zero** rows still missing.
 
-### 5.2 AQI harmonisation (W1)
+**A full audit on 28 November 2026 measured coverage against the calendar rather than against the rows collected, and the result is worse and more honest. Only 491 of 1,086 calendar hours were captured (45%), and capture is not uniform across the day: it falls to 22% at 03:00–05:00 local against 73% at 20:00.** The archive therefore **under-samples nights**, and any diurnal statistic computed from it is biased. 91 gap runs were counted, the longest 76 hours. The cause is the collector sleeping on a laptop, not a property of the source, and coverage had not improved by 10 December. This limitation propagates into other results and is restated where it does: it is why the combination-rule hold-out in 5.2 took three days to yield a single decisive hour, and why 80 of 542 candidate city-hours hold fewer stations than the portal averaged. (A further 211 of those hours are excluded for a different reason — the portal publishes no station count for them — which is a gap in its metadata rather than in ours; 5.2 treats the two separately.)
 
-As Chapter 3.3. The headline: **with the table in force at each hour, 99.1% of 3,293 station-hours reproduced exactly, MAE 0.16 [0.05, 0.31]**. The portal changed its table on 3 November, and the earlier 3.74 figure mixed its old saturation at 500 into the error. The window comparison (1 h 1.7, 8 h 45.1, 24 h 54.7, on the 210-hour sample) establishes that the portal reports a 1-hour window. Residual: CO-dominant hours (0.6%).
+The first three days of the station series (14–16 October) reproduce the portal at 3% to 76%, against 96% to 100% from 17 October, because they predate the fitted table. **The usable station series therefore starts 17 October**, and every W1 figure in this report is scoped to it. `[Figure: hourly coverage by station.]`
+
+### 5.2 AQI reconstruction (W1), and the published city index
+
+Method as Chapter 3.3. Scope, unchanged since the 28 November audit: every stored station-hour from **17 October 2026 PKT**, source `punjab_epa`, with the portal's AQI present and **below 500**, recomputed from the stored concentrations on the table in force at that hour. Day-block bootstrap, 2,000 resamples, seed 7.
+
+Two quantities are reported, because the portal's published index and its own published table stopped agreeing on about 12 November, and the difference is a result rather than an error:
+
+| Reconstruction target (17 Oct to 10 Dec 2026, 52 days) | n | Exact | 95% CI | Within 1 | MAE | Off by >1 |
+|---|---:|---:|---|---:|---:|---:|
+| **What the portal publishes** (table + dated combination rule) | **5,106** | **99.75%** | **[99.58, 99.89]** | 100.0% | **0.008** | **1** |
+| What its published table prescribes (maximum over all pollutants) | 5,106 | 99.20% | [98.77, 99.54] | 99.43% | 0.134 | 29 |
+| Frozen `aqi_computed` column, for traceability only | 5,106 | 95.93% | [93.60, 97.67] | 96.98% | 0.380 | 154 |
+
+**The headline is the first row: 99.75% of 5,106 station-hours reproduce the portal's published index exactly, MAE 0.008.** The single residual error is the refused NO₂ hour described in 3.3 — the system declines to guess above its last fitted band, which is the intended behaviour rather than a miss.
+
+**Two scope statements the reader needs.** First, **566 station-hours (10.0%) in which the portal printed 500 are excluded**, and the excluded share is rising with the season — about a quarter of recent rows. W1 measures the index *below the cap*; above it the portal publishes a truncated number and no reconstruction can be scored against it. Second, the gap between the first two rows is entirely the combination rule: restricted to hours since 12 November, the published-table target falls to 98.29% while the portal target holds at 99.74%.
+
+**Three superseded figures should not be quoted from earlier drafts.** The 99.1% on 3,293 station-hours (6 November) predates the table corrections. The **95.74% reported on 28 November was the frozen `aqi_computed` column mislabelled as a recompute** — that column is written at collection time and cannot measure the current code — and the "96.0 to 96.5% expected" line built on it is withdrawn with it. The 99.22% and 99.23% of 7 and 8 December are the second row of this table measured two and three days earlier.
+
+**The combination-rule change, tested two ways.** The rule was found in-sample on 27 *decisive* hours — hours in which a gas sub-index out-reads PM on the published table, so that the two targets can disagree at all.
+
+*Out of sample.* Hours archived after 7 December 18:00 PKT are the hold-out. On 8 December it held 64 hours and **none** of them decisive, because winter particulate levels sat a median 282 points above any gas sub-index; that was reported at the time as an open limitation, with the honest expectation that a decisive hour might not arrive before spring. By 10 December the hold-out held 225 hours and **one** decisive hour: **8 December 17:00 PKT at Gulberg III, NO₂ 132.94 µg/m³ (154 on the published table) against PM10 244.23 µg/m³ (147). The portal published 147.** The dated rule is exact there; the published table is wrong by 7. One hour is one hour and more are needed, but the prediction was recorded before the hour existed and it held.
+
+*Against the portal's own metadata.* The archive stores the portal's `portal_dominant` field — its own statement of which pollutant set the index, which is independent of whether our breakpoint table is right at all. Across the 160 decisive hours in the archive:
+
+| Decisive hours | n | Portal names a gas | Portal names PM |
+|---|---:|---:|---:|
+| Before 12 Nov 2026 | 132 | **132 (100%)** | 0 |
+| From 12 Nov 2026 | 28 | **0 (0%)** | 28 |
+
+Where the portal named a gas it named the same gas our table selects, 132 of 132. This is the stronger evidence and should be read first: the agency is not merely producing numbers consistent with a changed rule, it is **labelling** its own output with a changed rule, on the same date. The 28 affected hours read **4 to 69 points below EPA Punjab's own published table**, and they fall in the afternoon and evening — O₃ at 14:00–16:00, NO₂ at 17:00–18:00, CO at 18:00–22:00 — the hours when traffic and photochemistry rather than dust drive exposure. No public notice of the change has been found. The cause is unknown: dropping gases, a changed gas-averaging basis that happens to sit below PM in every captured hour, and a reporting fault are all open.
+
+**The published city index is a second, independent reconstruction.** The portal's city figure is **`round_half_up`(mean of its published station AQIs)**: exact in **435 of 435 hours**, MAE 0.000, over 17 October to 10 December. No parameter is fitted, so this is a point hypothesis that reproduces the published number, not a model trained to approximate it. Thirteen of the 435 fall after the 7 December hold-out line and all thirteen are exact.
+
+The scored set is every hour in which the archive holds the station set the portal averaged. That is established two ways, reported separately because the second is weaker: on **251** hours the portal publishes its own `n_stations` and our count equals it; on a further **184** it publishes no count at all and we hold the whole registered eleven-station network. The portal omits `n_stations` on 211 of 542 matched hours, so requiring it would have discarded most of the evidence for a reason that has nothing to do with our data.
+
+| Candidate city rule (435 hours) | Exact | MAE | Max error |
+|---|---:|---:|---:|
+| **Mean of station AQIs, rounded half up** | **100.0%** | **0.000** | **0** |
+| Mean of station AQIs, banker's rounding | 99.77% | 0.002 | 1 |
+| AQI computed from the mean concentration | 3.91% | 16.0 | 92 |
+| Median of station AQIs | 2.76% | 16.1 | 78 |
+| Maximum of station AQIs | 0.00% | 113.0 | 320 |
+| Minimum of station AQIs | 0.00% | 93.5 | 270 |
+
+Exactly one tie occurs in 435 hours (27 November 19:00, mean exactly 220.5, published 221) and it rounds up, which is the whole of the difference between the first two rows.
+
+**The obvious objection is that the restriction, not the rule, produces the 100%, and the data answers it.** Accuracy falls away monotonically as the station set becomes less complete, which is what a correct aggregation rule fed incomplete input should do and what a filtering artefact should not:
+
+| Completeness of our station set | n | Exact | MAE |
+|---|---:|---:|---:|
+| Portal states a count and we match it | 251 | 100.0% | 0.000 |
+| Portal states no count; we hold all eleven | 184 | 100.0% | 0.000 |
+| Portal states no count; we are one station short | 18 | 44.4% | 2.8 |
+| Portal states no count; we are more than one short | 9 | 11.1% | 43.6 |
+| Portal states a count and we are short of it | 80 | 7.5% | 11.5 |
+
+This matters in three ways. It is a second published quantity reconstructed exactly, and it is the one the press and the public actually read. It is **methodologically distinct from the practice of agencies that document this choice** — the US EPA computes the index from the concentration, EPA Punjab averages the indices, and here the two differ by MAE 16.0 points and up to 92, enough to move the published band; the portal never states which it uses.
+
+And because the mean is taken over **already-truncated** values, the 500 ceiling propagates into the headline. **181 of the 435 hours (41.6%) average in at least one station published at 500.** The effect on those hours is heavily skewed and should not be summarised by one statistic: the median understatement is 2 points, the upper quartile 24, the ninetieth percentile 52 and the maximum 113 (22 November at 01:00, where the portal published 444 and the estimates give 557). **73 hours — 16.8% of all hours scored — understate by 10 points or more, 21 by 50 or more, and in 19 the published figure falls in a lower band than the estimates imply**, which is the number that matters for advice, since the band is what drives guidance. The understatement scales with the number of capped stations: one capped station moves the headline by a median of 1 point, five by 57, seven by 108.
+
+**Two caveats travel with those magnitudes.** The caveat of 3.3 applies: the above-ceiling estimates continue a PM10 top band that is validated up to 500 but not beyond it, so the direction and the frequency are solid and the point figures are extrapolation. And the very worst hours are precisely the ones that cannot be quantified at all — where nine or ten stations are capped, the concentrations are past the plausibility bound and the estimate is refused, so those hours are recorded as a zero understatement when in truth they are unknown. **The figures above are therefore a lower bound on the effect, not an estimate of it.**
+
+**Out of sample, 11 December.** Read live from the portal at 12:00 PKT on 11 December (`docs/research/portal-reconstruction-2026-12-11.md`): the station table, fitted on the eleven Lahore stations, reproduces **66 of 67 stations outside Lahore** exactly and all 67 within one point, across 39 cities; and **all 39 published city AQIs** reproduce as the rounded mean of the stations reporting **that city's own latest published hour** — a single province-wide newest hour reproduces 37, and averaging every station listed reproduces 34. A city whose only station was three hours stale was omitted from the ranking altogether, so the portal also applies a freshness limit, bracketed here between one and three hours. The portal's **daily** figure, from its own calendar endpoint, is the same rule one level up: the rounded mean of the 24 hourly city AQIs of the Pakistan calendar day, **62 of 63 Lahore days exact** (9 October to 10 December), the miss being the one day the calendar itself reports ten stations. These rest on one published hour and one city respectively; collection of the whole network began on 11 December so that they become series. **One further caveat belongs with the headline figure:** the reconstruction is exact only with the rounding it uses. The code rounds each concentration to one decimal with binary-float arithmetic; 23% of the scored hours sit where that differs from exact decimal half-up, and the same code with decimal rounding scores about 99.5% rather than 99.75%. The shipped behaviour fits the portal better, which is itself weak evidence about the portal's own implementation. **One further fact bears on how this section should be read:** the portal's own support page, read the same day, says the AQI is the highest of six pollutant sub-indices. The 12 November change documented above departs from the method the portal states.
+
+The window comparison (1 h MAE 1.7, 8 h 45.1, 24 h 54.7, on the 210-hour sample) establishes that the portal reports a 1-hour window, and is unchanged.
 
 ### 5.3 CAMS against ground stations (RQ2, C4)
 
@@ -345,6 +422,16 @@ By horizon band on the same split: at **1–3 h** every model beats yesterday by
 
 *Robustness to the split date.* The same models were refitted with the split moved to 30 October (484 training and 447 test origins) and 5 November (628 and 303). The test sets overlap and the dates were chosen after seeing the first result, so this is a sensitivity check, not new evidence. Every learned model has a positive point estimate against yesterday on both later splits (+0.04 to +0.23 overall). On 5 November all intervals exclude zero; on 30 October the GRU, TCN, LSTM and the blend do. The best model changes with the split (GRU on 30 October, per-band LightGBM on 5 November, MLP on 27 October) and the intervals overlap.
 
+**Head to head against the portal's own forecast (3 December).** *Added 11 December: run on 3 December (`docs/research/forecast-model-2026-12-03.md`, Table 3; `docs/research/forecast-skill-2026-12-03.json`) and served in the app since, but never written into this section.* Target: the hourly Lahore city AQI, 8 October to 2 December, 1,309 of 1,309 hours present (the city series is complete because the portal's 7-day trend is re-read each round). Five rolling-origin folds of seven whole days, 34 scored test days; the portal's forecast and ours are scored on the same origins, the same target hours and the same actuals, with models fitted on earlier days only; intervals by paired bootstrap over whole days. "Issue age 0 h" uses only portal issues made in the origin hour, so the portal is not handicapped by staleness.
+
+| Lead | Gradient boosting MAE | Portal MAE | Ours minus portal [95% CI] | Portal skill vs repeating the last reading |
+|---|---:|---:|---|---:|
+| 1 h (261 hours, 33 days) | 18.0 | 29.9 | **−11.9 [−16.4, −7.3]** | −15.2% |
+| 3 h (261 hours, 33 days) | 38.1 | 42.3 | −4.2 [−9.6, +1.1] | +36.5% |
+| 6 h (260 hours, 32 days) | 48.6 | 54.2 | −5.7 [−15.7, +3.3] | +48.2% |
+
+Three readings, in order of confidence. **At one hour the served model is better than the portal's own forecast**, and the interval is well clear of zero. **At three and six hours the two are not distinguishable** with a fresh portal issue; with the portal's latest issue up to three hours old, the model is better at three hours (−9.0 [−14.6, −3.8]) and level at six (−8.4 [−17.8, +0.1]). And **the portal's one-hour forecast is worse than simply repeating the last reading** — so is any forecast at one hour that ignores the reading in hand — while its three- and six-hour forecasts beat that baseline clearly. The fair summary is not "Airlume beats the portal", but "the portal's forecast is useful beyond the next hour and not at it, and a model that uses the latest reading closes that gap". Caveats: one season, one city; 20 comparisons per table with no multiplicity correction; and the comparison assumes the origin-hour reading is known when the portal issues — if the portal issues before that reading is published, the models have a small advantage.
+
 **The answer to RQ1, stated carefully.** Learned hourly forecasters beat persistence over 1–24 hours in every setting tested, with intervals that exclude zero for the regularised and deep models, and the relayed CAMS forecast does not. Against the stronger baseline, the same hour yesterday, the result depends on how much of the current smog regime the training data contains: on the split fixed in advance the best models are level with it overall (+0.03 to +0.10, intervals including zero) and ahead of it at 1–8 h; with 70 to 220 more training origins they are ahead of it overall. **Deep and classical models are not distinguishable.** What changed the outcome was the training-data volume and the formulation (a relative target, all 24 horizons trained jointly), not the model family; a regularised LightGBM with the same relative target gets most of the deep models' gain. The earlier conclusion that no learned model beats yesterday beyond 3 h described 16 days of training data in a smog level that then rose, not the model families.
 
 Qualifications that belong beside the result:
@@ -382,7 +469,7 @@ Qualifications that belong beside the result:
 | Difference (Newcombe, unpaired) | | **+53.3 points [+28.7, +69.6]** |
 | English, model | 17 / 19 | 89.5% [68.6, 97.1] |
 | Roman Urdu, model | 8 / 11 | 72.7% [43.4, 90.3] |
-| English minus Roman Urdu | | +16.8 points [−10.5, +47.0] |
+| English minus Roman Urdu | | +16.7 points [−10.5, +47.0] |
 
 A question passes only if every field matches the gold. Per field, model (correct / n): `area` 15/15, `city` 13/13, `compare_to` 14/14, `metric` 12/12, `other_city` 8/8, `threshold` 7/7, `camera` 2/2, `in_scope` 30/30, `time` 25/27, `view` 16/17, `aggregation` 19/22. Fields with n under 10 are counts, not percentages. The model clearly beats the stub on this set. The English and Roman Urdu results are **not distinguishable** at these sizes.
 
@@ -472,7 +559,7 @@ Verdicts against the fifteen weaknesses identified in self-review (`plan.md` Par
 
 | | Weakness | Mitigation | Evidence | Verdict |
 |---|---|---|---|---|
-| W1 | Station AQI vs CAMS concentration: different units and formulas | Recover the portal's own scale | 5.2: 99.1% exact, MAE 0.16 [0.05, 0.31] on 3,293 station-hours, with the portal's 3 Nov table change dated | **Met.** Residual is CO-dominant hours (0.6%); PM2.5 top band still extrapolated under the new table |
+| W1 | Station AQI vs CAMS concentration: different units and formulas | Recover the portal's own scale | 5.2: **99.75% exact [99.58, 99.89], MAE 0.008, on 5,106 station-hours below the 500 cap**, 17 Oct to 10 Dec, with three unannounced portal changes dated; and the published **city** index reconstructed, 435 of 435 exact | **Met.** Scoped to hours below the portal's 500 ceiling (10.0% excluded, and about a quarter of recent rows). One residual error, an NO₂ hour the system refuses rather than extrapolates. The PM10 top band is validated to the cap (242 of 242); only its slope above 500 is assumed, so above-ceiling estimates are ordered reliably but not pinned |
 | W2 | Benchmark written by the system's builder | Classmates write blind; second annotator; kappa | Part B (30, constructed by Claude) annotated independently by two people, adjudicated by the written guide, frozen and scored once (5.5); Part A is classmate-written but not yet labelled | **Partly met.** The v0 gold was a model draft (4 Nov review) and is development data. Part B's questions are builder-written, so it supports a schema-coverage claim only. The naturalistic claim waits on Part A labels |
 | W3 | Contribution mistaken for "just structured output" | Frame as scoring the *visual* answer | 1.4 framing; C1 wording | **Met in framing**; relies on the report and viva being consistent |
 | W4 | Small samples | Intervals on every figure; no claims inside the noise | Wilson and bootstrap intervals throughout Chapter 5 | **Met** |
@@ -483,14 +570,17 @@ Verdicts against the fifteen weaknesses identified in self-review (`plan.md` Par
 | W9 | Station readings may be inaccurate | Frame C4 as agreement; report uptime | 5.3 framed as agreement; coverage in 5.1 | **Handled.** US Consulate cross-check `[pending]` |
 | W10 | 3D columns distort height comparison | 2D ranked bar beside every 3D view | Chapter 4 | **Met** |
 | W11 | A website may not reach the public | Name real target users | E4 not started | **Not met.** Public demand is not measured and the report should not claim it is |
-| W12 | English-only questions | Roman Urdu test set | v0 10 items (14%); classmate set 37 (60%); Part B 11 of 30; Part A 8 of 40 | **Partially met.** On Part B, Roman Urdu 8/11 [43.4, 90.3] against English 17/19: a 16.8-point gap that is not distinguishable from zero [−10.5, +47.0]. Urdu script remains unsupported |
+| W12 | English-only questions | Roman Urdu test set | v0 10 items (14%); classmate set 37 (60%); Part B 11 of 30; Part A 8 of 40 | **Partially met.** On Part B, Roman Urdu 8/11 [43.4, 90.3] against English 17/19: a 16.7-point gap that is not distinguishable from zero [−10.5, +47.0]. Urdu script remains unsupported |
 | W13 | Free tiers and libraries change | Pin versions; offline demo | `requirements.txt` pinned; offline rehearsal `[pending]` | **Met for pinning** |
 | W14 | One person, ten weeks | Fixed cut order; optional features last | HISTORY shows the compression to four weeks with nothing cut | **Managed, not eliminated** |
 | W15 | No licence for EPA data | Permission request; derived statistics only | **Permission to use the data granted 4 Nov via the supervisor, no additional data** | **Met for use.** Whether raw redistribution is covered is unconfirmed; the repository is public and holds the archive — resolve before deployment |
 
 ### Cross-cutting limitations
 
-- **The hourly archive is about 40 days old and part populated.** Every hourly model is undertrained, every hourly result is a short-window result, and cross-validation inside a window this short could not warn of the regime shift that broke the 6 November model (5.4).
+- **Coverage is under half the calendar, and it is biased towards the evening.** 491 of 1,086 calendar hours captured (45%), falling to 22% at 03:00–05:00 against 73% at 20:00 (5.1). No diurnal statistic in this report is free of that bias, and several results are limited by it rather than by method: the city-index reconstruction uses 251 of 542 candidate hours, and the combination-rule hold-out produced one decisive hour in three days.
+- **Above the portal's 500 ceiling, figures are extrapolation.** The app shows a labelled estimate past the ceiling for stations and names the effect on the city figure, and the PM10 top band those estimates continue, though validated up to 500 (242 of 242 station-hours), cannot be validated beyond it: no published reading exists above the cap (3.3). The ordering is reliable; the point values are a linear extrapolation.
+- **The combination-rule finding rests on 27 in-sample decisive hours and one out-of-sample decisive hour.** The portal's own dominant-pollutant label separates cleanly (132/132 against 0/28), which is the stronger evidence, but a larger out-of-sample set needs a season in which gases can out-read particulates — realistically spring (5.2).
+- **The hourly archive is about 55 days old and part populated.** Every hourly model is undertrained, every hourly result is a short-window result, and cross-validation inside a window this short could not warn of the regime shift that broke the 6 November model (5.4).
 - **One city in depth.** Lahore only; other cities are city-level comparison points.
 - **Laptop-dependent collection** means data is lost whenever one machine is off (3.2).
 - **Single-machine timings.** All performance figures come from one laptop; they do not generalise to other hardware.
@@ -547,7 +637,12 @@ Verdicts against the fifteen weaknesses identified in self-review (`plan.md` Par
 | Classical against deep, hourly | `data/eval/forecast_models_v2_2026-11-17.json` and `_split-2026-10-30`, `_split-2026-11-05`; `scripts/forecast_models_v2.py` |
 | Daily Model A v2 | `data/eval/model_a_v2_2026-11-17.json`; `scripts/model_a_v2.py` |
 | Forecast memo | `docs/research/forecast-models-v2-2026-11-17.md` (figure in `docs/research/figures/`) |
-| AQI table change, W1 re-score | `data/eval/w1_rescore_2026-11-06.json`; `docs/research/w1-portal-table-change-2026-11-06.md` |
+| AQI table change, W1 re-score (6 Nov, superseded) | `data/eval/w1_rescore_2026-11-06.json`; `docs/research/w1-portal-table-change-2026-11-06.md` |
+| **W1 current, city index, combination rule, hold-out** | `scripts/w1_rescore_2026_12_10.py`; `data/eval/w1_rescore_2026-12-10.json` |
+| Published breakpoint table (Annexure IV) | Punjab State of Environment Report 2022, p. 133; Project file `claude/21` |
+| Dataset audit, coverage and table corrections | Project file `claude/22`; `scripts/recover_archive_rows.py` |
+| 500-ceiling decision and its caveat | Project file `claude/23` §3.4; `tests/test_two_place_and_ties_2026_12_02.py` |
+| Combination rule, decision and tests | Project files `claude/30`, `claude/32`; `tests/test_gas_rule_and_city_cap_2026_12_10.py` |
 | Archive merge loss and restore | `scripts/recover_archive_rows.py`; `docs/research/archive-merge-loss-2026-11-06.md` |
 | Language layer v0 | `data/eval/e1_*_2026-10-30.json`; `docs/research/benchmark-v0-prompt-v4-2026-10-30.md` |
 | What users ask | `docs/research/classmate-questions-2026-10-30.md` |

@@ -85,11 +85,11 @@ def test_registry_file_is_sound():
     # was added. The four the portal dropped the same day are kept, not deleted: see
     # tests/test_network_collection_2026_12_04.py and docs/research/station-coverage-2026-12-04.md.
     reg = net.load_network_registry()
-    assert len(reg) == 67 and reg["station_id"].is_unique and reg["portal_station_id"].is_unique
+    assert len(reg) == 68 and reg["station_id"].is_unique and reg["portal_station_id"].is_unique  # + Chiniot, 11 Dec
     assert not (reg["city"].str.lower() == "lahore").any()
     assert reg["lat"].between(*net._LAT).all() and reg["lon"].between(*net._LON).all()
     assert reg["station_id"].tolist() == [net.network_station_id(p) for p in reg["portal_station_id"]]
-    assert reg["city"].nunique() == 39
+    assert reg["city"].nunique() == 40
 
 
 def test_reconcile_reports_new_absent_and_moved():

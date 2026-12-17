@@ -16,3 +16,8 @@ pdfplumber==0.11.10
 # vulnerabilities (pip-audit, audit 29 Oct); Streamlit 1.65 capped it below 13, 1.66.1 allows 13.
 pillow==13.0.0
 vl-convert-python==1.9.0.post1
+# 11 Dec 2026: the served forecast (airlume/forecast/models.py, imported by the app since
+# 3 Dec) needs scikit-learn, which was installed on the laptop by hand and never pinned,
+# so a fresh setup.bat built an app whose forecast panel raised ModuleNotFoundError.
+# Version is the one on K:\airlume\.venv.
+scikit-learn==1.9.1

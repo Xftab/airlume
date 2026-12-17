@@ -74,7 +74,7 @@ def score(sub: pd.DataFrame, col: str) -> dict:
 
 
 def main() -> int:
-    df = archive.load_all("readings")
+    df = archive.load_lahore_readings()  # Lahore only (11 Dec 2026)
     df = df[(df.source == "punjab_epa") & df.aqi.notna()].copy()
     df["pkt"] = df.ts.dt.tz_convert("Asia/Karachi")
     df = df[df.pkt >= START]

@@ -1,0 +1,329 @@
+{
+  "generated": "2026-12-17 19:24:12.769066+05:00",
+  "network_w1": {
+    "overall": {
+      "n": 1680,
+      "exact": 1674,
+      "exact_pct": 99.64,
+      "within1": 1680,
+      "mae": 0.004
+    },
+    "span": [
+      "2026-12-11 07:00:00+00:00",
+      "2026-12-17 14:00:00+00:00"
+    ],
+    "stations": 68,
+    "cities": 40,
+    "by_city": {
+      "Attock": {
+        "n": 52,
+        "exact": 52,
+        "exact_pct": 100.0,
+        "within1": 52,
+        "mae": 0.0
+      },
+      "Bahawalnagar": {
+        "n": 50,
+        "exact": 50,
+        "exact_pct": 100.0,
+        "within1": 50,
+        "mae": 0.0
+      },
+      "Bahawalpur": {
+        "n": 54,
+        "exact": 54,
+        "exact_pct": 100.0,
+        "within1": 54,
+        "mae": 0.0
+      },
+      "Bhakkar": {
+        "n": 52,
+        "exact": 52,
+        "exact_pct": 100.0,
+        "within1": 52,
+        "mae": 0.0
+      },
+      "Chakwal": {
+        "n": 53,
+        "exact": 53,
+        "exact_pct": 100.0,
+        "within1": 53,
+        "mae": 0.0
+      },
+      "Chiniot": {
+        "n": 14,
+        "exact": 13,
+        "exact_pct": 92.86,
+        "within1": 14,
+        "mae": 0.071
+      },
+      "DG Khan": {
+        "n": 54,
+        "exact": 54,
+        "exact_pct": 100.0,
+        "within1": 54,
+        "mae": 0.0
+      },
+      "Faisalabad": {
+        "n": 106,
+        "exact": 106,
+        "exact_pct": 100.0,
+        "within1": 106,
+        "mae": 0.0
+      },
+      "Gujranwala": {
+        "n": 71,
+        "exact": 70,
+        "exact_pct": 98.59,
+        "within1": 71,
+        "mae": 0.014
+      },
+      "Gujrat": {
+        "n": 16,
+        "exact": 16,
+        "exact_pct": 100.0,
+        "within1": 16,
+        "mae": 0.0
+      },
+      "Hafizabad": {
+        "n": 50,
+        "exact": 50,
+        "exact_pct": 100.0,
+        "within1": 50,
+        "mae": 0.0
+      },
+      "Jhang": {
+        "n": 21,
+        "exact": 21,
+        "exact_pct": 100.0,
+        "within1": 21,
+        "mae": 0.0
+      },
+      "Jhelum": {
+        "n": 53,
+        "exact": 53,
+        "exact_pct": 100.0,
+        "within1": 53,
+        "mae": 0.0
+      },
+      "Kasur": {
+        "n": 44,
+        "exact": 44,
+        "exact_pct": 100.0,
+        "within1": 44,
+        "mae": 0.0
+      },
+      "Khanewal": {
+        "n": 43,
+        "exact": 43,
+        "exact_pct": 100.0,
+        "within1": 43,
+        "mae": 0.0
+      },
+      "Khushab": {
+        "n": 52,
+        "exact": 52,
+        "exact_pct": 100.0,
+        "within1": 52,
+        "mae": 0.0
+      },
+      "Kot Addu": {
+        "n": 26,
+        "exact": 25,
+        "exact_pct": 96.15,
+        "within1": 26,
+        "mae": 0.038
+      },
+      "Layyah": {
+        "n": 25,
+        "exact": 25,
+        "exact_pct": 100.0,
+        "within1": 25,
+        "mae": 0.0
+      },
+      "Lodhran": {
+        "n": 27,
+        "exact": 27,
+        "exact_pct": 100.0,
+        "within1": 27,
+        "mae": 0.0
+      },
+      "Mandi Bahauddin": {
+        "n": 26,
+        "exact": 26,
+        "exact_pct": 100.0,
+        "within1": 26,
+        "mae": 0.0
+      },
+      "Mianwali": {
+        "n": 25,
+        "exact": 25,
+        "exact_pct": 100.0,
+        "within1": 25,
+        "mae": 0.0
+      },
+      "Multan": {
+        "n": 54,
+        "exact": 54,
+        "exact_pct": 100.0,
+        "within1": 54,
+        "mae": 0.0
+      },
+      "Murree": {
+        "n": 23,
+        "exact": 23,
+        "exact_pct": 100.0,
+        "within1": 23,
+        "mae": 0.0
+      },
+      "Muzaffargarh": {
+        "n": 43,
+        "exact": 43,
+        "exact_pct": 100.0,
+        "within1": 43,
+        "mae": 0.0
+      },
+      "Nankana Sahib": {
+        "n": 20,
+        "exact": 20,
+        "exact_pct": 100.0,
+        "within1": 20,
+        "mae": 0.0
+      },
+      "Narowal": {
+        "n": 47,
+        "exact": 47,
+        "exact_pct": 100.0,
+        "within1": 47,
+        "mae": 0.0
+      },
+      "Okara": {
+        "n": 23,
+        "exact": 23,
+        "exact_pct": 100.0,
+        "within1": 23,
+        "mae": 0.0
+      },
+      "Pakpattan": {
+        "n": 26,
+        "exact": 26,
+        "exact_pct": 100.0,
+        "within1": 26,
+        "mae": 0.0
+      },
+      "Rahim Yar Khan": {
+        "n": 18,
+        "exact": 18,
+        "exact_pct": 100.0,
+        "within1": 18,
+        "mae": 0.0
+      },
+      "Rajanpur": {
+        "n": 24,
+        "exact": 24,
+        "exact_pct": 100.0,
+        "within1": 24,
+        "mae": 0.0
+      },
+      "Rawalpindi": {
+        "n": 107,
+        "exact": 105,
+        "exact_pct": 98.13,
+        "within1": 107,
+        "mae": 0.019
+      },
+      "Sahiwal": {
+        "n": 53,
+        "exact": 53,
+        "exact_pct": 100.0,
+        "within1": 53,
+        "mae": 0.0
+      },
+      "Sargodha": {
+        "n": 48,
+        "exact": 48,
+        "exact_pct": 100.0,
+        "within1": 48,
+        "mae": 0.0
+      },
+      "Sheikhupura": {
+        "n": 130,
+        "exact": 130,
+        "exact_pct": 100.0,
+        "within1": 130,
+        "mae": 0.0
+      },
+      "Sialkot": {
+        "n": 27,
+        "exact": 27,
+        "exact_pct": 100.0,
+        "within1": 27,
+        "mae": 0.0
+      },
+      "Talagang": {
+        "n": 25,
+        "exact": 25,
+        "exact_pct": 100.0,
+        "within1": 25,
+        "mae": 0.0
+      },
+      "Taunsa": {
+        "n": 26,
+        "exact": 26,
+        "exact_pct": 100.0,
+        "within1": 26,
+        "mae": 0.0
+      },
+      "Toba Tek Singh": {
+        "n": 27,
+        "exact": 26,
+        "exact_pct": 96.3,
+        "within1": 27,
+        "mae": 0.037
+      },
+      "Vehari": {
+        "n": 23,
+        "exact": 23,
+        "exact_pct": 100.0,
+        "within1": 23,
+        "mae": 0.0
+      },
+      "Wazirabad": {
+        "n": 22,
+        "exact": 22,
+        "exact_pct": 100.0,
+        "within1": 22,
+        "mae": 0.0
+      }
+    }
+  },
+  "network_city_index_current_hour_rule": {
+    "all": {
+      "n": 837,
+      "exact": 825,
+      "exact_pct": 98.57,
+      "within1": 830,
+      "mae": 0.281
+    },
+    "multi_station_hours": {
+      "n": 422,
+      "exact": 420,
+      "exact_pct": 99.53,
+      "within1": 421,
+      "mae": 0.014
+    },
+    "single_station_hours": {
+      "n": 415,
+      "exact": 405,
+      "exact_pct": 97.59,
+      "within1": 409,
+      "mae": 0.552
+    },
+    "cities": 35
+  },
+  "daily_calendar_rounded_mean_of_hourly": {
+    "n": 0,
+    "note": "no calendar rows archived yet"
+  },
+  "note_2026_12_17": "The 12 network city-hour misses are exactly the 12 network station rows the archive overwrote with a later, mis-stamped read (scripts/portal_revisions_2026_12_17.py). With the first-read station values the network city index is 837 of 837 exact, 422 of 422 multi-station hours, 35 cities."
+}

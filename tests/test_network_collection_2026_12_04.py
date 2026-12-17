@@ -41,7 +41,9 @@ NOW2 = pd.Timestamp("2026-12-02 07:30", tz="UTC")
 NOW3 = pd.Timestamp("2026-12-03 01:20", tz="UTC")
 
 # The four the portal stopped publishing between 2 and 3 Dec 2026.
-DROPPED_3_DEC = ["Attok", "Khushab", "Kot Addu", "Mianwali"]
+# In the registry but not on the 3 Dec page. Chiniot (portal id 182) first appeared on
+# 11 Dec 2026 and was added to the registry then, so against the 3 Dec page it is absent too.
+DROPPED_3_DEC = ["Attok", "Chiniot", "Khushab", "Kot Addu", "Mianwali"]
 
 _spec = importlib.util.spec_from_file_location("collect_network", ROOT / "scripts" / "collect_network.py")
 cn = importlib.util.module_from_spec(_spec)
@@ -82,11 +84,11 @@ def test_snapshot_loader_rebuilds_the_portal_record_shape():
 
 def test_registry_file_is_sound_and_holds_every_station_ever_published():
     reg = net.load_network_registry()
-    assert len(reg) == 67 and reg["station_id"].is_unique and reg["portal_station_id"].is_unique
+    assert len(reg) == 68 and reg["station_id"].is_unique and reg["portal_station_id"].is_unique  # 67 + Chiniot (11 Dec)
     assert not (reg["city"].str.lower() == "lahore").any()
     assert reg["lat"].between(*net._LAT).all() and reg["lon"].between(*net._LON).all()
     assert reg["station_id"].tolist() == [net.network_station_id(p) for p in reg["portal_station_id"]]
-    assert reg["city"].nunique() == 39          # 37 on the page + Kot Addu and Mianwali, kept
+    assert reg["city"].nunique() == 40          # 37 on the 3 Dec page + Kot Addu and Mianwali, kept, + Chiniot (11 Dec)
 
 
 def test_station_209_was_added_with_the_coordinates_the_portal_published():
@@ -157,7 +159,7 @@ def presence_for(records, now, registry=None, directory=None):
 
 def test_presence_logs_every_expected_station_published_or_not():
     rows = presence_for(snap_records(), NOW3)
-    assert len(rows) == 67 and int(rows["published"].sum()) == 63
+    assert len(rows) == 68 and int(rows["published"].sum()) == 63
     assert list(rows.columns) == net.PRESENCE_COLS
     gone = rows[rows["published"] == 0]
     assert sorted(gone["name"]) == DROPPED_3_DEC
@@ -174,7 +176,7 @@ def test_presence_write_is_idempotent_byte_for_byte(tmp_path):
     net.write_presence(rows, tmp_path)
     second = net.write_presence(rows, tmp_path)[0].read_bytes()
     assert first == second
-    assert len(first.decode().splitlines()) == 68        # header + 67 stations, once each
+    assert len(first.decode().splitlines()) == 69        # header + 68 stations, once each
 
 
 def test_presence_file_lives_beside_the_rest_of_the_archive():
@@ -191,7 +193,7 @@ def test_two_runs_in_one_day_union_their_hours_without_adding_rows(tmp_path):
     later = [{**r, "timestamp": "2026-12-03T02:00:00.000000Z"} for r in recs]
     paths = net.write_presence(presence_for(later, pd.Timestamp("2026-12-03 02:20", tz="UTC")), tmp_path)
     log = pd.read_csv(paths[0], dtype={"hours_utc": str}).fillna("")
-    assert len(log) == 67
+    assert len(log) == 68
     row = log[log["station_id"] == "NET-001"].iloc[0]
     assert row["hours_utc"] == "01,02" and row["n_hours"] == 2
     assert row["latest_ts"] == "2026-12-03T02:00:00Z"
@@ -223,7 +225,7 @@ def test_summary_counts_only_days_the_log_covers(tmp_path):
     net.write_presence(presence_for(snap_records(), NOW3), tmp_path)
     s = net.presence_summary(directory=tmp_path)
     assert (s["days_logged"] == 1).all()
-    assert s["days_present"].sum() == 63 and s["days_absent"].sum() == 4
+    assert s["days_present"].sum() == 63 and s["days_absent"].sum() == 5   # 4 + Chiniot, in the registry from 11 Dec
 
 
 def test_presence_on_the_page_with_yesterdays_hour_is_present_today_with_no_hours(tmp_path):
@@ -240,7 +242,7 @@ def test_load_presence_collapses_a_duplicate_left_by_the_union_merge(tmp_path):
     text = p.read_text()
     lines = text.splitlines()
     p.write_text("\n".join(lines + [lines[1]]) + "\n")   # git union can leave a line twice
-    assert len(net.load_presence(tmp_path)) == 67
+    assert len(net.load_presence(tmp_path)) == 68
 
 
 def test_summary_is_empty_not_an_error_before_the_first_run(tmp_path):
@@ -506,7 +508,7 @@ def test_running_the_collector_twice_over_the_same_page_adds_no_rows(tmp_path, m
     assert (readings.read_bytes(), presence.read_bytes()) == first
 
     assert len(pd.read_csv(readings)) == 63
-    assert len(pd.read_csv(presence)) == 67
+    assert len(pd.read_csv(presence)) == 68
 
 
 def test_a_second_page_in_the_next_hour_appends_rows_and_unions_the_log(tmp_path, monkeypatch):
@@ -522,7 +524,7 @@ def test_a_second_page_in_the_next_hour_appends_rows_and_unions_the_log(tmp_path
     readings = pd.read_csv(tmp_path / "data" / "archive" / "readings" / "punjab_epa" / "2026-12.csv")
     log = pd.read_csv(tmp_path / "data" / "archive" / "station_presence" / "punjab_epa" / "2026-12.csv",
                       dtype={"hours_utc": str})
-    assert len(readings) == 126 and len(log) == 67
+    assert len(readings) == 126 and len(log) == 68
     assert log.loc[log["station_id"] == "NET-001", "hours_utc"].iloc[0] == "01,02"
     assert log.loc[log["station_id"] == "NET-179", "published"].iloc[0] == 0
 
@@ -561,8 +563,14 @@ def test_the_coverage_gap_is_what_the_doc_claims():
     snap = json.loads(FIX3.read_text())["stations"]
     assert len(snap) == 74 and len({s["city"] for s in snap}) == 38
     assert sum(1 for s in snap if s["city"] == "Lahore") == 11
+    # The doc's claim is about the archive as it stood on 4 Dec 2026. From 11 Dec the
+    # network collector adds NET-* rows, so the claim is tested on rows up to the doc's
+    # date, not on the whole live archive (which made this test fail on the first
+    # laptop run after collection began).
     held = archive.load_all("readings")
+    held = held[held["ts"] < pd.Timestamp("2026-12-05", tz="UTC")]
     assert set(held["station_id"].unique()) == {
         "LHR-BR", "LHR-DHA6", "LHR-EG", "LHR-GB3", "LHR-GT", "LHR-KN",
-        "LHR-MR", "LHR-PU", "LHR-SHD", "LHR-SP", "LHR-WB"}, "the archive still holds Lahore only"
-    assert math.isclose(len(net.load_network_registry()), 67)
+        "LHR-MR", "LHR-PU", "LHR-SHD", "LHR-SP", "LHR-WB"}, "the archive held Lahore only on 4 Dec"
+    # 67 on 4 Dec; the registry only grows (Chiniot added 11 Dec).
+    assert len(net.load_network_registry()) >= 67

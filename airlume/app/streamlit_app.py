@@ -37,6 +37,7 @@ from airlume.forecast.skill import SOURCE_LABELS, by_horizon, scorecard  # noqa:
 from airlume.forecast.window import describe, lowest_window  # noqa: E402
 from airlume.insights import alerts as alerts_mod  # noqa: E402
 from airlume.spatial import field as spatial  # noqa: E402
+from airlume.insights import accuracy as accuracy_mod  # noqa: E402
 from airlume.insights import faq as faq_mod  # noqa: E402
 from airlume.insights import portal_advisory as padv  # noqa: E402
 from airlume.insights import station_table as stab  # noqa: E402
@@ -211,7 +212,9 @@ def own_forecast(city_id: str, hours: int = 24):
         return pd.Series(dtype=float), pd.DataFrame()
     h = store.city_series(city_id, lo, hi + pd.Timedelta(hours=1), "aqi")
     s = pd.Series(h["value"].to_numpy(dtype=float), index=pd.to_datetime(h["ts"], utc=True)).dropna()
-    aux = fserve.wind_aux(archive.load_all("readings"))
+    # Lahore stations only: `readings` also holds the rest of the network (11 Dec 2026),
+    # and wind_aux averages every row of an hour.
+    aux = fserve.wind_aux(archive.load_lahore_readings())
     return s, fserve.with_error_band(fserve.forecast_now(s, aux=aux, hours=hours), skill_scored())
 
 
@@ -966,7 +969,7 @@ with tab_scn:
 # ---------------------------------------------------------------- history
 st.divider()
 st.subheader("History")
-tab_fc, tab_trend, tab_daily, tab_replay, tab_hourly, tab_cov, tab_dq = st.tabs(["Next 24 hours", "Last 7 days by hour", "Daily bulletins (EPD, 2022-2025)", "Replay a day", "Hourly readings (our collection)", "Where the city is blind", "Data quality"])
+tab_fc, tab_trend, tab_daily, tab_replay, tab_hourly, tab_cov, tab_dq, tab_acc = st.tabs(["Next 24 hours", "Last 7 days by hour", "Daily bulletins (EPD, 2022-2025)", "Replay a day", "Hourly readings (our collection)", "Where the city is blind", "Data quality", "How accurate is this?"])
 
 with tab_fc:
     fc = store.latest_forecast("PB-LHE")
@@ -1223,7 +1226,7 @@ with tab_dq:
         "suspect value is flagged and left in place for a human to judge. Uptime is measured over "
         "the hours the collector actually ran, never a wall-clock range, so the irregular "
         "collection before 15 October is not counted against the stations.")
-    dq_raw = archive.load_all("readings")
+    dq_raw = archive.load_lahore_readings()
     dq_raw = dq_raw[dq_raw["source"] == "punjab_epa"] if not dq_raw.empty else dq_raw
     if dq_raw.empty:
         st.caption("No readings collected yet.")
@@ -1380,3 +1383,16 @@ with tab_cov:
             "population is not counted yet, and river, airport and restricted-land exclusions are not "
             "applied, so a point may fall somewhere unusable.")
     st.caption("Colour = distance from each 1 km cell to the nearest EPA station (teal close, orange far). No air-quality value is shown for places without a monitor; this map shows where measurement is missing, not what the air is like there. Station coordinates as published by the EPA.")
+
+with tab_acc:
+    # Plan 6.3 (11 Dec 2026). Every row is read from an evaluation file the weekly scripts
+    # write; nothing on this tab is typed in by hand. Rendered with st.dataframe and plain
+    # text only: no HTML.
+    st.markdown("**How accurate is this?**")
+    st.caption("What has been measured about the numbers on this page, how many cases each "
+               "measurement rests on, and the file it comes from. Re-measured each week.")
+    acc = accuracy_mod.accuracy_rows()
+    st.dataframe(pd.DataFrame([{"What was measured": r.measured, "Result": r.figure, "Cases": r.n,
+                                "Period": r.period, "Source file": r.source} for r in acc]),
+                 hide_index=True, width="stretch")
+    st.caption(accuracy_mod.LIMITS)

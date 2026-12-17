@@ -27,6 +27,7 @@ KEYS = {
     "city_hourly": ["city_id", "ts", "source"],
     "epd_daily": ["date", "station_label", "pollutant", "source"],
     "forecasts": ["city_id", "issued_at", "target_ts", "source"],
+    "city_daily": ["district", "date", "source"],
 }
 COLS = {
     # The snapshot columns are appended, never inserted, so every existing CSV stays
@@ -38,8 +39,14 @@ COLS = {
     "city_hourly": ["city_id", "ts", "pm25", "pm10", "aqi", "n_stations", "source"],
     "epd_daily": ["date", "station_label", "station_id", "city", "pollutant", "conc", "aqi", "style", "source"],
     "forecasts": ["city_id", "issued_at", "target_ts", "aqi", "source"],
+    # 11 Dec 2026: the portal's own daily calendar (/api/aqi-calendar-data), one row per
+    # district per Pakistan calendar day, as published. `district` is the portal's name,
+    # kept because three of its districts are not in the registry; `stations` is the
+    # portal's own list of the stations it averaged that day, verbatim.
+    "city_daily": ["city_id", "date", "aqi", "n_stations", "stations", "district", "source"],
 }
-TIME_COL = {"readings": "ts", "city_hourly": "ts", "epd_daily": "date", "forecasts": "issued_at"}
+TIME_COL = {"readings": "ts", "city_hourly": "ts", "epd_daily": "date", "forecasts": "issued_at",
+            "city_daily": "date"}
 EXTRA_TS = {"forecasts": ["target_ts"]}
 
 
@@ -99,3 +106,41 @@ def load_all(table: str) -> pd.DataFrame:
     # A union merge (.gitattributes) can leave the same key twice, for example a CAMS
     # hour revised on one machine and appended on the other. Keep the later line.
     return out.drop_duplicates(subset=KEYS[table], keep="last").reset_index(drop=True)
+
+
+# --------------------------------------------------------------------------
+# Lahore and the rest of the network (11 Dec 2026)
+# --------------------------------------------------------------------------
+# `readings` holds two station sets under the same source, `punjab_epa`: the eleven
+# Lahore stations (ids `LHR-*`, collected by scripts/collect_hourly.py since October)
+# and every other station on the portal (ids `NET-<portal id>`, collected by
+# scripts/collect_network.py from 11 Dec). Both come from the same portal, so they
+# share a source. Much of the analysis code was written when the table held Lahore
+# only, and several readers average every row of an hour: the served forecast's wind
+# input, the W1 and city-index scripts, the data-quality tab. Fed the whole network,
+# they would mix Multan and Rawalpindi into Lahore without a word. Any reader that
+# means Lahore must say so with `lahore_only`; tests/test_lahore_only_2026_12_11.py
+# fails if a reader of `readings` neither calls it nor is listed as network-safe.
+
+LAHORE_PREFIX = "LHR-"
+
+
+def load_lahore_readings() -> pd.DataFrame:
+    """The readings of the eleven Lahore stations: the one way to ask for them.
+
+    Every caller that means Lahore uses this rather than filtering for itself, so the
+    rule lives in one place and `tests/test_lahore_only_2026_12_11.py` can require it
+    at every call site that reads the table.
+    """
+    return lahore_only(load_all("readings"))
+
+
+def lahore_only(df: pd.DataFrame) -> pd.DataFrame:
+    """The rows of the eleven Lahore stations, and nothing else.
+
+    Safe on an empty frame and on one without a `station_id` column (returned as is),
+    so a caller never has to special-case a fresh clone.
+    """
+    if df is None or df.empty or "station_id" not in df.columns:
+        return df
+    return df[df["station_id"].astype(str).str.startswith(LAHORE_PREFIX)].reset_index(drop=True)

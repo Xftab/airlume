@@ -44,6 +44,14 @@ Two things live here and must stay separate:
    `pk_portal` is the table in force now; `pk_portal_v1` is the earlier one, with
    its saturation; `portal_scale_at(ts)` says which applied to a given hour.
 
+   **From 12 Nov 2026 the portal stopped letting a gas set the index** whenever PM
+   is reported (found 7 Dec, confirmed out of sample 10 Dec; `claude/30`, `claude/31`).
+   This is a change in how the portal combines sub-indices, not in the table: the
+   Annexure IV gas bands stay correct, and gases still set the index when PM is
+   missing. `gases_count_at(ts)` says which rule applied; pass `ts` to
+   `aqi_from_concentrations` to reproduce the portal, and use
+   `gas_on_published_table` to show what the portal is now leaving out.
+
 2. **Category labels** - Punjab EPA uses its own 7-band labelling, which is
    shifted one band from the US names.  We display Punjab labels by default
    because that is what users see on aqi.punjab.gov.pk.
@@ -67,10 +75,32 @@ DEFAULT_SCALE: Scale = "pk_portal"
 # with every stored reading on either side.
 PK_PORTAL_V2_FROM = datetime(2026, 11, 3, 6, tzinfo=timezone.utc)
 
+# First hour on which the portal no longer let a gas set the index (12 Nov 2026
+# 00:00 PKT). The change lies between 11 Nov 18:00 and 13 Nov 19:00 PKT; midnight
+# on the 12th is inside that window and is the date the rule is quoted on.
+#
+# Measured, not assumed. On the 160 archived station-hours where a gas sub-index
+# out-reads PM on the published table, the portal named a gas as its own dominant
+# pollutant in 132 of 132 before this date and in 0 of 28 after it -- a clean split
+# on the portal's own label, independent of reconstructing its arithmetic. The
+# first out-of-sample decisive hour, 8 Dec 2026 17:00 PKT at LHR-GB3, went the
+# same way: NO2 132.94 ug/m3 is 154 on the published table, PM10 244.23 is 147,
+# and the portal published 147 and named PM10.
+PK_GAS_IGNORED_FROM = datetime(2026, 11, 11, 19, tzinfo=timezone.utc)
+
 
 def portal_scale_at(ts) -> Scale:
     """The portal table in force at `ts` (a tz-aware datetime or pandas Timestamp)."""
     return "pk_portal" if ts >= PK_PORTAL_V2_FROM else "pk_portal_v1"
+
+
+def gases_count_at(ts) -> bool:
+    """True while a gas could still set the portal's published index at `ts`.
+
+    False from `PK_GAS_IGNORED_FROM`. Gases still count after it when PM is
+    missing -- that is handled in `aqi_from_concentrations`, not here.
+    """
+    return ts < PK_GAS_IGNORED_FROM
 
 # --- The portal's own table (fitted 16 Oct 2026; units as the portal shows them:
 # ug/m3 for everything except CO in mg/m3). (conc_lo, conc_hi, aqi_lo, aqi_hi). -----
@@ -81,7 +111,8 @@ _PK = {
              (350.1, 450.0, 401, 500)],          # 2 Dec 2026: fitted on 39 readings, 39/39 exact
     "pm10": [(0.0, 75.0, 0, 50), (75.1, 150.0, 51, 100), (150.1, 250.0, 101, 150),
              (250.1, 350.0, 151, 200), (350.1, 450.0, 201, 300), (450.1, 550.0, 301, 400),
-             (550.1, 650.0, 401, 500)],          # last band extrapolated
+             (550.1, 650.0, 401, 500)],          # 11 Dec 2026: 242 of 242 PM10-dominant
+                                                 # station-hours at AQI 401-499 exact (PM10 550-649)
     # O3 195.1-260 and NO2 130.1-180 added 6 Nov 2026 from the archive: 5 of 5 and
     # 13 of 13 gas-dominant readings in those ranges reproduced exactly.
     "o3": [(0.0, 65.0, 0, 50), (65.1, 130.0, 51, 100), (130.1, 195.0, 101, 150),
@@ -101,6 +132,8 @@ _PK = {
 # Pollutants whose table is only partly known: above the last fitted band the
 # sub-index is refused (None) instead of extrapolated, so a guess never sets the AQI.
 _PK_REFUSE_ABOVE = {"o3", "no2", "so2", "co"}
+_PM = ("pm25", "pm10")          # the particulates, in the order ties are broken
+_GASES = ("o3", "no2", "so2", "co")
 
 # The table in use until 3 Nov 2026 (fitted 16 Oct). Same as `_PK` except the PM2.5
 # 150 breakpoint (70 ug/m3), and the portal published 500 for anything above 400.
@@ -249,12 +282,22 @@ def aqi_from_concentrations(
     no2: float | None = None,
     so2: float | None = None,
     co: float | None = None,
+    *,
+    ts=None,
 ) -> tuple[int | None, str | None]:
     """Overall AQI = max of sub-indices. Returns (aqi, dominant_pollutant).
 
     Gas inputs are always in portal units (ug/m3; CO mg/m3). On `pk_portal` they
     are used as given -- the portal bands gases in ug/m3. On the US scales they
     are converted to ppb/ppm here, and O3 above 200 ppb falls back to the 1-hour table.
+
+    `ts` is the hour the reading belongs to. Given it, a `pk_portal` result follows
+    the portal's own combination rule for that hour, which from 12 Nov 2026 ignores
+    gases whenever PM is reported (`gases_count_at`). Left None the maximum is taken
+    over every pollutant, which is what the published table says to do and what the
+    portal did until 12 Nov; `gas_on_published_table` recovers the difference. The
+    value this returns stays the canonical one -- it is what the portal publishes and
+    what W1 is scored against.
     """
     if scale in ("pk_portal", "pk_portal_v1"):
         candidates = [(p, sub_index(p, v, scale)) for p, v in
@@ -263,6 +306,10 @@ def aqi_from_concentrations(
         candidates = [(p, v) for p, v in candidates if v is not None]
         if not candidates:
             return None, None
+        if ts is not None and not gases_count_at(ts):
+            pm_only = [(p, v) for p, v in candidates if p in _PM]
+            if pm_only:          # gases still count when PM is missing
+                candidates = pm_only
         pollutant, value = max(candidates, key=lambda t: t[1])
         return value, pollutant
 
@@ -284,6 +331,52 @@ def aqi_from_concentrations(
         return None, None
     pollutant, value = max(candidates, key=lambda t: t[1])
     return value, pollutant
+
+
+# --- What the portal now leaves out -----------------------------------------
+# Since 12 Nov 2026 the portal publishes the PM sub-index even when a gas is higher
+# on EPA Punjab's own published table (Annexure IV). Over the 28 archived hours
+# where that happens the published figure sits 4 to 69 points below the table, in
+# afternoon and evening hours: O3 at 14:00-16:00, NO2 at 17:00-18:00, CO at
+# 18:00-22:00. Those are exactly the hours when traffic and photochemistry, not
+# dust, drive exposure, so the gap matters for health guidance and not only for a
+# reconstruction score.
+#
+# The canonical value still follows the portal (see `aqi_from_concentrations`).
+# This is the display path, the same shape as the above-ceiling estimate: it
+# returns what the published table would give, always labelled as that and never
+# substituted for the published number.
+
+
+def gas_on_published_table(
+    pm25: float | None = None,
+    pm10: float | None = None,
+    scale: Scale = DEFAULT_SCALE,
+    o3: float | None = None,
+    no2: float | None = None,
+    so2: float | None = None,
+    co: float | None = None,
+) -> tuple[int | None, str | None]:
+    """(index, gas) when a gas out-reads PM on the published table, else (None, None).
+
+    Only for the portal tables, and only above the PM sub-index: a gas that does not
+    change the answer is not worth a sentence. A gas past its last fitted band is
+    refused by `sub_index` and so can never appear here.
+    """
+    if scale not in ("pk_portal", "pk_portal_v1"):
+        return None, None
+    pm, _ = aqi_from_concentrations(pm25, pm10, scale)
+    gases = [(g, sub_index(g, v, scale))
+             for g, v in (("o3", o3), ("no2", no2), ("so2", so2), ("co", co))]
+    gases = [(g, v) for g, v in gases if v is not None and (pm is None or v > pm)]
+    if not gases:
+        return None, None
+    gas, value = max(gases, key=lambda t: t[1])
+    return value, gas
+
+
+GAS_NAMES = {"o3": "Ozone", "no2": "Nitrogen dioxide",
+             "so2": "Sulphur dioxide", "co": "Carbon monoxide"}
 
 
 # --- Above the 500 ceiling --------------------------------------------------
@@ -354,6 +447,131 @@ def aqi_estimate(
         return None, None
     pollutant, value = max(cands, key=lambda t: t[1])
     return value, pollutant
+
+
+# --- The published city index ------------------------------------------------
+# EPA Punjab's city headline is the mean of its published station indices, rounded
+# half up -- not an index computed from a mean concentration. Reconstructed exactly
+# on 439 of 439 Lahore city-hours where our archive holds the station set the portal
+# averaged (17 Oct to 11 Dec 2026; `claude/31`, `claude/33`, `claude/34`). An index
+# built from the mean concentration scores about 4% exact with MAE about 16, so the
+# order of operations is the whole of the difference.
+#
+# 11 Dec 2026, outside Lahore and one refinement (`claude/34`): on the home page of
+# 12:00 PKT, all 39 published city AQIs reproduce as the mean over the stations
+# reporting **that city's own latest published hour** -- not a single clock hour
+# across the province. 37 cities had a station at the newest hour; two (Gujrat, Rahim
+# Yar Khan) had only an hour-old one and the portal published that. Where a city has
+# both, the hour-old station is left out: five cities had one, and averaging every
+# listed station fails all five. Callers therefore pass the rows of one hour
+# (`Store.station_values_at`), never each station's own latest row.
+#
+# There is also a freshness limit between those two cases: Nankana Sahib, whose only
+# station was three hours stale, was published on the station map and left out of the
+# city ranking altogether. One observation, so the cut-off is bracketed (more than one
+# hour, not more than three) rather than known.
+#
+# The same rule applied to the 24 hourly city values of a Pakistan calendar day gives
+# the portal's daily calendar figure: 62 of 63 Lahore days exact, the miss being the
+# one day it reports ten stations.
+#
+# Nothing is fitted here: this is a point hypothesis
+# that reproduces the published number, and it is checked against that number before
+# anything is said about it.
+#
+# Averaging the index rather than the concentration is not the method the US EPA
+# publishes, and EPA Punjab does not say which it uses. The consequence that shows
+# on screen is the one below: the mean is taken over values the portal has already
+# truncated at 500, so on about half of all hours Lahore's headline is held down.
+
+
+def round_half_up(x: float) -> int:
+    """Ties away from zero, like the portal. Python's round() goes to even."""
+    return int(math.floor(float(x) + 0.5))
+
+
+def _as_float(v) -> float | None:
+    """A usable float, or None. Survives None, NaN, pandas NA and numpy scalars.
+
+    `_missing` does not catch `pandas.NA`, which is what `n_stations` and `aqi` come
+    back as for the 35 cities that store an index with no station count: NA is not a
+    float and `NA is None` is False, so it reached `int()` and raised. Nothing here
+    may import pandas -- this module is deliberately stdlib only -- so the conversion
+    itself is the test.
+    """
+    if _missing(v):
+        return None
+    try:
+        f = float(v)
+    except (TypeError, ValueError):
+        return None
+    return None if math.isnan(f) else f
+
+
+def city_index(station_aqis) -> int | None:
+    """The portal's city rule: round_half_up(mean of the published station AQIs)."""
+    vs = [f for f in (_as_float(v) for v in station_aqis) if f is not None]
+    if not vs:
+        return None
+    return round_half_up(sum(vs) / len(vs))
+
+
+@dataclass(frozen=True)
+class CityCapEstimate:
+    """What the published city figure would be if its capped stations were not capped."""
+    published: int
+    estimate: int
+    capped: int
+    n_stations: int
+
+
+CITY_CEILING = 500
+
+
+def city_cap_estimate(rows, n_stations, published,
+                      scale: Scale = DEFAULT_SCALE) -> CityCapEstimate | None:
+    """(published, estimate, capped, n) when the city mean averages in capped stations.
+
+    `rows` is an iterable of (aqi, pm25, pm10) for one hour. None -- say nothing --
+    whenever the claim cannot be made honestly:
+
+    * our station set is not the set the portal averaged (`n_stations` missing, or a
+      different count). At 45% capture this is the common case: on 10 Dec only 251
+      of 542 matched Lahore city-hours had the full set. A mean over a subset is not
+      the portal's mean and must not be presented as one.
+    * no station is at the ceiling, so nothing is hidden.
+    * the rule does not reproduce the published figure for this hour. The portal has
+      changed its arithmetic unannounced three times in five weeks; if it changes a
+      fourth time this line disappears instead of printing a wrong number.
+    * a capped station is past the plausibility bound, so `aqi_estimate` refuses it.
+      Then the mean has no honest estimate either and the figure is withheld.
+    """
+    rows = [tuple(r) for r in rows]
+    n = _as_float(n_stations)
+    pub = _as_float(published)
+    if not rows or n is None or pub is None or len(rows) != int(n):
+        return None
+    aqis = [_as_float(a) for a, _, _ in rows]
+    if any(a is None for a in aqis):
+        return None
+    if city_index(aqis) != round_half_up(pub):
+        return None
+    capped = [a for a in aqis if a >= CITY_CEILING]
+    if not capped:
+        return None
+    lifted = []
+    for aqi, (_, pm25, pm10) in zip(aqis, rows):
+        if aqi < CITY_CEILING:
+            lifted.append(aqi)
+            continue
+        e, _ = aqi_estimate(pm25, pm10, scale)
+        if e is None:
+            return None          # refused above the bound: no honest city estimate
+        lifted.append(float(e))
+    estimate = city_index(lifted)
+    if estimate is None or estimate <= round_half_up(pub):
+        return None
+    return CityCapEstimate(round_half_up(pub), estimate, len(capped), int(n))
 
 
 @dataclass(frozen=True)

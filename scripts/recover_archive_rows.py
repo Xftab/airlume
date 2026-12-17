@@ -32,6 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd  # noqa: E402
 
+from airlume.collectors import epa_network  # noqa: E402
 from airlume.config import ROOT  # noqa: E402
 from airlume.pipeline import archive  # noqa: E402
 
@@ -45,10 +46,30 @@ def table_of(path: str) -> str:
     return path.split("/")[2]  # data/archive/<table>/<source>/<month>.csv
 
 
+def keys_of(table: str) -> list[str]:
+    """The key columns of an archived table.
+
+    `station_presence` (4 Dec 2026) lives under data/archive/ but is written by
+    `epa_network.write_presence`, not by `archive.export`, so it is not in
+    `archive.KEYS`. Before 11 Dec no presence file had been committed and this script
+    never met one; the hourly network collector now commits them, and an unknown table
+    would have stopped the whole data-loss check with a KeyError. Anything else unknown
+    still raises, because silently skipping a table in a loss check is worse than
+    stopping.
+    """
+    if table in archive.KEYS:
+        return archive.KEYS[table]
+    if table == "station_presence":
+        return epa_network.PRESENCE_KEYS
+    raise KeyError(
+        f"no key columns known for archived table {table!r}; add them to archive.KEYS "
+        "or to keys_of() before this table can be checked for lost rows")
+
+
 def history_union(path: str) -> pd.DataFrame:
     """Every row any committed version of `path` ever held, latest commit wins per key."""
     commits = git("log", "--format=%H", "--", path).split()  # newest first
-    keys = archive.KEYS[table_of(path)]
+    keys = keys_of(table_of(path))
     frames = []
     for order, sha in enumerate(reversed(commits)):  # oldest first
         try:
@@ -77,7 +98,7 @@ def main() -> int:
     total = 0
     for path in files:
         table = table_of(path)
-        keys = archive.KEYS[table]
+        keys = keys_of(table)
         hist = history_union(path)
         here = ROOT / path
         if hist.empty:

@@ -299,6 +299,38 @@ class Store:
             station_ids,
         ).df()
 
+    def station_values_at(self, station_ids: list[str], ts) -> pd.DataFrame:
+        """Station rows for exactly one hour.
+
+        `latest_station_values` takes each station's own newest hour, which at 45%
+        capture can be a different hour per station. The published city figure is the
+        mean over one hour, so reconstructing it needs the rows of that hour and no
+        others (10 Dec 2026).
+        """
+        if not station_ids:
+            return pd.DataFrame()
+        placeholders = ",".join("?" for _ in station_ids)
+        return self.con.execute(
+            f"""
+            SELECT station_id, ts, pm25, pm10, co, so2, no2, o3, aqi, aqi_computed, source,
+                   portal_dominant
+            FROM readings
+            WHERE station_id IN ({placeholders}) AND ts = ?
+            """,
+            [*station_ids, ts],
+        ).df()
+
+    def city_row_at(self, city_id: str, ts) -> pd.DataFrame:
+        """The stored city row for one hour, measured sources only."""
+        return self.con.execute(
+            """
+            SELECT city_id, ts, pm25, pm10, aqi, n_stations, source
+            FROM city_hourly
+            WHERE city_id = ? AND ts = ? AND source <> 'open_meteo_cams'
+            """,
+            [city_id, ts],
+        ).df()
+
     def station_series(
         self, station_ids: list[str], start: datetime, end: datetime, metric: str
     ) -> pd.DataFrame:
