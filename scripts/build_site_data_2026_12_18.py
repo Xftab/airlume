@@ -1,0 +1,142 @@
+"""Build the data snapshot the Airlume forecast website draws (18 Dec 2026).
+
+    K:\\airlume\\.venv\\Scripts\\python.exe K:\\airlume\\scripts\\build_site_data_2026_12_18.py
+
+Reads the CSV archive and the scored result files only. Every number on the site comes from
+this file; the page itself computes nothing but layout. The forecast is fitted here exactly as the
+app serves it (airlume/forecast/serve.py): portal series only, history before the origin only.
+
+Writes docs/site/site-data.json.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from airlume.aqi import band_for  # noqa: E402
+from airlume.forecast import serve  # noqa: E402
+from airlume.pipeline import archive  # noqa: E402
+
+OUT = ROOT / "docs" / "site" / "site-data.json"
+TZ = "Asia/Karachi"
+
+
+def iso(t) -> str:
+    return pd.Timestamp(t).tz_convert(TZ).strftime("%Y-%m-%dT%H:%M")
+
+
+def r1(x):
+    return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), 1)
+
+
+def main(out: Path = OUT) -> int:
+    city = archive.load_all("city_hourly")
+    p = city[(city.city_id == "PB-LHE") & (city.source == serve.PORTAL_SOURCE)].copy()
+    p["ts"] = pd.to_datetime(p.ts, utc=True)
+    s = p.drop_duplicates("ts", keep="last").set_index("ts").sort_index()["aqi"].astype(float)
+    origin = s.index.max()
+
+    exo = serve.exo_from_archive(archive.load_all)
+    aux = serve.wind_aux(archive.load_lahore_readings())
+    fc, model, skill, caption = serve.own_forecast_best(s, aux, exo, hours=24)
+
+    # published forecasts: the latest issue of each at or before the origin
+    f = archive.load_all("forecasts")
+    f["issued_at"] = pd.to_datetime(f.issued_at, utc=True); f["target_ts"] = pd.to_datetime(f.target_ts, utc=True)
+    others = {}
+    for src, lab in (("punjab_epa_forecast", "portal"), ("open_meteo_cams_forecast", "cams")):
+        d = f[(f.source == src) & (f.city_id == "PB-LHE") & (f.issued_at <= origin)]
+        if d.empty:
+            continue
+        last = d.issued_at.max()
+        d = d[(d.issued_at == last) & (d.target_ts > origin)].sort_values("target_ts")
+        others[lab] = {"issued": iso(last), "points": [[iso(t), int(a)] for t, a in zip(d.target_ts, d.aqi)]}
+
+    obs = s[s.index > origin - pd.Timedelta(hours=72)]
+    hist = [[iso(t), int(v)] for t, v in obs.items()]
+
+    # 7 x 24 grid, portal figures only, local days
+    wk = s[s.index > origin - pd.Timedelta(days=7)]
+    grid = [[iso(t), int(v)] for t, v in wk.items()]
+    wmax, wmin = wk.idxmax(), wk.idxmin()
+
+    # stations: latest reading of each Lahore station
+    reg = pd.read_csv(ROOT / "data" / "registry" / "stations.csv")
+    reg = reg[reg.station_id.str.startswith(archive.LAHORE_PREFIX)]
+    rd = archive.load_lahore_readings()
+    rd["ts"] = pd.to_datetime(rd.ts, utc=True)
+    st = []
+    for r in reg.itertuples():
+        x = rd[rd.station_id == r.station_id].sort_values("ts")
+        if x.empty:
+            st.append({"id": r.station_id, "name": r.name, "lat": r.lat, "lon": r.lon, "aqi": None, "at": None})
+            continue
+        z = x.iloc[-1]
+        st.append({"id": r.station_id, "name": r.name, "lat": round(float(r.lat), 5), "lon": round(float(r.lon), 5),
+                   "aqi": None if pd.isna(z.aqi) else int(z.aqi), "at": iso(z.ts),
+                   "pm25": r1(z.pm25), "pm10": r1(z.pm10),
+                   "dominant": None if pd.isna(z.portal_dominant) else str(z.portal_dominant)})
+
+    met = json.loads((ROOT / "data" / "eval" / "forecast_met_2026-12-18.json").read_text(encoding="utf-8"))
+    w1 = json.loads((ROOT / "data" / "eval" / "w1_rescore_2026-12-17.json").read_text(encoding="utf-8"))
+
+    def cmp(table, keys):
+        out = []
+        for k in keys:
+            v = met[table].get(k)
+            if v:
+                out.append({"lead": int(k.split("|")[0]), "model": k.split("|")[1], "diff": r1(v["diff"]),
+                            "lo": r1(v["diff_lo"]), "hi": r1(v["diff_hi"]), "mae": r1(v["mae_a"]), "base_mae": r1(v["mae_b"])})
+        return out
+
+    leads = [1, 3, 6, 12, 24]
+    data = {
+        "generated": pd.Timestamp.now(tz=TZ).strftime("%Y-%m-%dT%H:%M"),
+        "city": "Lahore",
+        "now": {"aqi": int(s.iloc[-1]), "at": iso(origin), "band": band_for(int(min(s.iloc[-1], 500))).label,
+                "yesterday": int(s.get(origin - pd.Timedelta(hours=24))) if origin - pd.Timedelta(hours=24) in s.index else None},
+        "history": hist,
+        "forecast": {"model": model, "caption": caption, "headline": serve.headline(skill, model),
+                     "points": [{"t": iso(r.t), "aqi": int(round(r.aqi)), "lo": None if pd.isna(r.lower) else int(round(r.lower)),
+                                 "hi": None if pd.isna(r.upper) else int(round(r.upper)), "lead": int(r.lead)} for r in fc.itertuples()]},
+        "others": others,
+        "week": {"cells": grid, "max": [iso(wmax), int(wk.max())], "min": [iso(wmin), int(wk.min())]},
+        "stations": st,
+        "scores": {
+            "series": met["series"], "dev_days": met["dev_days"], "holdout_days": met["holdout_days"],
+            "holdout_from": met["holdout_from_karachi_day"], "chosen": met["chosen"], "dev_mean_mae": met["dev_mean_mae"],
+            "holdout_mae": met["holdout_mae"], "dev_mae": met["dev_mae"],
+            "vs_old": cmp("holdout_vs_gbm", [f"{l}|gbm_met_src" for l in leads]),
+            "vs_persistence": cmp("holdout_vs_persistence", [f"{l}|{m}" for l in leads for m in ("gbm_met_src", "gbm")]),
+            "vs_portal": [{"lead": h["lead"], "model": h["model"], "n": h["n"], "days": h["days"], "mae": r1(h["mae_a"]),
+                           "portal_mae": r1(h["mae_b"]), "diff": r1(h["diff"]), "lo": r1(h["diff_lo"]), "hi": r1(h["diff_hi"])}
+                          for h in met["holdout_vs_portal"] if h["issue_age"] == "0 h"],
+            "range80": [{"period": c["period"], "lead": c["lead"], "coverage": round(100 * c["coverage"], 1),
+                         "lo": round(100 * c["lo"], 1), "hi": round(100 * c["hi"], 1), "width": round(c["width"])}
+                        for c in met["range80"]],
+        },
+        "reconstruction": {
+            "w1_exact_pct": w1["W1_portal_rule"]["exact_pct"], "w1_ci95": w1["W1_portal_rule"]["exact_ci95"],
+            "w1_rows": w1["W1_portal_rule"]["n"], "w1_mae": w1["W1_portal_rule"]["mae"],
+            "city_exact": w1["city_index"]["rounded_mean_exact"], "city_hours": w1["city_index"]["full_set_hours"],
+            "capped_hours_pct": w1["city_index"]["pct_averaging_a_capped_station"], "span": w1["span_pkt"],
+        },
+    }
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(data, indent=1, default=str), encoding="utf-8")
+    print(f"wrote {out} ({out.stat().st_size} bytes); model {model}; origin {iso(origin)}; {len(fc)} forecast hours")
+    return 0
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", default=str(OUT))
+    sys.exit(main(Path(ap.parse_args().out)))

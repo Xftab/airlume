@@ -1,0 +1,152 @@
+{
+ "en": {
+  "lang_label": {
+   "en": "English",
+   "ur_roman": "Roman Urdu"
+  },
+  "nav": {
+   "now": "Now",
+   "next24": "Next 24 hours",
+   "week": "This week",
+   "stations": "Stations",
+   "accuracy": "How good is it",
+   "method": "Method",
+   "ask": "Ask and 3D map"
+  },
+  "hero_title_template": "Lahore is at {now} ({band}). Airlume expects a high of {peak} at {peakTime} and a low of {low} at {lowTime} in the next 24 hours.",
+  "hero_sub": "The solid line is the portal's published city AQI; the dashed line is Airlume's forecast, with its 80% range shaded. Thin lines show the Punjab portal's forecast and the CAMS model, which reads lower than ground stations.",
+  "week_title": "The last seven days, hour by hour",
+  "week_intro": "Each row is a day and each cell is one hour, coloured by the portal's AQI band. Dashed cells are hours with no published reading.",
+  "stations_title": "Lahore's 11 monitoring stations",
+  "stations_intro": "Each dot is placed by the station's latitude and longitude, not on a street map. Each shows its own latest reading and time, which can be older than the city figure.",
+  "accuracy_title": "How good is the forecast",
+  "accuracy_intro": "Average error in AQI points, on forecasts for 3 to 17 Dec, days not used to choose the model. A difference counts as a win only when its whole 95% interval is below zero.",
+  "method_title": "How the forecast is made and tested",
+  "method_intro": "Five steps, from the published readings to the shaded range. The test rules were written down before any test score was read.",
+  "checks_title": "Airlume checks the portal's own numbers",
+  "checks_intro": "Airlume recomputes each station's AQI from the portal's published pollutant readings, and the city AQI from the stations. The figures show how often our numbers match the portal's exactly.",
+  "method_steps": [
+   {
+    "title": "Collect the published readings",
+    "text": "Airlume saves the Punjab EPA portal's published AQI for Lahore's stations and the city each time its collector runs, with the portal's and CAMS forecasts. The portal's 7-day trend fills gaps in the city series."
+   },
+   {
+    "title": "Use the weather forecast from two days before",
+    "text": "For each hour, we use the weather forecast made two days earlier (Open-Meteo Previous Runs). So the model never sees weather it could not have known."
+   },
+   {
+    "title": "Fit a model on the past only",
+    "text": "A gradient-boosted model learns from earlier hours only. Each forecast uses only data from before its own start hour, and no settings were tuned on the test days."
+   },
+   {
+    "title": "Choose once, then test once",
+    "text": "Four candidates were compared on 30 Oct to 2 Dec. The best was then tested once on 3 to 17 Dec, days no candidate had been scored on."
+   },
+   {
+    "title": "Add an 80% range",
+    "text": "Two quantile models give a low and a high edge. Conformal calibration on the latest seven training days widens them toward an 80% range."
+   }
+  ],
+  "limits_title": "What we do not claim",
+  "limits": [
+   "This covers one city, Lahore, and one smog season, October to December 2026.",
+   "The final test used only 15 to 16 days the model had not been scored on.",
+   "At 24 h ahead, a simple average daily profile did about as well as our model.",
+   "From 1 to 8 h ahead, the model uses the Punjab portal's own forecast as one input.",
+   "On the test days, the 80% range held less often than 80% of the time at most lead times.",
+   "The portal caps AQI at 500, so a reading of 500 means 500 or more.",
+   "We forecast the portal's published city AQI, not the air on any one street.",
+   "This is a student research project, not medical advice."
+  ],
+  "accuracy_vs_portal_win": "At {lead} h ahead, Airlume's average error was {ours} AQI points against {theirs} for the Punjab portal's forecast. The difference, {diff} (95% interval {lo} to {hi}), is entirely below zero, so Airlume was measurably closer.",
+  "accuracy_vs_portal_same": "At {lead} h ahead, Airlume's average error was {ours} AQI points against {theirs} for the Punjab portal's forecast. The 95% interval of the difference, {lo} to {hi}, includes zero, so neither is measurably better.",
+  "accuracy_vs_portal_loss": "At {lead} h ahead, the Punjab portal's forecast was closer: {theirs} AQI points of average error against Airlume's {ours}. The difference, {diff} (95% interval {lo} to {hi}), is entirely above zero.",
+  "accuracy_vs_persistence_win": "At {lead} h ahead, Airlume's average error was {ours} AQI points against {theirs} for repeating the last reading. The difference, {diff} (95% interval {lo} to {hi}), is entirely below zero, so Airlume was measurably closer.",
+  "accuracy_vs_persistence_same": "At {lead} h ahead, Airlume's average error was {ours} AQI points against {theirs} for repeating the last reading. The 95% interval of the difference, {lo} to {hi}, includes zero, so neither is measurably better.",
+  "accuracy_vs_persistence_loss": "At {lead} h ahead, simply repeating the last reading was closer: {theirs} AQI points of average error against Airlume's {ours}. The difference, {diff} (95% interval {lo} to {hi}), is entirely above zero.",
+  "range_note": "On the 3 to 17 Dec test days, the 80% range held {min}% to {max}% of the time. Treat the shading as somewhat too narrow.",
+  "footer_sources": "Observations and the portal forecast: Punjab EPA portal (aqi.punjab.gov.pk). CAMS forecast: Copernicus Atmosphere Monitoring Service, via Open-Meteo. Weather forecast: Open-Meteo Previous Runs API (CC BY 4.0).",
+  "footer_permission": "Observations are EPA Punjab's published figures, shown for research; permission to redistribute the raw data has been requested.",
+  "footer_team": "Final Year Project, BS Data Science, University of Management and Technology, Lahore. Team: Aftab Ahmad, Kiran Saif, Tehreem Fatima. Supervisor: Dr Rimsha Anam.",
+  "footer_medical": "This is a research forecast, not medical advice. For health decisions, follow official guidance and your doctor.",
+  "hero_h1": "Lahore air quality, now and for the next 24 hours",
+  "hero_finding_template": "Airlume expects a low of {low} at {lowTime} and a high of {peak} at {peakTime}.",
+  "ask_title": "Ask Airlume, and see Lahore's stations in 3D",
+  "ask_intro": "Ask about Lahore's air in English or Roman Urdu. A language model only fills in a short form; the answer is written by code from the published numbers, and the 3D view moves to show it."
+ },
+ "ur_roman": {
+  "lang_label": {
+   "en": "English",
+   "ur_roman": "Roman Urdu"
+  },
+  "nav": {
+   "now": "Abhi",
+   "next24": "Agle 24 ghante",
+   "week": "Is hafte",
+   "stations": "Stations",
+   "accuracy": "Kitna sahi hai",
+   "method": "Tareeqa",
+   "ask": "Sawal aur 3D map"
+  },
+  "hero_title_template": "Lahore ka AQI abhi {now} hai ({band}). Airlume ke mutabiq agle 24 ghante mein sab se zyada {peak} ({peakTime}) aur sab se kam {low} ({lowTime}) hoga.",
+  "hero_sub": "Seedhi line portal ka published city AQI hai; dashed line Airlume ka forecast hai, aur shaded hissa uski 80% range. Patli lines Punjab portal ka forecast aur CAMS model dikhati hain, jo ground stations se kam parhta hai.",
+  "week_title": "Pichle saat din, ghante ba ghanta",
+  "week_intro": "Har row ek din hai aur har khana ek ghanta, portal ke AQI band ke rang mein. Dashed khanon mein koi reading publish nahi hui.",
+  "stations_title": "Lahore ke 11 monitoring stations",
+  "stations_intro": "Har dot station ke latitude aur longitude par rakha gaya hai, yeh street map nahi hai. Har station ki apni aakhri reading aur waqt hai, jo city figure se purana ho sakta hai.",
+  "accuracy_title": "Forecast kitna sahi hai",
+  "accuracy_intro": "3 se 17 Dec ke forecasts ki average ghalti, AQI points mein; yeh din model chunne mein istemal nahi hue. Jeet tabhi maani jati hai jab poora 95% interval zero se neeche ho.",
+  "method_title": "Forecast kaise banta aur test hota hai",
+  "method_intro": "Published readings se shaded range tak, paanch qadam. Test ke usool koi bhi test score dekhne se pehle likh diye gaye thay.",
+  "checks_title": "Airlume portal ke apne numbers check karta hai",
+  "checks_intro": "Airlume har station ka AQI portal ki published pollutant readings se dobara nikalta hai, aur city AQI stations se. Neeche dekhein hamare numbers kitni dafa portal se bilkul milte hain.",
+  "method_steps": [
+   {
+    "title": "Published readings jama karna",
+    "text": "Jab bhi Airlume ka collector chalta hai, woh Punjab EPA portal ka Lahore ke stations aur city ka published AQI save karta hai, portal aur CAMS ke forecasts ke saath. Portal ka 7-day trend city series ke khali ghante bhar deta hai."
+   },
+   {
+    "title": "Do din pehle ka weather forecast",
+    "text": "Har ghante ke liye woh weather forecast liya jata hai jo do din pehle bana tha (Open-Meteo Previous Runs). Is tarah model woh mausam nahi dekhta jo us waqt maloom na ho sakta."
+   },
+   {
+    "title": "Sirf maazi par model fit karna",
+    "text": "Gradient-boosted model sirf pichle ghanton se seekhta hai. Har forecast sirf apne start se pehle ka data istemal karta hai, aur test dinon par koi setting tune nahi ki gayi."
+   },
+   {
+    "title": "Ek dafa chunna, ek dafa test",
+    "text": "Chaar candidates ka muqabla 30 Oct se 2 Dec par hua. Behtareen ko phir 3 se 17 Dec par ek dafa test kiya gaya, jin dinon par kisi ka score nahi nikla tha."
+   },
+   {
+    "title": "80% range lagana",
+    "text": "Do quantile models neeche aur ooper ka kinara dete hain. Aakhri saat training dinon par conformal calibration unhein 80% range ki taraf chaura karti hai."
+   }
+  ],
+  "limits_title": "Hum kya daawa nahi karte",
+  "limits": [
+   "Yeh sirf ek shehar, Lahore, aur ek smog season, October se December 2026, ka hai.",
+   "Aakhri test sirf 15 se 16 aise dinon par hua jin par model ka score pehle nahi nikla tha.",
+   "24 ghante aage, ek saada average daily profile bhi taqreeban hamare model jitna sahi tha.",
+   "1 se 8 ghante aage, model Punjab portal ka apna forecast bhi ek input ke taur par leta hai.",
+   "Test dinon mein zyada tar lead times par 80% range 80% se kam dafa sahi rahi.",
+   "Portal AQI ko 500 par rok deta hai, is liye 500 ka matlab hai 500 ya us se zyada.",
+   "Hum portal ka published city AQI forecast karte hain, kisi ek gali ki hawa nahi.",
+   "Yeh student research project hai, medical advice nahi."
+  ],
+  "accuracy_vs_portal_win": "{lead} ghante aage Airlume ki average ghalti {ours} AQI points thi, Punjab portal ke forecast ki {theirs}. Farq {diff} (95% interval {lo} se {hi}) poora zero se neeche hai, is liye Airlume wazeh taur par zyada qareeb tha.",
+  "accuracy_vs_portal_same": "{lead} ghante aage Airlume ki average ghalti {ours} AQI points thi, Punjab portal ke forecast ki {theirs}. Farq ka 95% interval, {lo} se {hi}, zero ko shamil karta hai, is liye koi bhi wazeh taur par behtar nahi.",
+  "accuracy_vs_portal_loss": "{lead} ghante aage Punjab portal ka forecast zyada qareeb tha: uski average ghalti {theirs} AQI points, Airlume ki {ours}. Farq {diff} (95% interval {lo} se {hi}) poora zero se ooper hai.",
+  "accuracy_vs_persistence_win": "{lead} ghante aage Airlume ki average ghalti {ours} AQI points thi, aakhri reading dohrane ki {theirs}. Farq {diff} (95% interval {lo} se {hi}) poora zero se neeche hai, is liye Airlume wazeh taur par zyada qareeb tha.",
+  "accuracy_vs_persistence_same": "{lead} ghante aage Airlume ki average ghalti {ours} AQI points thi, aakhri reading dohrane ki {theirs}. Farq ka 95% interval, {lo} se {hi}, zero ko shamil karta hai, is liye koi bhi wazeh taur par behtar nahi.",
+  "accuracy_vs_persistence_loss": "{lead} ghante aage sirf aakhri reading dohrana zyada qareeb tha: uski average ghalti {theirs} AQI points, Airlume ki {ours}. Farq {diff} (95% interval {lo} se {hi}) poora zero se ooper hai.",
+  "range_note": "3 se 17 Dec ke test dinon mein 80% range {min}% se {max}% dafa sahi rahi. Shading ko thora tang samjhein.",
+  "footer_sources": "Readings aur portal forecast: Punjab EPA portal (aqi.punjab.gov.pk). CAMS forecast: Copernicus Atmosphere Monitoring Service, Open-Meteo ke zariye. Weather forecast: Open-Meteo Previous Runs API (CC BY 4.0).",
+  "footer_permission": "Readings EPA Punjab ke published figures hain, research ke liye dikhaye gaye hain; raw data dobara share karne ki ijazat maangi gayi hai.",
+  "footer_team": "Final Year Project, BS Data Science, University of Management and Technology, Lahore. Team: Aftab Ahmad, Kiran Saif, Tehreem Fatima. Supervisor: Dr Rimsha Anam.",
+  "footer_medical": "Yeh research forecast hai, medical advice nahi. Sehat ke faislon ke liye sarkari hidayat aur apne doctor ki baat maanein.",
+  "hero_h1": "Lahore ki hawa, abhi aur agle 24 ghante",
+  "hero_finding_template": "Airlume ke mutabiq sab se kam {low} ({lowTime}) aur sab se zyada {peak} ({peakTime}) hoga.",
+  "ask_title": "Airlume se poochein, aur Lahore ke stations 3D mein dekhein",
+  "ask_intro": "Lahore ki hawa ke baare mein English ya Roman Urdu mein poochein. Language model sirf ek chhota form bharta hai; jawab code published numbers se likhta hai, aur 3D view us jagah chala jata hai."
+ }
+}

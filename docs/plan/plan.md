@@ -732,6 +732,8 @@ ollama pull qwen3:8b
 
 - **Update 18 Dec 2026: the weather forecast and the CAMS forecast are inputs, as this section asked, and the result is served** (`docs/research/forecast-met-2026-12-18.md`, pre-registration `docs/research/forecast-met-preregistration-2026-12-18.md`, `claude/39`). Weather: the Open-Meteo Previous Runs forecast made two days before each hour, so it existed before every origin up to 24 h. Chosen on 30 Oct to 2 Dec, scored once on 3 to 17 Dec: against the 3 Dec model, -6.9 at 24 h [-13.0, -1.5], -5.2 at 12 h [-12.5, 1.1], -4.8 at 6 h [-10.8, 0.4], level at 1 and 3 h; against persistence at 24 h -8.5 [-18.1, -2.5] (the first 24 h win); against the portal -10.0 at 1 h [-15.7, -5.5], level at 3 and 6 h. An 80% range (quantile boosting plus split-conformal widening) held 67 to 82% on the hold-out, under the 80% target at 12 h, and the app says so. Served with an automatic fallback to the 3 Dec model when the weather forecast is incomplete; collected hourly by both collectors (`weather_forecast` table). The earlier expectation of "comparable to baseline at 24 hours" is now beaten on 15 days, which is short: re-score weekly.
 
+- **Website for the forecast (18 Dec 2026).** A one-page site (`docs/site/`) shows the current AQI, the served forecast with its 80% range beside the portal and CAMS, the week, the stations, the hold-out accuracy and the method with its limits; data from `scripts/build_site_data_2026_12_18.py`. Private until the EPA's redistribution answer; then a candidate for the public deployment in Phase 6, beside the Streamlit app.
+
 ### 4.3 CAMS-vs-ground validation (C4)
 
 - Pair each station reading with the CAMS value for the same hour.
