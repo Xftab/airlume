@@ -28,6 +28,7 @@ KEYS = {
     "epd_daily": ["date", "station_label", "pollutant", "source"],
     "forecasts": ["city_id", "issued_at", "target_ts", "source"],
     "city_daily": ["district", "date", "source"],
+    "weather_forecast": ["city_id", "ts", "source"],
 }
 COLS = {
     # The snapshot columns are appended, never inserted, so every existing CSV stays
@@ -44,9 +45,13 @@ COLS = {
     # kept because three of its districts are not in the registry; `stations` is the
     # portal's own list of the stations it averaged that day, verbatim.
     "city_daily": ["city_id", "date", "aqi", "n_stations", "stations", "district", "source"],
+    # 18 Dec 2026: the weather forecast the AQI forecast uses (Open-Meteo Previous Runs API,
+    # `_previous_day2`: for each hour, what the model run two days earlier forecast for it).
+    # Stored at the precision the forecast was scored on (airlume/collectors/openmeteo_weather.py).
+    "weather_forecast": ["city_id", "ts", "t2m", "rh", "ws10", "wd", "precip", "cloud", "ws80", "sw", "source"],
 }
 TIME_COL = {"readings": "ts", "city_hourly": "ts", "epd_daily": "date", "forecasts": "issued_at",
-            "city_daily": "date"}
+            "city_daily": "date", "weather_forecast": "ts"}
 EXTRA_TS = {"forecasts": ["target_ts"]}
 
 

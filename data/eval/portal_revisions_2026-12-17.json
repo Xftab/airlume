@@ -1,0 +1,192 @@
+{
+  "generated": "2026-12-17 19:28:48.479481+05:00",
+  "replaced_values_total": 1075,
+  "lahore_station_rows_replaced": 0,
+  "lahore_city_revisions": {
+    "lahore_city_hours_archived": 1484,
+    "changed_at_least_once": 231,
+    "returned_to_first": 99,
+    "net_changed": 132,
+    "net_changed_pct": 8.9,
+    "net_up": 86,
+    "net_down": 46,
+    "abs_change_median": 6.0,
+    "abs_change_ge_10": 42,
+    "abs_change_ge_25": 9,
+    "abs_change_max": 69.0,
+    "published_band_changed": 9,
+    "span": [
+      "2026-10-17 02:00:00+00:00",
+      "2026-12-15 17:00:00+00:00"
+    ]
+  },
+  "which_published_value_the_stations_reproduce": {
+    "all": {
+      "<=8": {
+        "hours": 38,
+        "first_published_exact": 0,
+        "same_read_exact": 0,
+        "archive_final_exact": 2
+      },
+      "9": {
+        "hours": 1,
+        "first_published_exact": 1,
+        "same_read_exact": 1,
+        "archive_final_exact": 0
+      },
+      "10": {
+        "hours": 96,
+        "first_published_exact": 62,
+        "same_read_exact": 62,
+        "archive_final_exact": 34
+      },
+      "11": {
+        "hours": 442,
+        "first_published_exact": 439,
+        "same_read_exact": 442,
+        "archive_final_exact": 442
+      }
+    },
+    "revised_hours": {
+      "<=8": {
+        "hours": 28,
+        "first_published_exact": 0,
+        "same_read_exact": 0,
+        "archive_final_exact": 2
+      },
+      "9": {
+        "hours": 1,
+        "first_published_exact": 1,
+        "same_read_exact": 1,
+        "archive_final_exact": 0
+      },
+      "10": {
+        "hours": 69,
+        "first_published_exact": 37,
+        "same_read_exact": 37,
+        "archive_final_exact": 9
+      },
+      "11": {
+        "hours": 32,
+        "first_published_exact": 29,
+        "same_read_exact": 32,
+        "archive_final_exact": 32
+      }
+    }
+  },
+  "network_station_rows_replaced": {
+    "replaced": 12,
+    "single_station_cities_checkable": 7,
+    "kept_value_equals_city_next_hour": 7,
+    "rows": [
+      {
+        "station": "NET-171",
+        "ts": "2026-12-15 14:00:00+00:00",
+        "first": 229.0,
+        "kept": 234.0,
+        "city": "PB-SWL",
+        "single_station_city": false,
+        "city_next_hour": 313.0
+      },
+      {
+        "station": "NET-179",
+        "ts": "2026-12-15 14:00:00+00:00",
+        "first": 170.0,
+        "kept": 169.0,
+        "city": "PB-ATK",
+        "single_station_city": false,
+        "city_next_hour": 170.0
+      },
+      {
+        "station": "NET-180",
+        "ts": "2026-12-15 14:00:00+00:00",
+        "first": 219.0,
+        "kept": 226.0,
+        "city": "PB-KAD",
+        "single_station_city": true,
+        "city_next_hour": 226.0
+      },
+      {
+        "station": "NET-173",
+        "ts": "2026-12-15 14:00:00+00:00",
+        "first": 251.0,
+        "kept": 250.0,
+        "city": "PB-MBD",
+        "single_station_city": true,
+        "city_next_hour": 250.0
+      },
+      {
+        "station": "NET-176",
+        "ts": "2026-12-15 14:00:00+00:00",
+        "first": 150.0,
+        "kept": 160.0,
+        "city": "PB-JLM",
+        "single_station_city": false,
+        "city_next_hour": 167.0
+      },
+      {
+        "station": "NET-172",
+        "ts": "2026-12-15 14:00:00+00:00",
+        "first": 284.0,
+        "kept": 408.0,
+        "city": "PB-WZD",
+        "single_station_city": true,
+        "city_next_hour": 408.0
+      },
+      {
+        "station": "NET-183",
+        "ts": "2026-12-15 14:00:00+00:00",
+        "first": 196.0,
+        "kept": 197.0,
+        "city": "PB-TLG",
+        "single_station_city": true,
+        "city_next_hour": 197.0
+      },
+      {
+        "station": "NET-169",
+        "ts": "2026-12-15 14:00:00+00:00",
+        "first": 314.0,
+        "kept": 325.0,
+        "city": "PB-PKP",
+        "single_station_city": true,
+        "city_next_hour": 325.0
+      },
+      {
+        "station": "NET-174",
+        "ts": "2026-12-15 14:00:00+00:00",
+        "first": 192.0,
+        "kept": 193.0,
+        "city": "PB-RJP",
+        "single_station_city": true,
+        "city_next_hour": 193.0
+      },
+      {
+        "station": "NET-174",
+        "ts": "2026-12-13 14:00:00+00:00",
+        "first": 340.0,
+        "kept": 371.0,
+        "city": "PB-RJP",
+        "single_station_city": true,
+        "city_next_hour": null
+      },
+      {
+        "station": "NET-177",
+        "ts": "2026-12-13 14:00:00+00:00",
+        "first": 196.0,
+        "kept": 195.0,
+        "city": "PB-NNS",
+        "single_station_city": true,
+        "city_next_hour": null
+      },
+      {
+        "station": "NET-172",
+        "ts": "2026-12-11 13:00:00+00:00",
+        "first": 172.0,
+        "kept": 219.0,
+        "city": "PB-WZD",
+        "single_station_city": true,
+        "city_next_hour": 219.0
+      }
+    ]
+  }
+}

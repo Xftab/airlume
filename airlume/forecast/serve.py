@@ -28,8 +28,12 @@ import numpy as np
 import pandas as pd
 
 from airlume.forecast.models import GBMLead, Persistence, RidgeLead, SameHourYesterday, as_grid
+from airlume.forecast.models_met import Exo, GBMMetSrc, QuantileRange
 
 SKILL_PATH = Path(__file__).resolve().parents[2] / "docs" / "research" / "forecast-skill-2026-12-03.json"
+# 18 Dec 2026: the weather-input model, scored as pre-registered (docs/research/forecast-met-2026-12-18.md)
+SKILL_MET_PATH = Path(__file__).resolve().parents[2] / "docs" / "research" / "forecast-skill-met-2026-12-18.json"
+MET_MODELS = {"gbm_met_src": GBMMetSrc}
 MODELS = {"gbm": GBMLead, "ridge": RidgeLead, "persistence": Persistence,
           "same_hour_yesterday": SameHourYesterday}
 MIN_TRAIN_DAYS = 21          # the scoring run required this before its first fold
@@ -83,7 +87,8 @@ def headline(skill: dict | None, model: str = "gbm") -> str:
         return ("This forecast has not been scored yet, so no accuracy is claimed. "
                 "Run scripts/score_forecasts.py to measure it.")
     wins = beats_portal(skill, model)
-    days = skill.get("test_days")
+    h2h_days = [h.get("days") for h in skill.get("head_to_head", []) if h.get("model") == model and h.get("days")]
+    days = max(h2h_days) if h2h_days else skill.get("test_days")
     where = f" over {days} scored days" if days else ""
     if not wins:
         return (f"Scored against the Punjab portal's own forecast{where}, this model is not "
@@ -107,12 +112,12 @@ def enough_history(series: pd.Series, min_days: int = MIN_TRAIN_DAYS) -> bool:
 
 
 def forecast_now(series: pd.Series, aux: pd.DataFrame | None = None, hours: int = 24,
-                 model: str = "gbm") -> pd.DataFrame:
+                 model: str = "gbm", exo: Exo | None = None) -> pd.DataFrame:
     """Forecast the next `hours` hours from the last observed hour.
 
     Returns t (UTC), aqi, lead. Empty if there is too little history to fit the model the way
     it was scored. The model sees nothing after the origin."""
-    if model not in MODELS:
+    if model not in MODELS and model not in MET_MODELS:
         raise ValueError(f"unknown model {model!r}")
     if series is None or len(series) == 0 or series.isna().all():
         return pd.DataFrame({"t": pd.to_datetime([], utc=True), "aqi": [], "lead": []})
@@ -122,7 +127,7 @@ def forecast_now(series: pd.Series, aux: pd.DataFrame | None = None, hours: int 
         return pd.DataFrame({"t": pd.to_datetime([], utc=True), "aqi": [], "lead": []})
     origin = obs.index.max()
     leads = list(range(1, int(hours) + 1))
-    m = MODELS[model]()
+    m = MET_MODELS[model](exo) if model in MET_MODELS else MODELS[model]()
     m.fit(g, origin, leads, aux=aux)
     out = []
     for lead in leads:
@@ -183,3 +188,130 @@ def wind_aux(readings: pd.DataFrame) -> pd.DataFrame | None:
     g = r.groupby("ts").agg(u=("u", "mean"), v=("v", "mean"), wind_speed=("wind_speed", "mean"))
     g["wind_direction"] = (np.rad2deg(np.arctan2(g["u"], g["v"])) + 360) % 360
     return g[["wind_speed", "wind_direction"]]
+
+
+# ----------------------------------------------------------------- 18 Dec 2026: the input series
+PORTAL_SOURCE = "punjab_epa"
+
+
+def portal_city_series(frame: pd.DataFrame) -> pd.Series:
+    """The published city AQI only, from a store.city_series frame (ts, value, source).
+
+    DEFECT FIXED 18 Dec 2026. `city_hourly` holds two sources for Lahore: the portal's published
+    figure and the CAMS model value (biased about 57 points low). The app passed both to the
+    forecast, so 809 of 1,686 hours it was fitted on were CAMS values, and the origin was the last
+    CAMS hour (163 at 18 Dec 00:00 UTC, when the portal's last figure was 237). The model was
+    scored on the portal series only, so its quoted error did not describe the line drawn."""
+    if frame is None or frame.empty:
+        return pd.Series(dtype=float)
+    f = frame[frame["source"] == PORTAL_SOURCE] if "source" in frame.columns else frame.iloc[0:0]
+    s = pd.Series(f["value"].to_numpy(dtype=float), index=pd.to_datetime(f["ts"], utc=True)).dropna()
+    return s[~s.index.duplicated(keep="last")].sort_index()
+
+
+# ----------------------------------------------------------------- 18 Dec 2026: weather inputs
+def exo_from_archive(load_all, city: str = "PB-LHE") -> Exo:
+    """Weather forecast, portal forecast and CAMS forecast from the CSV archive, as scored.
+
+    `load_all` is airlume.pipeline.archive.load_all (passed in, so tests need no archive)."""
+    from airlume.forecast.models_met import MET_COLS, load_published
+    met = None
+    w = load_all("weather_forecast")
+    if w is not None and not w.empty:
+        w = w[w["city_id"] == city].copy()
+        if not w.empty:
+            w["ts"] = pd.to_datetime(w["ts"], utc=True)
+            met = w.set_index("ts").sort_index()[MET_COLS].astype(float)
+    f = load_all("forecasts")
+    pl, pi, cl, ci = {}, None, {}, None
+    if f is not None and not f.empty:
+        f = f.copy()
+        for c in ("issued_at", "target_ts"):
+            f[c] = pd.to_datetime(f[c], utc=True)
+        if (f["source"] == "punjab_epa_forecast").any():
+            pl, pi = load_published(f[f["source"] == "punjab_epa_forecast"], city)
+        if (f["source"] == "open_meteo_cams_forecast").any():
+            cl, ci = load_published(f[f["source"] == "open_meteo_cams_forecast"], city)
+    return Exo(met=met, portal=pl, portal_issues=pi, cams=cl, cams_issues=ci)
+
+
+def weather_covers(exo: Exo | None, origin: pd.Timestamp, hours: int = 24) -> bool:
+    """True only if the weather forecast has every hour from the origin to origin + hours.
+    The weather model was scored with complete weather; with gaps it is not served."""
+    if exo is None or exo.met is None or exo.met.empty:
+        return False
+    need = pd.date_range(origin, origin + pd.Timedelta(hours=hours), freq="h")
+    have = exo.met.reindex(need)
+    return bool(have.notna().all().all())
+
+
+def range80_now(series: pd.Series, exo: Exo, aux: pd.DataFrame | None = None, hours: int = 24) -> pd.DataFrame:
+    """The 80% range for the next `hours` hours (t, lower, upper), fitted on history only,
+    with the last 7 days of history used to widen it, exactly as scored."""
+    g = as_grid(series)
+    obs = g.dropna()
+    if obs.empty or not enough_history(g):
+        return pd.DataFrame({"t": pd.to_datetime([], utc=True), "lower": [], "upper": [], "lead": []})
+    origin = obs.index.max()
+    leads = list(range(1, int(hours) + 1))
+    m = QuantileRange(exo).fit(g, origin, leads, aux=aux)
+    out = []
+    for lead in leads:
+        lo, hi = m.predict_range(g, [origin], lead, aux=aux)
+        if np.isfinite(lo[0]) and np.isfinite(hi[0]):
+            out.append({"t": origin + pd.Timedelta(hours=lead), "lower": float(lo[0]), "upper": float(hi[0]), "lead": lead})
+    return pd.DataFrame(out)
+
+
+def with_range(fc: pd.DataFrame, rng: pd.DataFrame) -> pd.DataFrame:
+    """Attach the 80% range as lower/upper, drawn up to 500 like the 3 Dec band (the chart's
+    scale stops there; the forecast itself is of the published, capped city figure)."""
+    d = fc.copy()
+    if d.empty or rng is None or rng.empty:
+        d["lower"] = d["upper"] = np.nan
+        d["interpolated"] = False
+        return d
+    r = rng.set_index("lead")
+    d["lower"] = d["lead"].map(r["lower"])
+    d["upper"] = d["lead"].map(r["upper"]).clip(upper=500)
+    d["interpolated"] = False
+    return d
+
+
+def range_caption(skill: dict | None) -> str:
+    """Says what the 80% range is and how often it actually held, from the scored file."""
+    r = (skill or {}).get("range80") or {}
+    ho = [v["holdout"]["coverage"] for v in r.values() if isinstance(v, dict) and "holdout" in v]
+    if not ho:
+        return "The shaded range has not been checked against what happened, so no coverage is claimed."
+    lo, hi = min(ho) * 100, max(ho) * 100
+    leads = ", ".join(f"{k} h" for k in sorted(r, key=int))
+    days = min(v["holdout"]["days"] for v in r.values() if "holdout" in v)
+    s = (f"The shaded range is where we expect the AQI to fall 8 times in 10. Checked at {leads} ahead "
+         f"over the last {days} scored days, it held {lo:.0f}% to {hi:.0f}% of the time")
+    s += (", less often than it should: the real uncertainty is somewhat wider than the shading."
+          if lo < 75 else ".")
+    return s
+
+
+def own_forecast_best(series: pd.Series, aux: pd.DataFrame | None, exo: Exo | None,
+                      hours: int = 24) -> tuple[pd.DataFrame, str, dict | None, str]:
+    """Serve the weather-input model when its inputs are complete, otherwise the 3 Dec model.
+
+    Returns (forecast with lower/upper, model name, the skill file that describes it, caption).
+    The fallback is silent in the numbers and stated in the caption."""
+    g = as_grid(series) if series is not None and len(series) else None
+    origin = g.dropna().index.max() if g is not None and not g.dropna().empty else None
+    skill_met = load_skill(SKILL_MET_PATH)
+    if origin is not None and skill_met and weather_covers(exo, origin, hours):
+        fc = forecast_now(series, aux=aux, hours=hours, model="gbm_met_src", exo=exo)
+        if not fc.empty:
+            banded = with_range(fc, range80_now(series, exo, aux=aux, hours=hours))
+            return banded, "gbm_met_src", skill_met, range_caption(skill_met)
+    skill = load_skill()
+    fc = with_error_band(forecast_now(series, aux=aux, hours=hours), skill)
+    cap = band_caption(fc, skill)
+    if skill_met:
+        cap += (" The weather forecast for the next 24 hours is not complete in the archive, so the "
+                "earlier model without weather inputs is shown.")
+    return fc, "gbm", skill, cap

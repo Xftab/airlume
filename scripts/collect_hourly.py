@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import pandas as pd  # noqa: E402
 
-from airlume.collectors import epa, openmeteo  # noqa: E402
+from airlume.collectors import epa, openmeteo, openmeteo_weather  # noqa: E402
 from airlume.pipeline import archive  # noqa: E402
 from airlume.pipeline.registry import Registry  # noqa: E402
 from airlume.pipeline.store import Store  # noqa: E402
@@ -98,6 +98,18 @@ def run(dry_run: bool = False) -> int:
     except Exception:
         print("[open-meteo] FAILED"); traceback.print_exc()
 
+    # 4. 18 Dec 2026: the weather forecast the AQI forecast is fitted on (Open-Meteo Previous
+    #    Runs API, the run two days earlier for each hour). The last 7 days and the next day are
+    #    asked for every time, so a missed run heals itself on the next one. A failure here never
+    #    counts against the other sources.
+    try:
+        wx = openmeteo_weather.fetch(past_days=7, ahead_days=1)
+        print(f"[open-meteo/weather] {len(wx)} hourly rows (previous_day2)")
+        if not wx.empty:
+            results["weather_forecast"] = wx
+    except Exception:
+        print("[open-meteo/weather] FAILED"); traceback.print_exc()
+
     if dry_run:
         for k, v in results.items():
             print(f"\n== {k} ==\n{v.head(15).to_string()}")
@@ -111,8 +123,10 @@ def run(dry_run: bool = False) -> int:
     try:
         store = Store()
         for table, df in results.items():
-            {"readings": store.upsert_readings, "city_hourly": store.upsert_city_hourly,
-             "forecasts": store.upsert_forecasts}[table](df)
+            up = {"readings": store.upsert_readings, "city_hourly": store.upsert_city_hourly,
+                  "forecasts": store.upsert_forecasts}.get(table)
+            if up is not None:          # weather_forecast lives in the CSV archive only
+                up(df)
         print(f"[db] {store.counts()}")
         store.close()
     except Exception as e:  # e.g. file locked

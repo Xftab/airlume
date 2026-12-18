@@ -55,6 +55,12 @@ ALLOWED_UNFILTERED = {
     'r = archive.load_all("readings")  # the network is the point here':
         "scripts/portal_reconstruction_2026_12_11.py scores the network on purpose, "
         "selecting NET-* rows by id",
+    # 18 Dec 2026: added after the suite failed on GitHub HEAD (17 Dec). The revisions script reads
+    # the git history of both tables on purpose and selects stations by id (LAHORE_PREFIX, NET-).
+    'PATHS = ["data/archive/city_hourly/punjab_epa/", "data/archive/readings/punjab_epa/"]':
+        "scripts/portal_revisions_2026_12_17.py reads git history; selects LHR-* and NET-* by id",
+    '`data/archive/city_hourly/punjab_epa/` and `data/archive/readings/punjab_epa/` and':
+        "same script, its docstring",
 }
 
 # Anything that pulls rows out of the readings table.

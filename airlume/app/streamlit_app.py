@@ -209,13 +209,20 @@ def own_forecast(city_id: str, hours: int = 24):
     observed series and the forecast with lower/upper where the error at that lead was measured."""
     lo, hi = store.archive_bounds()
     if lo is None:
-        return pd.Series(dtype=float), pd.DataFrame()
+        return pd.Series(dtype=float), pd.DataFrame(), "gbm", None, ""
     h = store.city_series(city_id, lo, hi + pd.Timedelta(hours=1), "aqi")
-    s = pd.Series(h["value"].to_numpy(dtype=float), index=pd.to_datetime(h["ts"], utc=True)).dropna()
+    # 18 Dec 2026: the portal's published figure only. Until today CAMS rows were mixed in
+    # (see fserve.portal_city_series), so the line drawn was not the model that was scored.
+    s = fserve.portal_city_series(h)
     # Lahore stations only: `readings` also holds the rest of the network (11 Dec 2026),
     # and wind_aux averages every row of an hour.
     aux = fserve.wind_aux(archive.load_lahore_readings())
-    return s, fserve.with_error_band(fserve.forecast_now(s, aux=aux, hours=hours), skill_scored())
+    # 18 Dec 2026: the weather-input model when the weather forecast is complete for the next
+    # 24 hours, with its 80% range; otherwise the 3 Dec model with its error band. Which one,
+    # and why, is in the caption (airlume/forecast/serve.py writes it).
+    banded, model, skill, caption = fserve.own_forecast_best(
+        s, aux, fserve.exo_from_archive(archive.load_all), hours=hours)
+    return s, banded, model, skill, caption
 
 
 @st.cache_data(ttl=24 * 3600)
@@ -983,7 +990,7 @@ with tab_fc:
         # Our own forecast beside the relayed ones (3 Dec 2026). The band is this model's
         # measured error, the sentence is written by airlume/forecast/serve.py from the scored
         # numbers, and nothing is claimed at a lead time where the interval includes zero.
-        hist, mine = own_forecast("PB-LHE")
+        hist, mine, mine_model, mine_skill, mine_caption = own_forecast("PB-LHE")
         others = {}
         for src, lab in (("EPA Punjab forecast", "Punjab portal"), ("CAMS model (Open-Meteo)", "CAMS model")):
             d = fc[fc["source"] == src]
@@ -996,8 +1003,8 @@ with tab_fc:
             observed = pd.DataFrame({"t": tail.index, "aqi": tail.to_numpy()})
             ink_chart(forecast_chart(observed, mine if not mine.empty else None,
                                      others=others, height=320), width="stretch")
-            st.markdown(fserve.headline(skill_scored()))
-            st.caption(fserve.band_caption(mine, skill_scored())
+            st.markdown(fserve.headline(mine_skill, mine_model))
+            st.caption(mine_caption
                        + " The thin grey lines are other people's forecasts, relayed unchanged.")
             if mine.empty:
                 st.caption("Our own forecast is not drawn: the archive does not yet hold the "
@@ -1062,6 +1069,9 @@ with tab_trend:
     # how much of the week was actually captured.
     _now = datetime.now(timezone.utc)
     _hist = store.city_series(city_id, _now - timedelta(days=8), _now + timedelta(hours=1), "aqi")
+    # 18 Dec 2026: the portal's figure only. The grid averaged the portal and the CAMS model in
+    # every hour that had both (143 of 151 Lahore cells on 18 Dec, median 41 points off).
+    _hist = _hist[_hist["source"] == fserve.PORTAL_SOURCE] if not _hist.empty else _hist
     _grid = tgrid.build_grid(_hist, _now, days=7)
     if _grid.empty:
         st.caption("No hourly readings for the last seven days yet.")
