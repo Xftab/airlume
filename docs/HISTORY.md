@@ -2,6 +2,19 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 19 December 2026: how much observed weather would flatter the forecast (ERA5 look-ahead experiment)
+- **Run on the laptop** (`scripts/forecast_era5_leakage_2026_12_18.py`; exploratory, not pre-registered). The rolling-origin protocol was rerun with ERA5 reanalysis weather (observed after the fact, so unavailable to a real forecast) in place of the forecast made two days earlier. Rows: the hold-out hours that ERA5 covers, 3 to 13 Dec (11 to 12 days; ERA5 ends 13 Dec 23:00 UTC). Whole-day bootstrap, 95% intervals. Output: `data/eval/forecast_era5_leakage_2026-12-18.json`, `docs/research/forecast-era5-leakage-2026-12-18.md`; the ERA5 inputs are in `data/features/lahore_era5_2026-12-18.csv`.
+- **Result (ERA5 minus forecast, AQI points; negative = ERA5 looks better):**
+  - **1 h:** -0.4 to -0.9. Negligible.
+  - **3 h:** -1.9 to -3.7, all three intervals below zero.
+  - **6 h:** **-6.4 to -10.8**, all below zero. The served model `gbm_met_src` is -8.0 [-12.4, -4.0], so its MAE falls from 46.3 to 38.3 (17%).
+  - **12 h:** -2.9 to -4.8; only one interval is below zero.
+  - **24 h:** no gain. `gbm_met_src` is *worse* with ERA5, +4.3 [1.6, 7.1]. This is unexplained. It is one sign-reversed result among 15 comparisons on 11 days, so treat it as noise until it replicates.
+- **What it means:** a study that feeds reanalysis weather into the same protocol would overstate 3 to 6 h skill. At 6 h the overstatement (8.0 for the served model) is larger than the whole gain the honest weather forecast gave over the no-weather model at 6 h on the hold-out (4.8, on 3 to 17 Dec, a different row set). **The decision to use the two-day-old forecast was right, and the size of the shortcut is now measured.**
+  - This is a methods point for the paper. PeshGo and many published AQI forecasts use reanalysis or observed weather.
+- **Limits:** one city, 11 to 12 days, three models and five leads with no multiplicity correction, and settings frozen from 3 Dec (not retuned for ERA5).
+- `.gitignore`: added `!data/eval/forecast_era5_*.json` so the result is versioned.
+
 ## 18 December 2026, afternoon: research strengthened (significance tests, literature review, look-ahead experiment ready); website redesigned from a design study and a UX audit
 - **Robustness of the forecast result** (`scripts/forecast_met_robustness_2026_12_18.py`, exploratory, not pre-registered; same rows as the pre-registered run, cut at 17 Dec 20:00 UTC).
   - Diebold-Mariano tests with the Harvey-Leybourne-Newbold correction, hourly with a Newey-West variance and on daily means.

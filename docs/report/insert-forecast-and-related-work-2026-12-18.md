@@ -34,6 +34,8 @@ Differences are in mean absolute error, AQI points; negative favours Airlume.
 - **The 24 h gains are suggestive, not settled.** Unadjusted they give p ≈ 0.03 to 0.04, but after the Holm correction p ≈ 0.40.
 - **Week by week, the 24 h gain over the 3 Dec model is negative in all seven folds** (from -0.2 to -15.5).
 
+**How much observed weather would have flattered the score (exploratory).** The protocol was rerun with ERA5 reanalysis weather, which is only known after the fact, in place of the forecast made two days earlier, on the hold-out hours ERA5 covers (3 to 13 Dec). The change is small at 1 h (-0.4 to -0.9 AQI points). It is clear at 3 h (-1.9 to -3.7) and largest at 6 h: -6.4 to -10.8 across the three models, -8.0 [-12.4, -4.0] for the served model, whose MAE would fall from 46.3 to 38.3. At 24 h there was no gain; for the served model ERA5 was worse, +4.3 [1.6, 7.1], which we cannot explain and treat as noise until it replicates. At 6 h, then, the shortcut is worth more than the whole gain the honest weather forecast gave over the no-weather model (4.8 on 3 to 17 Dec). Studies that use reanalysis or observed weather as forecast inputs (e.g. PeshGo) should be read with this in mind.
+
 **The 80% range.** Quantile boosting at 10% and 90%, widened by split-conformal calibration on the last 7 days of each training window. It held 81 to 83% of hours on the development period but **67 to 82% on the hold-out**, below target at most leads and under 70% at 12 h. This matches the known loss of conformal coverage under drift (Barber et al., 2023; Gibbs & Candès, 2021). The app says so beside the range.
 
 **Limits.**
@@ -45,7 +47,6 @@ Differences are in mean absolute error, AQI points; negative favours Airlume.
 
 **Next.**
 - Keep the model frozen and score it live through February as a second hold-out.
-- Measure the look-ahead inflation directly with `scripts/forecast_era5_leakage_2026_12_18.py`, which reruns the protocol with ERA5 in place of the forecast.
 - Pre-register an adaptive conformal range.
 - Apply the frozen protocol to two or three other Punjab cities.
 
@@ -64,4 +65,4 @@ Use Part 2 (a) of `docs/research/literature-forecast-2026-12-18.md` as the base 
    - a pre-registered, score-once hold-out with negative results reported.
 4. **Part 2 (c) lists nine reviewer objections and the evidence for each.**
    - Settled: three of them (significance, the portal-input objection, the 24 h baseline tie) by the robustness file.
-   - Prepared: the look-ahead question has a ready script.
+   - Settled: the look-ahead question, by the ERA5 experiment (19 Dec).

@@ -1,8 +1,10 @@
 # Status
 
-_Last updated: 18 December 2026 (afternoon)_
+_Last updated: 19 December 2026_
 
 ## Where we are
+
+**19 Dec - the look-ahead shortcut is measured.** With ERA5 (observed) weather in place of the two-day-old forecast, the same protocol would have looked 8.0 AQI points [4.0, 12.4] better at 6 h for the served model (46.3 to 38.3) and 1.9 to 3.7 better at 3 h; there was no gain at 1 or 24 h. So a study using reanalysis overstates 3 to 6 h skill by more than the honest weather gain itself. Exploratory, 3 to 13 Dec only. Report insert updated. Saved state: `test.bat` 853 passed (19 Dec), `save SiteV3AndResearch` pushed; the ERA5 files and today's records still need `save`.
 
 **18 Dec afternoon - the forecast result is tested for significance, the literature is reviewed, and the website is redesigned.** **What holds:** after a Holm correction across the 23 hold-out comparisons, the 1 h win over the portal stays clear, and a model that never sees the portal's forecast also wins it (18.1 against 28.0). **What does not yet:** the 24 h gains over the 3 Dec model and persistence are suggestive, not settled (Holm p about 0.40), so the report must say "better in direction on 15 days", not "significantly better". **Literature:** about 75 references in `docs/research/literature-forecast-2026-12-18.md`; Latif et al. 2025 is retracted (do not cite), Punjab's EcoBot exists (no "first chatbot" claim), and no published accuracy exists for EPA Punjab's forecast. **Report:** `docs/report/insert-forecast-and-related-work-2026-12-18.md` is ready to paste. **Website:** rebuilt from a design study, an audit of the first version and a spec (`docs/site/`), independently reviewed; still private.
 
