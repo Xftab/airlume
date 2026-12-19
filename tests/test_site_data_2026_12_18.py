@@ -29,3 +29,14 @@ def test_snapshot_is_portal_only_and_carries_the_scores(tmp_path):
     v = {(x["lead"], x["model"]): x for x in d["scores"]["vs_portal"]}
     assert v[(1, "gbm_met_src")]["hi"] < 0                             # the one claimed win
     assert len(d["stations"]) == 11 and len(d["week"]["cells"]) <= 168
+
+
+def test_snapshot_carries_the_exploratory_tests_and_advisory(tmp_path):
+    out = tmp_path / "site-data.json"
+    assert bsd.main(out) == 0
+    d = json.loads(out.read_text(encoding="utf-8"))
+    rob = json.loads((ROOT / "data" / "eval" / "forecast_met_robustness_2026-12-18.json").read_text(encoding="utf-8"))
+    hold = [x for x in rob["dm"] if x["period"] == "holdout"]
+    assert d["scores"]["dm_tests"] == rob["holm_family_size"]["holdout"] == len(hold)   # the Holm family the page names
+    assert all(x["p_holm"] >= x["p"] for x in d["scores"]["dm_holdout"] if x["p"] is not None)
+    assert len(d["advisory"]["bands"]) == 7

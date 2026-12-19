@@ -2,6 +2,28 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 18 December 2026, afternoon: research strengthened (significance tests, literature review, look-ahead experiment ready); website redesigned from a design study and a UX audit
+- **Robustness of the forecast result** (`scripts/forecast_met_robustness_2026_12_18.py`, exploratory, not pre-registered; same rows as the pre-registered run, cut at 17 Dec 20:00 UTC).
+  - Diebold-Mariano tests with the Harvey-Leybourne-Newbold correction, hourly with a Newey-West variance and on daily means.
+  - **The 1 h win over the portal holds after a Holm correction across 23 comparisons**, and a model that never sees the portal's forecast (`gbm_met`) also beats it at 1 h (18.1 against 28.0, daily p = 0.002).
+  - **The 24 h gains over the 3 Dec model and persistence are suggestive, not settled:** unadjusted p about 0.03 to 0.04, Holm-adjusted about 0.40. The gain over the 3 Dec model is negative in all seven weekly folds.
+- **Literature review** (`docs/research/literature-forecast-2026-12-18.md`, about 75 references, each opened; unverified items marked): six themes, an 800-word Related Work draft, six careful novelty points with the searches behind them, and nine reviewer objections with answers.
+  - Corrections it forces: Latif et al. (2025, PLOS ONE) is retracted; Punjab's EcoBot (Oct 2025) means no "first AQI chatbot" claim; PeshGo uses ERA5 reanalysis weather.
+  - No published accuracy exists for EPA Punjab's forecast; Airlume's is the first independent score we found.
+- **Look-ahead experiment prepared, not yet run:** `scripts/forecast_era5_leakage_2026_12_18.py` reruns the protocol with ERA5 in place of the two-day-old forecast. Needs the laptop's network. Tested here with the forecast file as a stand-in (identical MAEs, zero difference).
+- **Report insert:** `docs/report/insert-forecast-and-related-work-2026-12-18.md` (section 5.4 and the Related Work brief), figures copied from the JSON twins.
+- **Website redesign (v3), built, reviewed, fixed and updated in the private artifact.** Built from a design study, an audit of the first version and a written spec. An independent reviewer then tested it at 360, 390, 768 and 1440 px, light and dark, both languages, and found 2 blockers (Roman Urdu over the phone-length limit with sideways scroll at 360; sections hidden until scrolled, against the hosting rules) and 8 major defects (heat map flat within a band, 3D labels overlapping, portal label on the Airlume line, light band colours under 3:1 as marks, sensitive-group advice hidden on phones, accuracy section too long, hourly p shown instead of the daily one, advisory not in Roman Urdu). All were fixed in one round.
+  - Heat map: three shading steps within each band, hatched cells outside the 168 hours, corner markers for the week high and low, and a ruled Typical-hour row.
+  - The p value shown leads with the daily-means test.
+  - The full advice list is always shown (the first build cut it to 3 lines and dropped "avoid heavy outdoor activity").
+  - Roman Urdu advice matches the English line by line.
+  - Measured after the fix: phone length 8,580 to 8,975 px in both languages (limit 9,000); no sideways scroll; no console errors; layout shift 0.005 or less; every number traced to `site-data.json`.
+  - The deck.gl script carries an integrity hash, checked against the live CDN file.
+  - Open: Roman Urdu accuracy section 1,487 px at 1440 (aim 1,400); heat-map cells 19 px wide at 768.
+  - Files: `docs/site/index.html`, `copy.json`, `site-data.json`; the review is `docs/site/review-2026-12-18.md`.
+  - Inputs saved: `docs/site/design-research-2026-12-18.md`, `docs/site/ux-audit-2026-12-18.md` (12 ranked problems: an unordered band palette that made the heat map unreadable, an over-long accuracy section, a 13,441 px phone page, a tiny 3D view and others) and `docs/site/SPEC-v3.md` (the decisions).
+- **The site now uses its own ordered band colours** (darker and warmer with each band; names and ranges unchanged). The app's colours are not changed.
+
 ## 18 December 2026: the forecast gets a weather forecast and an 80% range, scored on 15 days kept out of model choice; the app's own forecast and 7-day grid had been mixing in CAMS values
 - **Why this was next.** The 3 Dec model is the one place Airlume measurably beats the portal (1 h), but at 24 h it was no better than persistence and it used no weather at all, although Lahore smog is driven by stagnant air. A new student project, PeshGo (Devpost, Oct 2026), forecasts Lahore with weather inputs and an 80% range; Airlume showed only its mean error. Plan 4.2 had asked for weather and the CAMS forecast as inputs since October.
 - **Weather that existed before each forecast.** Open-Meteo's Previous Runs API gives, for every hour, what the weather model run **two days earlier** forecast for it (`_previous_day2`). That run existed at least a day before any origin up to 24 h ahead, so it is not looking ahead and no reanalysis is used. Eight variables (temperature, humidity, 10 m and 80 m wind, direction, cloud, rain, sunlight) for 8 Oct to 18 Dec, 1,728 hours, fetched once through the laptop's browser (the cloud sandbox cannot reach the host) and checksum-verified chunk by chunk: `data/features/lahore_met_previous_day2_2026-12-18.csv`.

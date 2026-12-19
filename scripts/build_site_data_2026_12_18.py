@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT))
 
 from airlume.aqi import band_for  # noqa: E402
 from airlume.forecast import serve  # noqa: E402
+from airlume.insights import portal_advisory as adv  # noqa: E402
 from airlume.pipeline import archive  # noqa: E402
 
 OUT = ROOT / "docs" / "site" / "site-data.json"
@@ -85,6 +86,8 @@ def main(out: Path = OUT) -> int:
                    "dominant": None if pd.isna(z.portal_dominant) else str(z.portal_dominant)})
 
     met = json.loads((ROOT / "data" / "eval" / "forecast_met_2026-12-18.json").read_text(encoding="utf-8"))
+    rb_path = ROOT / "data" / "eval" / "forecast_met_robustness_2026-12-18.json"
+    rb = json.loads(rb_path.read_text(encoding="utf-8")) if rb_path.exists() else {"dm": []}
     w1 = json.loads((ROOT / "data" / "eval" / "w1_rescore_2026-12-17.json").read_text(encoding="utf-8"))
 
     def cmp(table, keys):
@@ -102,6 +105,12 @@ def main(out: Path = OUT) -> int:
         "city": "Lahore",
         "now": {"aqi": int(s.iloc[-1]), "at": iso(origin), "band": band_for(int(min(s.iloc[-1], 500))).label,
                 "yesterday": int(s.get(origin - pd.Timedelta(hours=24))) if origin - pd.Timedelta(hours=24) in s.index else None},
+        # health advisory, adapted from the Punjab portal's page by code (airlume/insights/portal_advisory.py)
+        "advisory": {"source": adv.SOURCE_LINE, "mask_note": adv.MASK_NOTE,
+                     "bands": [{"label": a.band_label, "range": a.aqi_range, "public": list(a.general_public),
+                                "vulnerable": list(a.vulnerable_groups), "mask": a.mask_advised, "n95": a.n95_advised}
+                               for a in adv.all_advisories()]},
+        "built_from": {"generated_pkt": pd.Timestamp.now(tz=TZ).strftime("%Y-%m-%dT%H:%M"), "last_city_hour_pkt": iso(origin)},
         "history": hist,
         "forecast": {"model": model, "caption": caption, "headline": serve.headline(skill, model),
                      "points": [{"t": iso(r.t), "aqi": int(round(r.aqi)), "lo": None if pd.isna(r.lower) else int(round(r.lower)),
@@ -118,6 +127,13 @@ def main(out: Path = OUT) -> int:
             "vs_portal": [{"lead": h["lead"], "model": h["model"], "n": h["n"], "days": h["days"], "mae": r1(h["mae_a"]),
                            "portal_mae": r1(h["mae_b"]), "diff": r1(h["diff"]), "lo": r1(h["diff_lo"]), "hi": r1(h["diff_hi"])}
                           for h in met["holdout_vs_portal"] if h["issue_age"] == "0 h"],
+            # exploratory, not pre-registered: Diebold-Mariano (HLN) on the hold-out rows, hourly NW lag h-1
+            "dm_tests": int(rb.get("holm_family_size", {}).get("holdout") or sum(1 for x in rb["dm"] if x["period"] == "holdout" and x["hourly"].get("p") is not None)),
+            "dm_holdout": [{"lead": x["lead"], "against": x["against"], "n": x["hourly"]["n"], "p": x["hourly"].get("p"), "p_holm": x["hourly"].get("p_holm"),
+                            "p_daily": x["daily"].get("p")} for x in rb["dm"] if x["period"] == "holdout"],
+            "no_portal_input_vs_portal": [{"lead": x["lead"], "model": x["model"], "n": x["n"], "mae": x["mae"], "portal_mae": x["portal_mae"],
+                                           "diff": x["hourly"].get("mean_diff"), "p": x["hourly"].get("p"), "p_daily": x["daily"].get("p")}
+                                          for x in rb.get("no_portal_input_vs_portal", [])],
             "range80": [{"period": c["period"], "lead": c["lead"], "coverage": round(100 * c["coverage"], 1),
                          "lo": round(100 * c["lo"], 1), "hi": round(100 * c["hi"], 1), "width": round(c["width"])}
                         for c in met["range80"]],
