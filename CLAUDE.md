@@ -3,7 +3,7 @@
 Read this first, then `docs/STATUS.md` and `docs/HISTORY.md`.
 
 ## What this is
-Airlume is Aftab Ahmad's semester-7 project: a conversational 3D digital twin of air quality in Pakistan's monitored cities (Lahore in station-level 3D). The canonical description, scope, resources, phases and weaknesses are in `docs/plan/plan.md`.
+Airlume is Aftab Ahmad's semester-7 project: an intelligent 3D air quality monitoring and prediction system with a conversational AI interface (Lahore in station-level 3D). The canonical description, scope, resources, phases and weaknesses are in `docs/plan/plan.md`.
 
 ## Standing rules
 1. **Keep the documents current.** Whenever a decision changes (scope, name, data source, schedule, feature, fix), update `docs/plan/plan.md` in the same session, rebuild the PDFs with `bash docs/build.sh`, and record the decision in `docs/HISTORY.md`. Then write every changed file, PDFs included, into `K:\airlume` and ask Aftab to run `save`.

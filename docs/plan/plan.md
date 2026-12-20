@@ -1,6 +1,6 @@
 ---
 title: "Airlume: Complete Project Plan"
-subtitle: "A Conversational 3D Digital Twin of Air Quality in Pakistan's Monitored Cities --- Problem, Product, Resources and Phased Build Plan"
+subtitle: "An Intelligent 3D Air Quality Monitoring and Prediction System with a Conversational AI Interface --- Problem, Product, Resources and Phased Build Plan"
 author:
   - "Aftab Ahmad, Kiran Saif and Tehreem Fatima"
 date: "13 October 2026 (revision 7, updated 20 November 2026: Experiment A (E10) and a six-week extension to 28 December, two answer-layer fixes; revision 6, updated 6 November 2026: archive merge loss found and repaired, portal AQI table change of 3 November, forecast checked against the same-hour-yesterday baseline; 4 November 2026: Punjab EPA permission; 1 November 2026: out-of-archive windows reported; 31 October 2026: coverage measured, key rotation, insight modules wired and benchmark prompt v4)"
@@ -19,7 +19,7 @@ Behind that simple surface sit three engineering pieces --- a data pipeline that
 | Component | What it is | What the user sees |
 |:-------------|:-----------------------------------|:-----------------------------------|
 | Data pipeline | Hourly collectors for government station readings, the CAMS atmospheric model and weather; a historical archive mined from published government reports | "Data as of 08:00 PKT" --- always current |
-| 3D digital twin | A WebGL map of Lahore with one column per station, coloured on the official US AQI scale, with time animation and a wind layer | The city, live, rotating, playable through time |
+| 3D map view | A WebGL map of Lahore with one column per station, coloured on the official US AQI scale, with time animation and a wind layer | The city, live, rotating, playable through time |
 | Language layer | A large language model that fills a strict, typed form (metric, place, time, view, camera) which code then validates and executes | Ask anything in plain words; get a map and a sentence back |
 | Conversation layer | Clarifying questions when a question is ambiguous, follow-up questions that remember context, and a "show the query" toggle | A system that asks back instead of guessing, and shows its working |
 | Honesty layer | Nearest-station distance disclosure, a coverage map, a recommendation for where the next station should go, and a public page showing how wrong the forecasts were | Trust you can calibrate |
@@ -99,7 +99,7 @@ The idea of talking to air-quality data is not new, and it is important to state
 | In scope | Out of scope |
 |:---------------------------------------------------|:---------------------------------------------------|
 | **Every Pakistani city with monitoring stations**, at city level: Punjab's 36 EPA districts, plus Islamabad, Karachi, Peshawar and Quetta where third-party stations exist | Places with no stations (rural areas, unmonitored towns): no invented values |
-| **Lahore in full depth**: the only city with enough stations (11) for an intra-city 3D twin | Intra-city detail for any other city |
+| **Lahore in full depth**: the only city with enough stations (11) for an intra-city 3D view | Intra-city detail for any other city |
 | Country-wide questions: rankings, comparisons and trends between cities | Indoor air quality |
 | Clarifying questions and follow-up conversations | Open-ended chat unrelated to air quality |
 | Recommended locations for new monitoring stations | Installing or calibrating physical sensors |
@@ -559,7 +559,7 @@ on:
 
 **Exit:** coverage figures in the report come from the archive, with window and cause stated; no key outside `.env`.
 
-## Phase 2 --- The 3D Digital Twin (Weeks 3--4: 27 Oct -- 9 Nov)
+## Phase 2 --- The 3D Map View (Weeks 3--4: 27 Oct -- 9 Nov)
 
 **Goal:** the city on screen, driven by real data, with every view the language layer will later need.
 
@@ -904,8 +904,8 @@ The project was planned over ten weeks (13 October 2026 to 21 December 2026). On
 |:--|:--|:--|:--|:--|
 | 1 | 13--19 Oct | 0 Foundations | Shell runs, keys work, emails sent | **Done** |
 | 2 | 20--26 Oct | 1 Data pipeline; AQI formula identified | Live collection running; versions pinned | **Done** |
-| 3 | 27 Oct -- 2 Nov | 1 Backfill, AQI harmonisation + 2 Twin begins | Soak passed; EPD extracted; **W1 fixed** | **Done** (W1 solved 16 Oct, confirmed at scale 24 Oct) |
-| 4 | 3--9 Nov | 2 Digital twin, 2D companion views; recruit classmates | All views live; **W10 fixed** | **Done** (2D companion, time animation and wind layer all delivered 15 Oct) |
+| 3 | 27 Oct -- 2 Nov | 1 Backfill, AQI harmonisation + 2 3D map view begins | Soak passed; EPD extracted; **W1 fixed** | **Done** (W1 solved 16 Oct, confirmed at scale 24 Oct) |
+| 4 | 3--9 Nov | 2 3D map view, 2D companion views; recruit classmates | All views live; **W10 fixed** | **Done** (2D companion, time animation and wind layer all delivered 15 Oct) |
 | 5--10 | 10 Nov -- 21 Dec | 3 Schema + benchmark; language; 4 Forecast + validation; 5 Evaluation; 6 Deployment; 7 Report | — | **Compressed into the four-week sprint below** |
 
 ### Four-week sprint to submission (28 Oct -- 28 Nov)

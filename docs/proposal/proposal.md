@@ -1,6 +1,6 @@
 ---
 title: "Airlume"
-subtitle: "A Conversational Three-Dimensional Digital Twin of Air Quality in Pakistan's Monitored Cities --- Semester Project Proposal"
+subtitle: "An Intelligent Three-Dimensional Air Quality Monitoring and Prediction System with a Conversational AI Interface --- Semester Project Proposal"
 author:
   - "Aftab Ahmad, Kiran Saif and Tehreem Fatima"
 date: "13 October 2026"
@@ -62,9 +62,9 @@ The question of *how to score* generated visualisations was addressed by VisEval
 
 VayuBuddy [1] is the closest system in spirit and in domain. It lets a user query seven years of Indian monitoring data in natural language; the model writes Python that produces a number, a line chart, a bar chart or a map. On a forty-five-question benchmark its best model answered thirty-nine correctly, and the paper's limitations section notes that plot correctness was not scored because doing so would require a rubric the authors did not build. VayuChat [2] succeeds it as a deployed conversational interface with interactive visualisations; as a system paper it states no benchmark. In Pakistan, the Punjab government's EcoBot [6] provides a current AQI for four cities with health advice, in English and Urdu, and is a lookup rather than an analytic tool. None of these systems is three-dimensional, treats viewpoint as part of the answer, or discloses the distance from the user's named place to the nearest measurement.
 
-## City digital twins
+## Related work: city digital twins
 
-Batty's short editorial on digital twins [15] and Shahat, Hyun and Yeom's review [16] both make the point that a city twin earns the name only when it is coupled to live data and used to answer questions, not when it is merely a 3D model. Airlume is a narrow twin in that sense: one phenomenon, air quality, with live hourly coupling, a historical archive, and a question-answering layer. The 3D rendering is a means of making a spatial and temporal pattern legible, not an end in itself; the proposal includes a two-dimensional companion view beside every 3D view precisely because perspective distorts height comparisons.
+Batty's short editorial on digital twins [15] and Shahat, Hyun and Yeom's review [16] both make the point that a city twin earns the name only when it is coupled to live data and used to answer questions, not when it is merely a 3D model. Airlume borrows that idea on a narrow scale: one phenomenon, air quality, with live hourly coupling, a historical archive, and a question-answering layer. The 3D rendering is a means of making a spatial and temporal pattern legible, not an end in itself; the proposal includes a two-dimensional companion view beside every 3D view precisely because perspective distorts height comparisons.
 
 ## Sparse monitoring and low-cost sensors
 
@@ -163,8 +163,8 @@ The project runs for ten weeks, from 13 October to 21 December 2026.
 |:-----|:-------------|:---------------------------------------------------|:-------------------------------------|
 | 1 | 13--19 Oct | Foundations: accounts, skeleton, registry, fake-data shell, permission requests | Shell runs; parsers verified against live site |
 | 2 | 20--26 Oct | Data pipeline: hourly collection in the cloud; bulletin back-fill complete | Live archive growing; versions pinned |
-| 3 | 27 Oct -- 2 Nov | AQI harmonisation study; 3D twin begins | Averaging window settled (E3) |
-| 4 | 3--9 Nov | Digital twin: all view types, 2D companions, time animation; benchmark questions collected from classmates | All views live |
+| 3 | 27 Oct -- 2 Nov | AQI harmonisation study; 3D map view begins | Averaging window settled (E3) |
+| 4 | 3--9 Nov | 3D map view: all view types, 2D companions, time animation; benchmark questions collected from classmates | All views live |
 | 5 | 10--16 Nov | Language layer: schema, resolver, clarifying and follow-up questions; benchmark frozen; kappa reported | Benchmark frozen (E1 design) |
 | 6 | 17--23 Nov | Model evaluation across three models; Roman-Urdu set | E1 results with intervals |
 | 7 | 24--30 Nov | Visual rubric study (E2); coverage map and station recommendation | E2 results |

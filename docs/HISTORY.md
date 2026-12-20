@@ -2,6 +2,12 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 20 December 2026: project name changed everywhere, no more "digital twin"
+- **Decision (Aftab, supervisor's wish, first fixed 6 Dec):** the term "digital twin" is not used for Airlume. Title everywhere: "An Intelligent 3D Air Quality Monitoring and Prediction System with a Conversational AI Interface".
+- **Changed:** `README.md`, `CLAUDE.md`, `docs/claude-project/00-project-instructions.md` and `01-goal-and-phases.md`, the report title and abstract, `docs/plan/plan.md` (subtitle, glossary row, Phase 2 heading, schedule rows), `docs/proposal/proposal.md` and `header.tex` (title, subtitle, schedule rows, related-work heading and one sentence).
+- **Left as they were:** earlier entries in this log, `docs/proposal-v1/` (superseded), and the titles of cited papers (Batty 2018; Shahat, Hyun and Yeom 2021). The `docs/pdf/` files must be rebuilt to match.
+- **SITED 2027 abstract** drafted with the same title (see the Project file claude/41).
+
 ## 19 December 2026: how much observed weather would flatter the forecast (ERA5 look-ahead experiment)
 - **Run on the laptop** (`scripts/forecast_era5_leakage_2026_12_18.py`; exploratory, not pre-registered). The rolling-origin protocol was rerun with ERA5 reanalysis weather (observed after the fact, so unavailable to a real forecast) in place of the forecast made two days earlier. Rows: the hold-out hours that ERA5 covers, 3 to 13 Dec (11 to 12 days; ERA5 ends 13 Dec 23:00 UTC). Whole-day bootstrap, 95% intervals. Output: `data/eval/forecast_era5_leakage_2026-12-18.json`, `docs/research/forecast-era5-leakage-2026-12-18.md`; the ERA5 inputs are in `data/features/lahore_era5_2026-12-18.csv`.
 - **Result (ERA5 minus forecast, AQI points; negative = ERA5 looks better):**

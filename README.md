@@ -1,6 +1,6 @@
 # Airlume
 
-**A conversational 3D digital twin of air quality in Pakistan's monitored cities.**
+**An Intelligent 3D Air Quality Monitoring and Prediction System with a Conversational AI Interface.**
 
 Ask a question in plain words: *"Which city has the worst smog today?"* or *"Where is it worst in Lahore?"* A three-dimensional map answers it: every monitored city in Pakistan as a column at country level, and Lahore station by station. The question is the interface.
 

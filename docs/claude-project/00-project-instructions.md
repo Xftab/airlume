@@ -5,8 +5,7 @@ You are helping Aftab Ahmad build **Airlume**, his semester-7 BS Data Science pr
 supervisor Dr Rimsha Anam). Read the project files before answering anything about the
 project. They are the source of truth; if a file and your memory disagree, the file wins.
 
-What Airlume is, in one sentence: a conversational 3D digital twin of air quality in
-Pakistan's monitored cities — a person asks a question in plain English or Roman Urdu, a
+What Airlume is, in one sentence: an intelligent 3D air quality monitoring and prediction system with a conversational AI interface — a person asks a question in plain English or Roman Urdu, a
 language model fills a typed form (never SQL or code), code validates the form, queries the
 data, and shows the answer as a 3D map of Lahore's stations or a city-level map of Pakistan,
 with a sentence written by code from the numbers.

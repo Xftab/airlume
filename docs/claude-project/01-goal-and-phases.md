@@ -9,7 +9,7 @@ verifiable answer — a 3D map that shows only what is measured and says what it
   districts, 7-day city trend, 24-h forecast) and Open-Meteo CAMS, stored as an append-only
   CSV archive on GitHub (data of record) with a DuckDB cache. Daily history 2020–2025 from
   3,144 EPD bulletin rows.
-- **3D digital twin:** deck.gl/pydeck in Streamlit — station columns coloured by AQI band,
+- **3D map view:** deck.gl/pydeck in Streamlit — station columns coloured by AQI band,
   city overview of Pakistan, compare and timeline views, replay a day, coverage map
   ("where the city is blind") and a recommended new station site.
 - **Language layer:** Groq `gpt-oss-120b` (fallback `gpt-oss-20b`, then a rule-based stub)
@@ -38,7 +38,7 @@ advice; native mobile apps.
 |---|---|---|
 | 0 Foundations and access | 1 | **Done** (13 Oct) |
 | 1 Data pipeline | 2–3 | **Mostly done, early**: collectors, archive, cloud collection, EPD back-fill 2020–2025 done; W1 averaging check and data-quality flags pending |
-| 2 3D digital twin | 3–4 | **Mostly done, early**: all views, replay, coverage map, recommendation done; wind layer and time animation pending |
+| 2 3D map view | 3–4 | **Mostly done, early**: all views, replay, coverage map, recommendation done; wind layer and time animation pending |
 | 3 Language layer | 5–7 | **In progress**: router live, prompt frozen at v3, benchmark v0 scored (88.9% both models vs stub 45.6%), follow-ups done; v1 benchmark (classmates + second annotator) pending |
 | 4 Forecasting and validation | 8 | **Started**: persistence baselines and skill scorecard done; CAMS-vs-ground validation pending (needs weeks of data) |
 | 5 Evaluation | 9 | Not started (E1 harness exists; E2–E6 pending) |
