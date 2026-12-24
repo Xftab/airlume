@@ -1,0 +1,275 @@
+{
+  "generated": "2026-12-24 13:51:13.046346+05:00",
+  "span_pkt": [
+    "2026-10-17 00:00:00+05:00",
+    "2026-12-24 11:00:00+05:00"
+  ],
+  "rows_scored": 6111,
+  "rows_portal_500_excluded": 616,
+  "pct_excluded": 9.2,
+  "W1_portal_rule": {
+    "n": 6111,
+    "days": 65,
+    "decisive_hours": 165,
+    "exact_pct": 99.77,
+    "exact_ci95": [
+      99.62,
+      99.89
+    ],
+    "within1_pct": 99.98,
+    "mae": 0.007,
+    "mae_ci95": [
+      0.001,
+      0.019
+    ],
+    "off_by_more_than_1": 1,
+    "max_abs": 31
+  },
+  "W1_portal_rule_since_12nov": {
+    "n": 2938,
+    "days": 41,
+    "decisive_hours": 33,
+    "exact_pct": 99.8,
+    "exact_ci95": [
+      99.62,
+      99.93
+    ],
+    "within1_pct": 100.0,
+    "mae": 0.002,
+    "mae_ci95": [
+      0.001,
+      0.004
+    ],
+    "off_by_more_than_1": 0,
+    "max_abs": 1
+  },
+  "table_only": {
+    "n": 6111,
+    "days": 65,
+    "decisive_hours": 165,
+    "exact_pct": 99.23,
+    "exact_ci95": [
+      98.89,
+      99.53
+    ],
+    "within1_pct": 99.46,
+    "mae": 0.132,
+    "mae_ci95": [
+      0.062,
+      0.218
+    ],
+    "off_by_more_than_1": 33,
+    "max_abs": 69
+  },
+  "table_only_since_12nov": {
+    "n": 2938,
+    "days": 41,
+    "decisive_hours": 33,
+    "exact_pct": 98.67,
+    "exact_ci95": [
+      98.05,
+      99.22
+    ],
+    "within1_pct": 98.91,
+    "mae": 0.262,
+    "mae_ci95": [
+      0.124,
+      0.421
+    ],
+    "off_by_more_than_1": 32,
+    "max_abs": 69
+  },
+  "stored_column_for_trace_only": {
+    "n": 6111,
+    "days": 65,
+    "decisive_hours": 165,
+    "exact_pct": 96.5,
+    "exact_ci95": [
+      94.48,
+      97.95
+    ],
+    "within1_pct": 97.41,
+    "mae": 0.338,
+    "mae_ci95": [
+      0.225,
+      0.47
+    ],
+    "off_by_more_than_1": 158,
+    "max_abs": 72
+  },
+  "holdout_portal_rule": {
+    "n": 1230,
+    "days": 17,
+    "decisive_hours": 6,
+    "exact_pct": 99.76,
+    "exact_ci95": [
+      99.46,
+      100.0
+    ],
+    "within1_pct": 100.0,
+    "mae": 0.002,
+    "mae_ci95": [
+      0.0,
+      0.005
+    ],
+    "off_by_more_than_1": 0,
+    "max_abs": 1
+  },
+  "holdout_table_only": {
+    "n": 1230,
+    "days": 17,
+    "decisive_hours": 6,
+    "exact_pct": 99.27,
+    "exact_ci95": [
+      98.68,
+      99.75
+    ],
+    "within1_pct": 99.59,
+    "mae": 0.111,
+    "mae_ci95": [
+      0.01,
+      0.256
+    ],
+    "off_by_more_than_1": 5,
+    "max_abs": 64
+  },
+  "dominant_label_on_decisive_hours": {
+    "before_12nov": {
+      "n": 132,
+      "names_a_gas": 132
+    },
+    "from_12nov": {
+      "n": 33,
+      "names_a_gas": 0
+    }
+  },
+  "decisive_hours_total": 165,
+  "last_decisive_hour_pkt": "2026-12-18 20:00:00+05:00",
+  "decisive_hours_in_holdout": [
+    {
+      "pkt": "2026-12-08 17:00:00+05:00",
+      "station": "LHR-GB3",
+      "portal": 147.0,
+      "portal_names": "PM10",
+      "pm_index": 147.0,
+      "gas_index": 154.0,
+      "gas": "no2",
+      "portal_rule": 147.0,
+      "table_only": 154.0
+    },
+    {
+      "pkt": "2026-12-11 18:00:00+05:00",
+      "station": "LHR-EG",
+      "portal": 176.0,
+      "portal_names": "PM10",
+      "pm_index": 176.0,
+      "gas_index": 190.0,
+      "gas": "co",
+      "portal_rule": 176.0,
+      "table_only": 190.0
+    },
+    {
+      "pkt": "2026-12-11 19:00:00+05:00",
+      "station": "LHR-EG",
+      "portal": 183.0,
+      "portal_names": "PM10",
+      "pm_index": 183.0,
+      "gas_index": 210.0,
+      "gas": "co",
+      "portal_rule": 183.0,
+      "table_only": 210.0
+    },
+    {
+      "pkt": "2026-12-13 19:00:00+05:00",
+      "station": "LHR-GT",
+      "portal": 242.0,
+      "portal_names": "PM10",
+      "pm_index": 242.0,
+      "gas_index": 262.0,
+      "gas": "co",
+      "portal_rule": 242.0,
+      "table_only": 262.0
+    },
+    {
+      "pkt": "2026-12-15 19:00:00+05:00",
+      "station": "LHR-GT",
+      "portal": 215.0,
+      "portal_names": "PM10",
+      "pm_index": 215.0,
+      "gas_index": 279.0,
+      "gas": "co",
+      "portal_rule": 215.0,
+      "table_only": 279.0
+    },
+    {
+      "pkt": "2026-12-18 20:00:00+05:00",
+      "station": "LHR-PU",
+      "portal": 199.0,
+      "portal_names": "PM25",
+      "pm_index": 199.0,
+      "gas_index": 200.0,
+      "gas": "co",
+      "portal_rule": 199.0,
+      "table_only": 200.0
+    }
+  ],
+  "portal_rule_misses_by_portal_dominant": {
+    "NO2": 1
+  },
+  "city_index": {
+    "matched_city_hours": 646,
+    "portal_states_no_n_stations": 211,
+    "we_are_short_of_a_stated_count": 106,
+    "arm_portal_stated_count": 329,
+    "arm_blank_count_full_network": 185,
+    "registered_network_size": 11,
+    "full_set_hours": 514,
+    "span_pkt": [
+      "2026-10-17 00:00:00+05:00",
+      "2026-12-24 11:00:00+05:00"
+    ],
+    "rounded_mean_exact": 514,
+    "rounded_mean_exact_pct": 100.0,
+    "rounded_mean_mae": 0.0,
+    "rounded_mean_max_abs": 0,
+    "hours_after_holdout_line": 92,
+    "hours_after_holdout_line_exact": 92,
+    "hours_averaging_a_capped_station": 201,
+    "pct_averaging_a_capped_station": 39.1,
+    "lift_median": 4,
+    "lift_mean": 17,
+    "lift_max": 113,
+    "lift_p75": 24,
+    "lift_p90": 51,
+    "hours_understated_by_10_or_more": 84,
+    "hours_understated_by_50_or_more": 22,
+    "hours_whose_published_band_changes": 23,
+    "completeness_control": {
+      "stated_count_and_we_match": {
+        "n": 329,
+        "exact_pct": 100.0,
+        "mae": 0.0
+      },
+      "blank_count_full_network": {
+        "n": 185,
+        "exact_pct": 100.0,
+        "mae": 0.0
+      },
+      "blank_count_one_station_short": {
+        "n": 17,
+        "exact_pct": 41.18,
+        "mae": 3.0
+      },
+      "blank_count_more_than_one_short": {
+        "n": 9,
+        "exact_pct": 11.11,
+        "mae": 43.556
+      },
+      "short_of_a_stated_count": {
+        "n": 106,
+        "exact_pct": 5.66,
+        "mae": 11.302
+      }
+    }
+  }
+}
