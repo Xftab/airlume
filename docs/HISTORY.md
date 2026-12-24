@@ -2,6 +2,15 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 24 December 2026, evening: GitHub Pages test
+- GitHub Pages test on the public repo: added `pages-test/index.html` (a sample page, no air-quality data) and `.github/workflows/pages-test.yml`, which publishes only `pages-test/`. Pages source set to GitHub Actions. Live at http://fxsyndicate.me/airlume/ (the account redirects Pages to this domain; HTTPS unavailable). The real website is not published; it still waits for EPA Punjab's reply.
+
+## 24 December 2026, 17:38 PKT: email sent to EPA Punjab
+- **Sent** from Aftab's UMT Gmail to support@aqi.punjab.gov.pk, Dr Rimsha Anam in Cc, at 17:38 PKT. Subject "UMT student project Airlume: request on AQI data use". Short covering note, as Dr Rimsha asked, with a 2-page attachment `docs/emails/Airlume request to EPA Punjab.pdf`.
+- The attachment states what the project reads and how it credits EPA Punjab, lists six observations as points to confirm or correct (station AQI reproduced in 99.8% of 6,111 Lahore hours; city AQI = rounded mean of station AQIs; PM2.5 75 at AQI 150 and the top band opened from about 3 Nov; PM2.5 150 at AQI 200 against 140 in Annexure IV; particulate-only from about 12 Nov; about 9% of city values updated later), and asks five things: keep the archive public, confirm the method and dates, values above 500, the daily district history, and whether they want to see the write-up first.
+- This replaces the longer 11 Dec draft (`docs/emails/punjab-epa-followup-2026-12-11.md`, not sent). ddisepa@punjab.gov.pk was not copied.
+- **Waiting for the reply.** Record any answer verbatim here. Paper 1 is not sent anywhere before an answer or a reasonable wait (suggested: 3 weeks, to 14 Jan 2027, then a polite reminder).
+
 ## 24 December 2026, afternoon: weekly re-score, the forecast tested on days that did not exist when it was chosen, and Paper 1 drafted and independently checked
 - **Weekly re-score** (archive to 24 Dec 11:00 PKT; the 17 Dec figures reproduced first on a 17 Dec worktree, all equal). `data/eval/w1_rescore_2026-12-24.json`, `portal_reconstruction_2026-12-24.json`, `portal_revisions_2026-12-24.json`.
   - **W1 99.77% [99.62, 99.89], MAE 0.007, 6,111 station-hours, 65 days**; table-only 99.23%; 616 rows (9.2%) at 500 excluded. Hold-out (after 7 Dec 18:00 PKT) 1,230 hours, 99.76%, **6 decisive hours, all exact under the dated gas rule** (new one: 18 Dec 20:00, LHR-PU).
