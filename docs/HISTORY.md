@@ -2,6 +2,30 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 24 December 2026: website review loop (four rounds), page no longer crashes on a missing station reading, wording made exact at the 500 cap
+- **Why.** Aftab asked for transitions, animations and hover, and for the site to be reviewed, rated and fixed in a loop until it is as good as it can be.
+- **How.** Three reviewer agents, each with its own lens (A design and motion, B UX and accessibility, C charts, honesty and speed), scored the page out of 10 on a fixed brief (`docs/site/review-loop-2026-12-24/REVIEW_BRIEF.md`). A builder agent fixed what they found, and the next round was reviewed fresh. Round 4 was one final reviewer covering all three lenses who had not seen the earlier rounds before scoring. The scores are reviewers' judgements against best-in-class sites, not measurements.
+- **Scores (mean per lens, A / B / C):**
+  - Round 1, as served on 23 Dec data: 3.3 / 2.9 / 2.5. The live page **crashed** because Safari Park sent no reading (null AQI), so most sections were empty.
+  - Round 1, after its fixes: 6.4 / 6.3 / 6.1.
+  - Round 2: 6.9 / 7.9 / 7.1.
+  - Round 3: 7.4 / 7.9 / 7.5.
+  - Round 4 (final): 8.0 / 8.0 / 8.3, mean 8.2, overall 8, no blockers. 88 fixture loads clean, every number traced to `site-data.json`, all project rules held.
+- **Fixed:** 28 items in round 1, 48 in round 2, 36 in round 3, and after round 4 its three majors and five minors:
+  - **Crash-proofing:** a missing or NaN reading is shown as "No reading", every section renders on its own so one failure cannot blank the page, and a load failure shows a retry and the official portal link rather than old or partial numbers. Tested on 20 test data files (no forecast, no scores, null now, values over 500, all stations stale or null, negative or NaN values, a forecast gap, a New Year rollover, and others).
+  - **The Ask box no longer puts the question in the address bar** (the form had sent a GET request).
+  - **Honest wording at the cap:** a capped station shows "500+"; a comparison with a capped value says "at least N points higher", and none is given when both are capped; the hero says "at least" when today is capped.
+  - **Stale readings:** a station whose reading is 3 hours or more older than the city hour is "not current", left out of the ranking and named in the station summary ("10 of 11 stations current; not current: DHA Phase 6 (03:00)").
+  - **Hero:** when only one forecast hour is left in a window it says "Tomorrow morning (06:00 only)", not "06:00 to 06:00".
+  - **Accuracy:** the Holm-adjusted state is shown (▲ survives the adjustment, △ "suggestive, not settled"); the calibration chart's 100% tick is no longer clipped.
+  - **Motion and hover:** one timing system (100, 180, 320 and 700 ms, 40 ms stagger, compositor-only properties), a count-up tied to the scale marker, the forecast drawn in on scroll, the Ask card easing in and out, hover and focus states on every control, camera moves that hide labels, and everything switched off under reduced motion.
+  - **Phones:** 8,449 to 8,893 px long in both languages (limit 9,000), no sideways scroll at 320 to 1440 px, 44 px touch targets; on low-end touch devices (4 cores or fewer, or 4 GB or less) the stations open as a flat map with a "Show in 3D" button.
+  - **Ask box:** questions about places that are not stations (Johar Town and 11 others) now say so and point to the station list. The builder had added coordinates for these areas from memory with "about N km" distances; **these were removed** because they were not from a source.
+- **Build script:** `scripts/build_site_data_2026_12_18.py` now replaces NaN and infinity with null and writes strict JSON (`allow_nan=False`), because a NaN in `site-data.json` is invalid JSON and broke the page.
+- **Data refreshed** from the archive to 24 Dec 06:00 PKT (city AQI 268, Unhealthy; Shahdara at the 500 cap). The private artifact is updated; it stays private until EPA Punjab answers the redistribution question.
+- **Open, not fixed (minor):** a "30 hours" question is answered for 24 h without saying so; some Roman Urdu tense and "N baje" clock-time phrasings are misread; no coverage note on the best-time answer; the accuracy section's test-day count (15) and the JSON's day count (16) differ by how a part day is counted; pill labels drop under 3:1 contrast for 1 to 2 frames while animating; selecting a station hides the worst station's label; labels show twice during the flat-to-3D handoff; the 80% label touches the band; the range text overflows at 640 px.
+- Reports: `docs/site/review-loop-2026-12-24/` (each round's three reviews, the merged fix lists, and the final review).
+
 ## 20 December 2026: project name changed everywhere, no more "digital twin"
 - **Decision (Aftab, supervisor's wish, first fixed 6 Dec):** the term "digital twin" is not used for Airlume. Title everywhere: "An Intelligent 3D Air Quality Monitoring and Prediction System with a Conversational AI Interface".
 - **Changed:** `README.md`, `CLAUDE.md`, `docs/claude-project/00-project-instructions.md` and `01-goal-and-phases.md`, the report title and abstract, `docs/plan/plan.md` (subtitle, glossary row, Phase 2 heading, schedule rows), `docs/proposal/proposal.md` and `header.tex` (title, subtitle, schedule rows, related-work heading and one sentence).

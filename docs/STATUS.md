@@ -1,8 +1,10 @@
 # Status
 
-_Last updated: 19 December 2026_
+_Last updated: 24 December 2026_
 
 ## Where we are
+
+**24 Dec - website reviewed and fixed in four rounds; it no longer crashes on a missing reading.** Three reviewer agents (design and motion, UX and accessibility, charts and honesty) rated it 3.3 / 2.9 / 2.5 as served (the page crashed on Safari Park's null reading) and **8.0 / 8.0 / 8.3 after four rounds** (final reviewer: mean 8.2, no blockers, every number traced). About 120 fixes: crash-proofing, the Ask box no longer leaks questions into the address bar, "500+" and "at least" wording at the cap, stale stations left out of the ranking, transitions and hover with reduced-motion support, phone length under 9,000 px. Invented area coordinates added by the builder were removed. Data refreshed to 24 Dec 06:00 PKT; artifact updated, still private. Nine minor defects open (`docs/HISTORY.md`). **Next:** `test`, then `save SiteReviewLoop` (covers the 19 Dec ERA5 files if not yet saved); rebuild the PDFs (`docs\build.sh`).
 
 **20 Dec - project name changed everywhere.** No more "digital twin": the title is "An Intelligent 3D Air Quality Monitoring and Prediction System with a Conversational AI Interface". README, CLAUDE.md, the Claude project files, report title and abstract, plan and proposal updated; PDFs need a rebuild (`docs\build.sh`). The SITED 2027 abstract (due 31 Dec) is drafted.
 

@@ -37,6 +37,17 @@ def r1(x):
     return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), 1)
 
 
+def no_nan(o):
+    """Replace NaN and +-Infinity with None anywhere in the tree, so the JSON is always valid (allow_nan=False)."""
+    if isinstance(o, dict):
+        return {k: no_nan(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [no_nan(v) for v in o]
+    if isinstance(o, (float, np.floating)) and not np.isfinite(o):
+        return None
+    return o
+
+
 def main(out: Path = OUT) -> int:
     city = archive.load_all("city_hourly")
     p = city[(city.city_id == "PB-LHE") & (city.source == serve.PORTAL_SOURCE)].copy()
@@ -147,7 +158,7 @@ def main(out: Path = OUT) -> int:
     }
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(data, indent=1, default=str), encoding="utf-8")
+    out.write_text(json.dumps(no_nan(data), indent=1, default=str, allow_nan=False), encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size} bytes); model {model}; origin {iso(origin)}; {len(fc)} forecast hours")
     return 0
 
