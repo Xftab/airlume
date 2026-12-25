@@ -51,8 +51,8 @@ def _advice(q: ResolvedQuery, aqi: float | None, where: str | None = None) -> st
     to *do* at the current level -- mask, walk, children outside -- and prompt v3
     refused every one of them. Prompt v4 accepts them as the ordinary
     current-reading form and the guidance is attached here rather than by the
-    model: the wording comes from `insights.graded_response`, which carries the
-    Punjab Smog Policy 2023 and WHO bands verbatim, so the sentence is still
+    model: the wording comes from `insights.graded_response`, which
+    adapts published advice to the Punjab bands, so the sentence is still
     written by code from a number (design rule 2).
 
     Deliberately narrow:

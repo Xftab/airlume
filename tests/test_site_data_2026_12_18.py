@@ -40,3 +40,10 @@ def test_snapshot_carries_the_exploratory_tests_and_advisory(tmp_path):
     assert d["scores"]["dm_tests"] == rob["holm_family_size"]["holdout"] == len(hold)   # the Holm family the page names
     assert all(x["p_holm"] >= x["p"] for x in d["scores"]["dm_holdout"] if x["p"] is not None)
     assert len(d["advisory"]["bands"]) == 7
+
+
+def test_part_day_counts_only_with_twelve_rows():
+    assert [bsd.full_days(n) for n in (361, 338, 11, 12, 24)] == [15, 14, 0, 1, 1]
+    d = json.loads((ROOT / "docs" / "site" / "site-data.json").read_text(encoding="utf-8"))["scores"]
+    assert d["holdout_days_full"] == bsd.full_days(d["holdout_mae"]["1"]["n"])
+    assert all(v["days_full"] == bsd.full_days(v["n"]) for v in d["holdout_mae"].values())

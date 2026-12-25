@@ -68,3 +68,6 @@ data/eval/*
 data/eval/expA/snapshots/**
 !data/eval/expA/snapshots/**/
 !data/eval/expA/snapshots/**/manifest.json
+
+# Candid review reports: keep on the laptop, not in the public repository (24 Dec 2026)
+docs/paper/review-*/

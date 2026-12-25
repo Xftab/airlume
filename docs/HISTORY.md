@@ -2,6 +2,52 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 25 December 2026, afternoon: documentation reviewed, forecast candidate v3
+
+Aftab asked for five reviewers of the UMT documentation, better diagrams, a check of last night's collection, and work on the forecast model.
+
+- Collection: the night of 24 to 25 Dec is complete from 17:00 to 05:00 PKT (13 hours; all 11 stations in 12 of them, 9 at 19:00). No round ran between 05:34 and 12:29, so 06:00 to 11:00 is lost. From 17 Oct to 25 Dec 13:00, 663 of 1,670 hours (39.7%) hold a Lahore station reading.
+- Forecast: new candidate `ens_v3` (`airlume/forecast/models_v3.py`). On 3 to 24 Dec its mean gain over the served model, both refitted daily, is 1.1 points [-1.5, 3.2]: not measurable. The served forecast is unchanged. Result and the planned test on days from 26 Dec: `docs/research/forecast-v3-2026-12-25.md`.
+- Page: the source given for smog guns (Gupta et al. 2022) could not be found and is replaced by a CEEW analysis; the health tab now ranks stations on the same value as the answer; the forecast caption says which line is Airlume's own; a notice says that questions go to Groq and are logged. The accuracy page now scores the served forecast model (it showed the older one), and the station table orders capped stations by our estimate. Tests: `tests/test_app_notices_2026_12_25.py`, `tests/test_insights_units_2026_12_25.py`.
+- Documentation in the UMT template: corrected after five reviews. Main corrections: the 30 benchmark questions were written by Claude, not by the team; WAQI is not connected to the page; coverage is 36 Punjab cities.
+- Health text: the page named two source documents that could not be found (audit of 27 Nov). The health tab now names the real sources and says which three lines are our own additions. The advice itself is unchanged; the optional mask lines from that audit are still a team decision.
+- Accuracy page: the forecast row now says that it covers hold-out days only.
+- Collection stopped again after the 14:34 round and came back at 17:34, so the rounds at 15:34 and 16:34 were missed.
+- Reviews of the documentation, three rounds, score out of 10: facts 6.0, 8.0, 8.5; citations 6.5, 8.0, 8.3; diagrams and layout 4.0, 6.5, 7.5; template 5.5, 7.5, 8.5; writing 6.0, 7.0, 8.0. The points of the third round were then corrected and not scored again.
+- Tests: 902 passed, 1 skipped in the workspace copy.
+- Next: run `finish_today.bat` before midnight on 25 Dec, so that both plans for days from 26 Dec are dated on GitHub.
+
+## 25 December 2026, early morning: reading, one data cut, website defects
+
+Aftab asked for the remaining necessary work to be done while he was away. Three workers. Nothing pushed or published.
+
+- Reading: `docs/research/reading-2026-12-25.md`. Andrews (2008) had already averaged Beijing station values and matched the official city figure, so comparing a city index with its stations is not new; the draft says so. No earlier recovery of an undocumented official AQI function or dating of its changes was found (web search only; Scopus, Web of Science and Google Scholar not searched).
+- Paper 1 on one data cut (commit bc998b50): figure script and rerun script added; Lahore exact 99.78% of 6,227; other cities 99.69% of 6,524; city rule 526 of 526; multi-station 98.59% of 1,698 city-hours in 19 cities; capped hours 44.5%; revised hours 8.7%. The 11 Dec calendar figure is still unscripted and the 24 Dec independent check was not repeated.
+- Website: the nine open minor defects fixed and checked in a headless browser, not on a real phone. The private artifact has not been updated.
+- The forecast preregistration was not committed before 25 Dec, so its first counted day moved to 26 Dec. Nothing had been scored.
+- Next: run `finish_today.bat` before midnight on 25 Dec.
+
+## 24 December 2026, late night: weak points fixed where they can be
+
+Aftab asked to fix the weak points and do the suggested improvements. Two parallel workers plus the main session. Full test suite in the workspace: 867 passed, 1 skipped.
+
+- Forecast: new script `scripts/forecast_baselines_2026_12_24.py` scores the model beside persistence, the raw portal and a recalibrated portal. From 3 Dec at 1 h (exploratory): raw portal -11.4 [-15.5, -7.7], recalibrated portal -2.9 [-4.9, -0.8]. No win at 6 h. Served forecast unchanged.
+- Preregistration `docs/research/forecast-preregistration-2026-12-25.md`: a 3/6 h blend with the bias-corrected portal and a volatility-widened 80% range, to be scored on days from 25 Dec (28 days needed). The widening did poorly on development data and is expected to fail.
+- Paper 1: rivals to the gas rule scored (PM-only exact on 33/33 Lahore and 45/45 other decisive hours; averaging rejected only on partial windows; suppression of all gas readings cannot be separated). Day-clustered intervals; hours published at 500 scored (both misses are SO2 above its top band); NET-036 added to the network registry. Claim on the gas rule weakened to what the value follows, not why.
+- Collector: new fetch log `data/archive/fetch_log/` records when the portal was read. Collection stays hourly, because the email to EPA Punjab says about once an hour; a 15-minute schedule is not adopted.
+- The six review reports are kept on the laptop only (`.gitignore`: docs/paper/review-*/).
+- Still open: EPA reply; winter hold-out; read seven papers; Scopus and Web of Science; figure script; one final data cut; author roles; SITED abstract (31 Dec), recount the words.
+
+## 24 December 2026, night: second review of the research with six agents, Paper 1 revised
+
+Six independent agents checked the work (numbers, literature, forecast, venue, two strict reviewers). Reports: docs/paper/review-2026-12-24-evening/.
+- Numbers: headline counts and rates of Paper 1 reproduce from the archive at commit 79d1b482. Wording corrected (stray hours around 3 Nov, PM10 292 of 292, daily-report dates, data availability, right of reply).
+- Reviews of the draft before the fixes: domain reviewer major revision (novelty 6, soundness 6, clarity 5, reproducibility 4, out of 10); methods reviewer reject and resubmit (rigor 5, ethics 3, readiness 3). The revised draft has not been re-rated.
+- Forecast, correction to how the result is stated: at 1 h on the hold-out from 3 Dec the model (MAE 18.3) beats the portal (29.7), but repeating the last reading (21.7) also beats the portal. Against a recalibrated portal the model's lead is 2.9 points [0.8, 4.9] (exploratory baseline, not preregistered). 3 h, 6 h and 24 h gains are not established. The model catches few onsets of AQI 301+ (3 of 19 at 1 h) and its 80% range fails on fast changes.
+- Venue: Environmental Data Science first choice (fee waiver for unfunded authors; HEC category not checked).
+- Draft updated: 227-word abstract, impact statement, appendix with the recovered tables, ethics section, related work reworded from what could actually be read.
+- Still open: EPA reply; read seven papers; Scopus and Web of Science search; test rival explanations of the gas rule; clustered intervals; score hours published at 500; NET-036 in the registry and one final data cut; author roles; SITED 2027 abstract due 31 Dec.
+
 ## 24 December 2026, evening: GitHub Pages test
 - GitHub Pages test on the public repo: added `pages-test/index.html` (a sample page, no air-quality data) and `.github/workflows/pages-test.yml`, which publishes only `pages-test/`. Pages source set to GitHub Actions. Live at http://fxsyndicate.me/airlume/ (the account redirects Pages to this domain; HTTPS unavailable). The real website is not published; it still waits for EPA Punjab's reply.
 

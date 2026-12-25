@@ -58,7 +58,10 @@ def town_table(latest: pd.DataFrame, city: str, now, expected: pd.DataFrame | No
     d["level"] = d.apply(lambda r: band_for(int(r["aqi"])).label if r["reporting"] else "", axis=1)
     d["at_ceiling"] = d["reporting"] & (d["aqi"] >= CEILING)
     d["updated"] = d["ts"].map(_local_label)
-    d = d.sort_values(["reporting", "aqi"], ascending=[False, False], na_position="last").reset_index(drop=True)
+    # Stations tied at the ceiling are ordered by our estimate when the caller supplies it
+    # (`aqi_shown`), so this table and the answer card name the same worst station (25 Dec 2026).
+    by = ["reporting", "aqi"] + (["aqi_shown"] if "aqi_shown" in d.columns else [])
+    d = d.sort_values(by, ascending=False, na_position="last").reset_index(drop=True)
     d["rank"] = [i + 1 if rep else None for i, rep in enumerate(d["reporting"])]
     out = d.rename(columns={"name": "station"})
     for p in POLLUTANTS:

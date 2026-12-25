@@ -1,7 +1,7 @@
 """Graded response menu by AQI band.
 
 Health advisories and action recommendations tied to Punjab EPA AQI bands,
-sourced from the Punjab Smog Policy 2023 and WHO air quality guidelines.
+adapted from published advice (see the sources above the table).
 
 Text is written by code from the AQI value (design rule 2).
 The language model never generates this text.
@@ -28,11 +28,18 @@ class ResponseLevel:
 
 
 # ── Graded response table ────────────────────────────────────────────
-# Sources:
-#   - Punjab Smog Policy 2023 (EPA Punjab)
-#   - National Environmental Quality Standards (Pakistan)
-#   - WHO Air Quality Guidelines 2021
-#   - Lahore Smog Commission recommendations 2023-2024
+# Sources, corrected 25 Dec 2026 after the audit of 27 Nov 2026 (Project file 16). Adapted, not quoted:
+#   - sensitive groups, outdoor activity: health advisory on aqi.punjab.gov.pk/health-advisory
+#   - health effects: US EPA AQI statements (EPA 454/B-18-007, 2018)
+#   - schools, government action: in part the Punjab weekly district report, 18 to 24 Oct 2025
+#   - no published source found: early dismissal above 250, odd-even vehicles, full industrial shutdown
+# Two documents named here before could not be found under those names and were removed.
+SOURCE_LINE = (
+    "Adapted from the Punjab government's health advisory (aqi.punjab.gov.pk) and the US EPA's AQI "
+    "statements. The school and government lines follow Punjab's weekly district report only in part; "
+    "early dismissal above 250, odd-even vehicles and a full industrial shutdown are our own additions "
+    "without a published source. General information, not medical advice, and not an instruction from "
+    "any authority.")
 _RESPONSE_TABLE: list[ResponseLevel] = [
     ResponseLevel(
         band_label="Good",

@@ -5,8 +5,9 @@ with radius, cost and effect as placeholder assumptions set by the user
 or supervisor. Output wording: "under these assumptions, N units would
 cover the area."
 
-NO effect prediction. No causal claims. Delhi studies generally find
-limited local effects from anti-smog guns (Gupta et al. 2022).
+NO effect prediction. No causal claims. A CEEW analysis for Delhi (Patra, Sahbaz and
+Ganesan, 18 Nov 2025) found limited evidence for anti-smog guns. (25 Dec 2026: replaces a
+citation that the 6 Nov check could not find.)
 
 Text is written by code (design rule 2).
 """

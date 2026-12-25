@@ -1,0 +1,352 @@
+{
+ "data_cut_commit": "bc998b50",
+ "coverage": {
+  "first": "2026-10-17 00:00:00+05:00",
+  "last": "2026-12-25 03:00:00+05:00",
+  "calendar_hours": 1660,
+  "hours_with_a_lahore_station": 659,
+  "pct": 39.7,
+  "pct_by_local_hour": {
+   "0": 28.6,
+   "1": 24.3,
+   "2": 17.1,
+   "3": 15.7,
+   "4": 13.0,
+   "5": 14.5,
+   "6": 26.1,
+   "7": 43.5,
+   "8": 39.1,
+   "9": 43.5,
+   "10": 43.5,
+   "11": 43.5,
+   "12": 40.6,
+   "13": 31.9,
+   "14": 47.8,
+   "15": 43.5,
+   "16": 52.2,
+   "17": 52.2,
+   "18": 40.6,
+   "19": 62.3,
+   "20": 72.5,
+   "21": 68.1,
+   "22": 55.1,
+   "23": 34.8
+  },
+  "night_02_to_05_pct_range": [
+   13.0,
+   17.1
+  ],
+  "evening_19_to_21_pct_range": [
+   62.3,
+   72.5
+  ],
+  "lahore_city_hours": 1660,
+  "matched_city_hours": 659,
+  "matched_with_blank_station_count": 211,
+  "days": 66,
+  "stations": 11
+ },
+ "series": {
+  "network_station_hours": 6663,
+  "network_below_500": 6524,
+  "network_at_500": 139,
+  "network_stations": 69,
+  "network_span_pkt": [
+   "2026-12-11 12:00:00+05:00",
+   "2026-12-25 03:00:00+05:00"
+  ],
+  "network_days": 14,
+  "other_city_hours": 3577,
+  "other_cities": 35,
+  "epd_readings": 3089,
+  "epd_with_both": 2488,
+  "epd_span": [
+   "2020-10-13",
+   "2025-12-02"
+  ]
+ },
+ "epd_fits": {
+  "pm25_rows_with_both_by_year": {
+   "2020": 129,
+   "2021": 97,
+   "2022": 494,
+   "2023": 178,
+   "2024": 517
+  },
+  "2020": {
+   "n": 31,
+   "conc_at_200": 142.38,
+   "resid_sd": 11.78
+  },
+  "2021": {
+   "n": 16,
+   "conc_at_200": 112.67,
+   "resid_sd": 19.16
+  },
+  "2022": {
+   "n": 240,
+   "conc_at_200": 140.37,
+   "resid_sd": 0.72
+  },
+  "2023": {
+   "n": 24,
+   "conc_at_200": 140.02,
+   "resid_sd": 0.33
+  },
+  "2024": {
+   "n": 100,
+   "conc_at_200": 140.1,
+   "resid_sd": 0.39
+  },
+  "2022_to_2024_pooled": {
+   "n": 364,
+   "conc_at_200": 140.29,
+   "resid_sd": 0.67
+  }
+ },
+ "decimal_rounding": {
+  "n": 6227,
+  "half_up": {
+   "exact": 6200,
+   "pct": 99.57
+  },
+  "half_even": {
+   "exact": 6201,
+   "pct": 99.58
+  }
+ },
+ "averaging_windows_14_to_24_oct": {
+  "station_hours": 2380,
+  "clock_hours": 226,
+  "last_pkt": "2026-10-24 23:00:00+05:00",
+  "mae_1h": 0.0,
+  "mae_8h": 43.96,
+  "mae_24h": 53.83,
+  "n_1h": 2380,
+  "n_8h": 2267,
+  "n_24h": 2239
+ },
+ "change_timing_3nov": {
+  "last_old_edge_utc": "2026-11-01 08:00:00+00:00",
+  "first_new_edge_utc": "2026-11-03 07:00:00+00:00",
+  "stray_hours_utc": [
+   "2026-12-06 10:00:00+00:00",
+   "2026-10-24 09:00:00+00:00"
+  ],
+  "max_points_lower": 7,
+  "min_points_lower": 1,
+  "conc_at_max_drop": [
+   69.65,
+   69.67,
+   70.08,
+   70.15,
+   70.16,
+   70.18,
+   70.22,
+   70.29,
+   70.3,
+   70.33,
+   70.34,
+   70.37,
+   70.4,
+   70.44,
+   70.46,
+   70.51,
+   70.95,
+   70.96,
+   70.98,
+   70.99,
+   71.0,
+   71.02,
+   71.05,
+   71.2,
+   71.25,
+   71.33
+  ],
+  "last_capped_utc": "2026-11-03 05:00:00+00:00",
+  "first_opened_utc": "2026-11-03 14:00:00+00:00"
+ },
+ "decisive": {
+  "after_change_local_hour_range": [
+   14,
+   22
+  ],
+  "after_change_co": 19,
+  "after_change_days": 16,
+  "after_change_understatement_min": 1.0,
+  "last_named_gas_pkt": "2026-11-11 18:00:00+05:00",
+  "first_named_pm_pkt": "2026-11-13 19:00:00+05:00"
+ },
+ "chakwal": {
+  "multi_hours": 1698,
+  "multi_exact": 1674,
+  "multi_cities": 19,
+  "single_hours": 1614,
+  "single_exact": 1610,
+  "multi_misses": 24,
+  "misses_17dec_window": 13,
+  "cities_in_that_window": 3,
+  "chakwal_hours": 105,
+  "chakwal_exact": 105,
+  "cities": 35
+ },
+ "pm10_top_band": {
+  "n": 310,
+  "exact": 310
+ },
+ "net036_effect_on_portal_reconstruction": {
+  "without_NET_036": {
+   "w1": {
+    "n": 6524,
+    "exact": 6504,
+    "exact_pct": 99.69,
+    "within1": 6524,
+    "mae": 0.003
+   },
+   "w1_cities": 41,
+   "w1_city_names": [
+    "Attock",
+    "Bahawalnagar",
+    "Bahawalpur",
+    "Bhakkar",
+    "Chakwal",
+    "Chiniot",
+    "DG Khan",
+    "Faisalabad",
+    "Gujranwala",
+    "Gujrat",
+    "Hafizabad",
+    "Jhang",
+    "Jhelum",
+    "Kasur",
+    "Khanewal",
+    "Khushab",
+    "Kot Addu",
+    "Layyah",
+    "Lodhran",
+    "Mandi Bahauddin",
+    "Mianwali",
+    "Multan",
+    "Murree",
+    "Muzaffargarh",
+    "Nankana Sahib",
+    "Narowal",
+    "Okara",
+    "Pakpattan",
+    "Rahim Yar Khan",
+    "Rajanpur",
+    "Rawalpindi",
+    "Sahiwal",
+    "Sargodha",
+    "Sheikhupura",
+    "Sialkot",
+    "Talagang",
+    "Taunsa",
+    "Toba Tek Singh",
+    "Vehari",
+    "Wazirabad",
+    "unknown"
+   ],
+   "city_index": {
+    "all": {
+     "n": 3312,
+     "exact": 3162,
+     "exact_pct": 95.47,
+     "within1": 3194,
+     "mae": 0.522
+    },
+    "multi_station_hours": {
+     "n": 1698,
+     "exact": 1612,
+     "exact_pct": 94.94,
+     "within1": 1622,
+     "mae": 0.591
+    },
+    "single_station_hours": {
+     "n": 1614,
+     "exact": 1550,
+     "exact_pct": 96.03,
+     "within1": 1572,
+     "mae": 0.45
+    },
+    "cities": 35
+   }
+  },
+  "with_NET_036": {
+   "w1": {
+    "n": 6524,
+    "exact": 6504,
+    "exact_pct": 99.69,
+    "within1": 6524,
+    "mae": 0.003
+   },
+   "w1_cities": 40,
+   "w1_city_names": [
+    "Attock",
+    "Bahawalnagar",
+    "Bahawalpur",
+    "Bhakkar",
+    "Chakwal",
+    "Chiniot",
+    "DG Khan",
+    "Faisalabad",
+    "Gujranwala",
+    "Gujrat",
+    "Hafizabad",
+    "Jhang",
+    "Jhelum",
+    "Kasur",
+    "Khanewal",
+    "Khushab",
+    "Kot Addu",
+    "Layyah",
+    "Lodhran",
+    "Mandi Bahauddin",
+    "Mianwali",
+    "Multan",
+    "Murree",
+    "Muzaffargarh",
+    "Nankana Sahib",
+    "Narowal",
+    "Okara",
+    "Pakpattan",
+    "Rahim Yar Khan",
+    "Rajanpur",
+    "Rawalpindi",
+    "Sahiwal",
+    "Sargodha",
+    "Sheikhupura",
+    "Sialkot",
+    "Talagang",
+    "Taunsa",
+    "Toba Tek Singh",
+    "Vehari",
+    "Wazirabad"
+   ],
+   "city_index": {
+    "all": {
+     "n": 3312,
+     "exact": 3210,
+     "exact_pct": 96.92,
+     "within1": 3239,
+     "mae": 0.426
+    },
+    "multi_station_hours": {
+     "n": 1698,
+     "exact": 1660,
+     "exact_pct": 97.76,
+     "within1": 1667,
+     "mae": 0.403
+    },
+    "single_station_hours": {
+     "n": 1614,
+     "exact": 1550,
+     "exact_pct": 96.03,
+     "within1": 1572,
+     "mae": 0.45
+    },
+    "cities": 35
+   }
+  }
+ }
+}

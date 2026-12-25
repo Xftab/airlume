@@ -1,0 +1,386 @@
+{
+ "generated": "2026-12-25 04:13:27.161027+05:00",
+ "lahore_station_hours": 6867,
+ "span": [
+  "2026-10-16 19:00:00+00:00",
+  "2026-12-24 22:00:00+00:00"
+ ],
+ "table_change_3nov": {
+  "after": {
+   "hours": 1003,
+   "match_old_table": 1,
+   "match_new_table": 1001,
+   "span": [
+    "2026-11-03 07:00:00+00:00",
+    "2026-12-24 22:00:00+00:00"
+   ]
+  },
+  "before": {
+   "hours": 1020,
+   "match_old_table": 1019,
+   "match_new_table": 1,
+   "span": [
+    "2026-10-16 19:00:00+00:00",
+    "2026-11-01 08:00:00+00:00"
+   ]
+  },
+  "last_old_only_utc": "2026-12-06 10:00:00+00:00",
+  "first_new_only_utc": "2026-10-24 09:00:00+00:00"
+ },
+ "pm25_edge_fits": {
+  "after_3nov": [
+   {
+    "band": "51-100",
+    "n": 12,
+    "r2": 0.99943,
+    "conc_at_top_edge": 34.96
+   },
+   {
+    "band": "101-150",
+    "n": 249,
+    "r2": 0.9995,
+    "conc_at_top_edge": 74.96
+   },
+   {
+    "band": "151-200",
+    "n": 765,
+    "r2": 0.9996,
+    "conc_at_top_edge": 149.87
+   },
+   {
+    "band": "201-300",
+    "n": 938,
+    "r2": 0.99989,
+    "conc_at_top_edge": 250.01
+   },
+   {
+    "band": "301-400",
+    "n": 471,
+    "r2": 0.99988,
+    "conc_at_top_edge": 350.01
+   },
+   {
+    "band": "401-500",
+    "n": 145,
+    "r2": 0.99986,
+    "conc_at_top_edge": 450.02
+   }
+  ],
+  "before_3nov": [
+   {
+    "band": "51-100",
+    "n": 58,
+    "r2": 0.99911,
+    "conc_at_top_edge": 34.98
+   },
+   {
+    "band": "101-150",
+    "n": 352,
+    "r2": 0.99952,
+    "conc_at_top_edge": 70.0
+   },
+   {
+    "band": "151-200",
+    "n": 789,
+    "r2": 0.99956,
+    "conc_at_top_edge": 149.98
+   },
+   {
+    "band": "201-300",
+    "n": 397,
+    "r2": 0.99989,
+    "conc_at_top_edge": 250.04
+   },
+   {
+    "band": "301-400",
+    "n": 91,
+    "r2": 0.9999,
+    "conc_at_top_edge": 350.14
+   }
+  ],
+  "annexure_iv_pm25_top_edges": {
+   "50": 15,
+   "100": 35,
+   "150": 70,
+   "200": 140,
+   "300": 250,
+   "400": 350
+  }
+ },
+ "top_of_scale": {
+  "after": {
+   "hours": 455,
+   "published_500": 0,
+   "published_equals_table": 455
+  },
+  "before": {
+   "hours": 125,
+   "published_500": 125,
+   "published_equals_table": 0
+  }
+ },
+ "gas_rule": {
+  "before_12nov": {
+   "hours": 132,
+   "portal_names_gas": 132,
+   "published_equals_gas_index": 132,
+   "published_equals_pm_index": 0,
+   "understatement_median": 0.0,
+   "understatement_max": 0.0,
+   "by_gas": {
+    "o3": 86,
+    "no2": 28,
+    "co": 18
+   },
+   "local_hours": {
+    "0": 4,
+    "1": 1,
+    "12": 4,
+    "13": 10,
+    "14": 17,
+    "15": 21,
+    "16": 17,
+    "17": 14,
+    "18": 14,
+    "19": 7,
+    "20": 9,
+    "21": 7,
+    "22": 4,
+    "23": 3
+   }
+  },
+  "from_12nov": {
+   "hours": 33,
+   "portal_names_gas": 0,
+   "published_equals_gas_index": 0,
+   "published_equals_pm_index": 33,
+   "understatement_median": 18.0,
+   "understatement_max": 69.0,
+   "by_gas": {
+    "co": 19,
+    "no2": 8,
+    "o3": 6
+   },
+   "local_hours": {
+    "14": 2,
+    "15": 2,
+    "16": 2,
+    "17": 6,
+    "18": 4,
+    "19": 4,
+    "20": 7,
+    "21": 4,
+    "22": 2
+   }
+  },
+  "before_12nov_label_names_same_gas": 132
+ },
+ "lahore_city_rules": {
+  "rounded_mean_half_up": {
+   "n": 526,
+   "exact": 526,
+   "exact_pct": 100.0,
+   "exact_wilson95": [
+    99.27,
+    100.0
+   ],
+   "mae": 0.0,
+   "max": 0.0
+  },
+  "rounded_mean_bankers": {
+   "n": 526,
+   "exact": 525,
+   "exact_pct": 99.81,
+   "exact_wilson95": [
+    98.93,
+    99.97
+   ],
+   "mae": 0.002,
+   "max": 1.0
+  },
+  "aqi_of_mean_concentration": {
+   "n": 526,
+   "exact": 21,
+   "exact_pct": 3.99,
+   "exact_wilson95": [
+    2.63,
+    6.03
+   ],
+   "mae": 16.013,
+   "max": 92.0
+  },
+  "median": {
+   "n": 526,
+   "exact": 14,
+   "exact_pct": 2.66,
+   "exact_wilson95": [
+    1.59,
+    4.42
+   ],
+   "mae": 16.352,
+   "max": 78.0
+  },
+  "max": {
+   "n": 526,
+   "exact": 0,
+   "exact_pct": 0.0,
+   "exact_wilson95": [
+    0.0,
+    0.73
+   ],
+   "mae": 114.04,
+   "max": 320.0
+  },
+  "min": {
+   "n": 526,
+   "exact": 0,
+   "exact_pct": 0.0,
+   "exact_wilson95": [
+    0.0,
+    0.73
+   ],
+   "mae": 94.38,
+   "max": 270.0
+  }
+ },
+ "us_2024_comparison": {
+  "hours": 4269,
+  "us_minus_portal_median": 24.0,
+  "us_minus_portal_p10_p90": [
+   12.0,
+   74.0
+  ],
+  "us_higher_pct": 99.3,
+  "portal_moderate_or_better_but_us_unhealthy_or_worse": 327,
+  "share_of_portal_moderate_or_better_hours": 48.6,
+  "portal_moderate_or_better_hours": 673,
+  "example_60ugm3": {
+   "portal": 132,
+   "us_2024": 154
+  },
+  "note": "US PM2.5 AQI is a 24-h (NowCast) metric; this applies its 2024 breakpoints to the same hourly concentration the portal uses, so it compares tables, not reported US values."
+ },
+ "network_city_index": {
+  "registry_as_of_2_dec": {
+   "hours": 3312,
+   "cities": 35,
+   "exact": 3236,
+   "exact_pct": 97.71,
+   "exact_wilson95": [
+    97.14,
+    98.16
+   ],
+   "multi_station_hours": 1698,
+   "multi_exact": 1626,
+   "span": [
+    "2026-12-11 07:00:00+00:00",
+    "2026-12-24 22:00:00+00:00"
+   ],
+   "misses_by_day": {
+    "2026-12-17 00:00:00+00:00": 13,
+    "2026-12-18 00:00:00+00:00": 4,
+    "2026-12-19 00:00:00+00:00": 3,
+    "2026-12-20 00:00:00+00:00": 11,
+    "2026-12-21 00:00:00+00:00": 5,
+    "2026-12-22 00:00:00+00:00": 15,
+    "2026-12-23 00:00:00+00:00": 9,
+    "2026-12-24 00:00:00+00:00": 16
+   }
+  },
+  "with_NET_036_in_Chakwal": {
+   "hours": 3312,
+   "cities": 35,
+   "exact": 3284,
+   "exact_pct": 99.15,
+   "exact_wilson95": [
+    98.78,
+    99.41
+   ],
+   "multi_station_hours": 1698,
+   "multi_exact": 1674,
+   "span": [
+    "2026-12-11 07:00:00+00:00",
+    "2026-12-24 22:00:00+00:00"
+   ],
+   "misses_by_day": {
+    "2026-12-17 00:00:00+00:00": 13,
+    "2026-12-18 00:00:00+00:00": 4,
+    "2026-12-19 00:00:00+00:00": 2,
+    "2026-12-20 00:00:00+00:00": 1,
+    "2026-12-21 00:00:00+00:00": 1,
+    "2026-12-22 00:00:00+00:00": 5,
+    "2026-12-24 00:00:00+00:00": 2
+   }
+  }
+ },
+ "cap_after_3nov": {
+  "complete_hours_after_3nov": 317,
+  "rule_exact": 317,
+  "hours_with_a_capped_station": 141,
+  "pct": 44.5,
+  "hours_with_a_refused_estimate": 6,
+  "lift_median": 17.0,
+  "lift_p75": 38.0,
+  "lift_p90": 64.0,
+  "lift_max": 113.0,
+  "lift_ge_10": 93,
+  "lift_ge_50": 25,
+  "band_changes": 27
+ },
+ "network_decisive": {
+  "span": [
+   "2026-12-11 07:00:00+00:00",
+   "2026-12-24 22:00:00+00:00"
+  ],
+  "hours": 45,
+  "portal_names_gas": 0,
+  "published_equals_gas_index": 0,
+  "published_equals_pm_index": 45,
+  "understatement_median": 13.0,
+  "understatement_max": 162.0,
+  "by_gas": {
+   "o3": 34,
+   "so2": 6,
+   "no2": 4,
+   "co": 1
+  },
+  "local_hours": {
+   "7": 2,
+   "8": 1,
+   "9": 1,
+   "10": 2,
+   "12": 2,
+   "13": 5,
+   "14": 8,
+   "15": 6,
+   "16": 5,
+   "17": 8,
+   "18": 1,
+   "19": 2,
+   "20": 1,
+   "23": 1
+  },
+  "stations": 16
+ },
+ "network_station_cities": {
+  "stations": 69,
+  "in_registry": 69,
+  "cities_of_registered_stations": 40,
+  "not_in_registry": []
+ },
+ "wilson": {
+  "lahore_holdout_1343_of_1346": [
+   99.35,
+   99.92
+  ],
+  "network_6504_of_6524": [
+   99.53,
+   99.8
+  ],
+  "network_multi_1674_of_1698": [
+   97.91,
+   99.05
+  ]
+ },
+ "data_cut_commit": "bc998b50"
+}

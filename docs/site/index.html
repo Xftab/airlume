@@ -243,7 +243,7 @@ main.failed > section:not(#now) { display: none; }
 .fig .s { font-size: 15px; color: var(--muted); }
 .fig .s b { font-weight: 600; color: var(--ink); }
 .fig .s .nw { white-space: nowrap; }
-@media (max-width: 1100px) { .fig .s .nw { display: block; } .fig .s .nw .sep { display: none; } }
+@media (max-width: 1100px) { .fig .s .nw { display: block; white-space: normal; } .fig .s .nw .sep { display: none; } }
 .skyline { display: block; width: 100%; height: 92px; margin-top: 28px; }
 /* wide screens: the figures sit under the left column, so the two columns end together */
 @media (min-width: 901px) {
@@ -269,7 +269,7 @@ main.failed > section:not(#now) { display: none; }
   .fig + .fig { padding-inline-start: 16px; }
   .fig .v { font-size: 30px; }
   .fig dt, .fig .s { font-size: 14px; }
-  .fig .s .nw { display: block; } .fig .s .nw .sep { display: none; }
+  .fig .s .nw { display: block; white-space: normal; } .fig .s .nw .sep { display: none; }
   .advice { align-self: start; }
   #adv-body .adv-src { margin-top: 14px; }
   #figs { min-height: 124px !important; }
@@ -741,6 +741,10 @@ table.wk-data td.pk { font-weight: 700; }
 /* 3D labels fade out while the camera moves and back in where they land */
 .map-labels .lab { transition: opacity var(--d2) var(--e-out); }
 .map-labels.moving .lab:not(.sel), .map-labels.moving svg { opacity: 0; transition: opacity var(--d1) var(--e-in); }
+.map-labels { transition: opacity var(--d2) var(--e-out); }
+.map-labels.handoff { visibility: hidden; opacity: 0; transition: none; }
+#map-flat .fl-lab { transition: opacity var(--d1) var(--e-in); }
+#map-flat.out .fl-lab { opacity: 0; }
 .map-labels .lab .nm { display: inline-block; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
 .map-labels svg { transition: opacity var(--d2) var(--e-out); }
 #fp-box, #cal-box { overflow: hidden; }
@@ -954,8 +958,11 @@ a.brand:hover { opacity: .8; }
 .sc-c[aria-pressed=true], .sc-c[aria-pressed=true]:hover { box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
 /* one pressed pill per segmented control, sliding between options */
 .seg.has-pill { position: relative; isolation: isolate; }
-.seg .pill { position: absolute; top: 3px; bottom: 3px; left: 0; width: 100%; background: var(--ink); border-radius: 999px; z-index: -1; pointer-events: none; clip-path: inset(0 100% 0 0 round 999px); }
-.seg.has-pill button[aria-pressed=true] { background: transparent; }
+.seg .pill { position: absolute; top: 3px; bottom: 3px; left: 0; width: 100%; background: var(--ink); color: var(--bg); border-radius: 999px; z-index: 1; pointer-events: none; clip-path: inset(0 100% 0 0 round 999px); }
+.seg .pill > span { position: absolute; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+.seg.has-pill button[aria-pressed=true] { background: transparent; color: var(--muted); }
+.seg.has-pill button[aria-pressed=true]:focus-visible { position: relative; z-index: 2; color: var(--bg); background: var(--ink); }
+@media (forced-colors: active) { .seg .pill { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .seg .pill.ready { transition: clip-path var(--d2) var(--e-io); }
   .seg.has-pill button { transition: color var(--d2) var(--e-io), transform var(--d1) var(--e-out); }
@@ -1533,6 +1540,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
   /* a test day counts only when it has 12 or more scored hours (the hold-out runs hour by hour from its first day) */
   function testDays(lead) {
     const h = hasScores() && state.data.scores.holdout_mae && state.data.scores.holdout_mae[String(lead)];
+    if (h && isNum(h.days_full)) return h.days_full;   /* from the data: a part day counts only with 12 or more scored hours */
     if (!h || !isNum(h.n)) return null;
     return Math.floor(h.n / 24) + (h.n % 24 >= 12 ? 1 : 0);
   }
@@ -2012,9 +2020,15 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     const bw = S.air[wi] || { t: t1, lo: y0, hi: y0 }, bx = sx(bw.t);
     const cv = coverage();
     const bandTexts = [cv.short, T("fc.range_bare", "80% range")].filter(Boolean);
-    if (S.fcp.length) placeLabel(lab, bandTexts, [
+    const bandCands = [
       { x: bx, y: sy(bw.hi) - 8, a: "middle" }, { x: W - m.r, y: sy(bw.hi) - 8, a: "end" }, { x: bx, y: sy(bw.lo) + 18, a: "middle" },
-      { x: W - m.r, y: sy(ae.lo != null ? ae.lo : y0) + 18, a: "end" }, { x: (xNow + W - m.r) / 2, y: m.t + 14, a: "middle" }, { x: W - m.r, y: m.t + 14, a: "end" }], "", ctx, true);
+      { x: W - m.r, y: sy(ae.lo != null ? ae.lo : y0) + 18, a: "end" }, { x: (xNow + W - m.r) / 2, y: m.t + 14, a: "middle" }, { x: W - m.r, y: m.t + 14, a: "end" }];
+    /* the band's own edges count as lines here; further candidates run along the upper and lower edge, then along the plot's top and bottom */
+    const edgeCtx = Object.assign({}, ctx, { lines: ctx.lines.concat(runs.flatMap(s => ["hi", "lo"].map(k => s.map(p => [sx(p.t), sy(p[k])])))) });
+    const far = [];
+    for (const gap of [0, 14, 28]) for (const p of S.air) if (isNum(p.hi) && isNum(p.lo)) for (const a of ["middle", "end"]) far.push({ x: sx(p.t), y: sy(p.hi) - 10 - gap, a }, { x: sx(p.t), y: sy(p.lo) + 20 + gap, a });
+    for (const x of [W - m.r, (xNow + W - m.r) / 2, xNow - 8]) far.push({ x, y: m.t + 14, a: "end" }, { x, y: H - m.b - 8, a: "end" });
+    if (S.fcp.length && !placeLabel(lab, bandTexts, bandCands.concat(far), "", edgeCtx, false)) placeLabel(lab, bandTexts, bandCands, "", ctx, true);
     if (state.showPortal && S.portal.length) {
       /* candidates along the portal line, on the side away from the Airlume line, end point first */
       const cands = [];
@@ -2296,8 +2310,32 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
   function areaInText(q) { const ql = " " + q.toLowerCase() + " "; for (const k in AREAS) if (ql.includes(k)) return { name: AREAS[k] }; return null; }
   const WEEKDAYS = [["sunday", "itwar", "itwaar"], ["monday", "peer", "pir"], ["tuesday", "mangal"], ["wednesday", "budh"], ["thursday", "jumerat", "jumeraat"], ["friday", "juma", "jumma"], ["saturday", "hafta ke din", "sanichar"]];
   const STOP = /\b(is|the|a|an|in|at|air|aqi|hawa|ki|ka|ke|which|what|how|better|worse|cleaner|more|less|polluted|than|now|abhi|ya|or|vs|versus|and|aur|compare|compared|to|with|mein|kya|hai|kaisi|kaisa)\b/g;
+  /* "6 pm", "shaam 6 baje", "raat 2 baje": the hour of the day (0 to 23) a question names, or null */
+  function clockIn(ql) {
+    const m = ql.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|baje|bajay|bajey)\b/);
+    if (!m) return null;
+    const n = +m[1], h = n % 12;
+    if (m[3] === "am") return h;
+    if (m[3] === "pm") return h + 12;
+    if (n >= 13) return n % 24;
+    if (/\b(subah|savere|sawere|fajr|morning)\b/.test(ql)) return h;
+    if (/\b(dopahar|dophar|afternoon)\b/.test(ql)) return h >= 10 ? h : h + 12;
+    if (/\b(shaam|sham|evening|maghrib)\b/.test(ql)) return h + 12;
+    if (/\b(raat|night|tonight)\b/.test(ql)) return h === 0 || h < 5 ? h : h + 12;
+    return h < 7 ? h + 12 : h;
+  }
+  /* what the code reads directly in the question holds even when a model filled the form */
+  function keepStated(form, q) {
+    const r = ruleForm(q);
+    if (r.beyond) { form.beyond = r.beyond; form.lead_hours = null; form.window = null; }
+    if (r.ago) { form.intent = "past"; form.ago = r.ago; form.window = form.clock = form.date = null; }
+    if (clockIn(q.toLowerCase()) != null && r.lead_hours && ["forecast", "health", "station"].includes(form.intent)) { form.lead_hours = r.lead_hours; form.window = null; }
+    if (r.intent === "compare_time" && r.day === "yesterday") { form.intent = "compare_time"; form.day = "yesterday"; }
+  }
   function ruleForm(q) {
-    const nq = normalise(q), ql = nq.text;
+    const nq = normalise(q);
+    /* "aaj kal hawa kaisi hai" means nowadays, not tomorrow ("aaj kal se behtar" still compares today with yesterday) */
+    const ql = /\b(will|hoga|hogi|honge|rahega|rahegi|rahenge|gi|ga|ge)\b/.test(nq.text) ? nq.text : nq.text.replace(/\b(aaj ?kal|aajkal)\b(?!\s+(se|ke|ki|aur|ya)\b)/g, "abhi");
     const sts = stationsInText(ql), st = sts[0] || null;
     let win = null;
     if (/\bschool\b/.test(ql)) win = "school";
@@ -2305,15 +2343,19 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     else if (/\b(evening|shaam|sham|maghrib)\b/.test(ql)) win = "evening";
     else if (/\b(night|tonight|raat)\b/.test(ql)) win = "night";
     /* tense: "kal" is both yesterday and tomorrow, so the verb decides; with no tense word it is read as tomorrow, and the answer says so */
-    const pastW = /\b(yesterday|last night|last evening|pichli raat|guzri raat|was|were|tha|thi|thay|ago|pehle|pehlay|before|earlier)\b/.test(ql);
-    const futW = /\b(will|hoga|hogi|hogay|honge|gi|ga|ge|tomorrow|next|agle|forecast)\b/.test(ql);
     const hasKal = /\bkal\b/.test(ql);
+    /* "kal ... rahi" is past unless a present or future word follows ("kam ho rahi hai") */
+    const pastW = /\b(yesterday|last night|last evening|pichli raat|guzri raat|was|were|tha|thi|thay|ago|pehle|pehlay|before|earlier)\b/.test(ql) || (hasKal && /\b(rahi|raha|rahay|rahe)\b(?!\s+(hai|hain|ho|hoon|hun)\b)/.test(ql));
+    const futW = /\b(will|hoga|hogi|hogay|honge|rahega|rahegi|rahenge|rahengay|gi|ga|ge|tomorrow|next|agle|forecast)\b/.test(ql);
+    /* "kya kal se behtar hai?": a present-tense comparison with "kal" compares with yesterday; hoga/hogi would mean tomorrow */
+    const vsYday = !futW && /\bkal (se|ke muqabl\w*|ki nisbat)\b.*\b(behtar|kharab|bura|buri|saaf)\b/.test(ql) && /\b(hai|hain)\b/.test(ql);
     let day = null, kalGuess = false, past = false;
-    if (/\b(yesterday|last night|last evening|pichli raat|guzri raat)\b/.test(ql) || (hasKal && pastW && !futW)) { day = "yesterday"; past = true; }
+    if (vsYday) day = "yesterday";
+    else if (/\b(yesterday|last night|last evening|pichli raat|guzri raat)\b/.test(ql) || (hasKal && pastW && !futW)) { day = "yesterday"; past = true; }
     else if (/\btomorrow\b/.test(ql) || hasKal) { day = "tomorrow"; if (hasKal && !futW && !pastW) kalGuess = true; }
     else if (/\b(today|aaj|tonight)\b/.test(ql)) day = "today";
-    const m = ql.match(/(\d{1,2})\s*(h\b|hr|hrs|hour|hours|ghante|ghanta|ghantay)/);
-    let lead = m ? Math.max(1, Math.min(24, +m[1])) : null;
+    const m = ql.match(/\b(\d{1,4})\s*(h\b|hr|hrs|hour|hours|ghante|ghanta|ghantay|ghanton)/);
+    let lead = m && +m[1] >= 1 ? +m[1] : null, beyond = null, ago = null;
     /* "2 hours ago", "2 ghante pehle": a past hour counted back from now */
     const agoW = /\b(ago|pehle|pehlay|before|earlier)\b/.test(ql);
     if (!past && pastW && !futW && (win || lead != null && agoW || /\b\d{1,2}(:\d{2})?\s*(am|pm|baje)\b/.test(ql))) past = true;
@@ -2321,28 +2363,30 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     let date = null;
     const wdi = WEEKDAYS.findIndex(ws => ws.some(w => new RegExp("\\b" + w + "\\b").test(ql)));
     if (wdi >= 0 && !futW) { const nowMs0 = parseT(state.data.now.at), back = (new Date(nowMs0).getUTCDay() - wdi + 7) % 7; date = dayKey(nowMs0 - back * 24 * HOUR); past = true; }
-    const ck = ql.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|baje)\b/);
-    let clock = null;
-    if (ck) { let h = +ck[1] % 12; if (ck[3] === "pm") h += 12; if (ck[3] === "baje" && h < 7) h += 12; clock = h; }
+    const ck = clockIn(ql);
+    let clock = past ? ck : null;
+    /* more than 24 hours back: keep the real number of hours, so it is never read as a nearer one */
+    if (past && agoW && lead > 24) { ago = lead; lead = null; }
+    else if (!past && lead > 24) { if (/\b(last|past|pichle|pichlay|guzray)\b/.test(ql)) lead = null; else { beyond = lead; lead = null; } }
     if (past && lead != null && agoW && clock == null) {
       const nowH = hourOf(parseT(state.data.now.at));
       clock = nowH - lead;
       if (clock < 0) { clock += 24; day = "yesterday"; }
       lead = null;
     }
-    if (lead == null && ck && !win && !past) {
-      let h = +ck[1] % 12; if (ck[3] === "pm") h += 12;
-      if (ck[3] === "baje" && h < 7) h += 12;
+    /* a stated clock time is more exact than "morning" or "shaam", so it wins over the window */
+    if (lead == null && beyond == null && ck != null && !past) {
       const nowH = hourOf(parseT(state.data.now.at));
-      lead = ((h - nowH) % 24 + 24) % 24 || 24;
+      lead = day === "tomorrow" ? 24 + ck - nowH : ((ck - nowH) % 24 + 24) % 24 || 24;
+      if (lead > 24) { beyond = lead; lead = null; }
     }
     let who = null;
     if (/(grandmother|grandfather|grandma|grandpa|elderly|old (people|parents|man|woman)|buzurg|ammi|abbu|nani|dadi|nana|dada|parents|walid)/.test(ql)) who = "elderly";
     else if (/(child|children|kid|kids|bach|school|baby)/.test(ql)) who = "child";
-    const num = (ql.match(/\b(\d{1,3})\b(?!\s*(h\b|hr|hour|ghant|am|pm|baje|:))/) || [])[1];
+    const num = (ql.match(/\b(\d{1,3})\b(?!\s*(h\b|hr|hour|ghant|am|pm|baj|:))/) || [])[1];
     const oc = !st && OTHER_CITIES.find(c => new RegExp("\\b" + c + "\\b").test(ql));
     const area = !st && areaInText(ql);
-    const CT = /(better|worse|behtar|bura|buri|kharab|cleaner|dirtier|saaf).*(than|\bse\b|today|aaj|now|abhi|yesterday|tonight|raat|tomorrow|kal|later)|(tonight|tomorrow|kal|raat|later).*(better|worse|behtar|kharab|bura|buri)/;
+    const CT = /(better|worse|behtar|bura|buri|kharab|cleaner|dirtier|saaf)\b.*(than|\bse\b|today|aaj|now|abhi|yesterday|tonight|raat|tomorrow|kal|later)|(tonight|tomorrow|kal|raat|later).*(better|worse|behtar|kharab|bura|buri)\b/;
     const sides = ql.split(/\bvs\.?\b|\bversus\b|\bor\b|\band\b|\baur\b|\bya\b|\bcompared? (?:to|with)\b/).map(x => x.trim()).filter(Boolean);
     let intent = "unknown", order = null, guess = false, places = null;
     if (oc) intent = "other_city";
@@ -2351,7 +2395,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     else if (past) intent = "past";
     /* week superlatives before trend: "highest this week" is about the last 7 days */
     else if (/(highest|peak|lowest|max|min|worst|best).*(week|hafte|7 din)|(week|hafte).*(highest|peak|lowest)/.test(ql)) intent = "week";
-    else if (/(\bmean|meaning|matlab|what is an? aqi|aqi kya hai|what does)/.test(ql) || /\b\d{2,3}\b.*\b(kya|matlab|mean)\b/.test(ql)) intent = "explain";
+    else if (/(\bmean|meaning|matlab|what is an? aqi|aqi kya hai|what does)/.test(ql) || /\b\d{2,3}\b(?!\s*(h\b|hr|hour|ghant|am|pm|baj|:)).*\b(kya|matlab|mean)\b/.test(ql)) intent = "explain";
     else if (sides.length >= 2 && sts.length >= 1 && /(vs|versus|compare|compared|better|worse|cleaner|\bor\b|\bya\b|zyada|kam)/.test(ql)) {
       intent = "compare";
       places = sides.map(sd => { const ss = stationsInText(sd); return ss.length ? ss[0].name : sd.replace(STOP, " ").replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim().replace(/\b[a-z]/g, c => c.toUpperCase()); }).filter(Boolean).slice(0, 3);
@@ -2374,9 +2418,9 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     else if (/(forecast|next|tomorrow|kal|later|aage|agle|will|hoga|hogi|peak|evening|sham|shaam|tonight|raat|subah|morning)/.test(ql) || lead != null || win) intent = "forecast";
     else if (/(now|abhi|current|right now)/.test(ql)) intent = "now";
     else if (/(today|aaj|aqi|hawa|air|smog|pollution)/.test(ql)) { intent = "now"; guess = true; }
-    return { intent, station: st ? st.name : null, lead_hours: intent === "past" ? null : lead, window: win, day: intent === "past" ? (day || "today") : intent === "compare_time" ? day : day === "yesterday" ? null : day, order, who, number: num != null && intent === "explain" ? +num : null, places,
-      clock: intent === "past" ? clock : null, date: intent === "past" ? date : null, area: area || null,
-      language: qLang(q), guess: guess || undefined, fuzzy: nq.fuzzy || undefined, kal: kalGuess && intent !== "past" ? true : undefined };
+    return { intent, station: st ? st.name : null, lead_hours: intent === "past" ? null : lead, window: ck != null && intent !== "compare_time" ? null : win, day: intent === "past" ? (day || "today") : intent === "compare_time" ? day : day === "yesterday" ? null : day, order, who, number: num != null && intent === "explain" ? +num : null, places,
+      clock: intent === "past" ? clock : null, date: intent === "past" ? date : null, area: area || null, beyond: beyond || undefined, ago: intent === "past" && ago ? ago : undefined,
+      language: qLang(q), guess: (guess && !beyond) || undefined, fuzzy: nq.fuzzy || undefined, kal: kalGuess && intent !== "past" ? true : undefined };
   }
   function validForm(f) {
     if (!f || typeof f !== "object" || !INTENTS.includes(f.intent)) return null;
@@ -2527,7 +2571,16 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
       return null;
     };
     const nowWord = TL(L, "ans.now_word", "Now");
-    if (f.intent === "now") {
+    if (f.beyond && ["now", "forecast", "health", "station", "rank", "best_time", "area", "unknown"].includes(f.intent)) {
+      /* further ahead than the forecast reaches: say so first, then give the furthest hour, labelled as that */
+      const pts = fcPoints(), p = pts[pts.length - 1];
+      if (!p) { out.main = TL(L, "ans.fc_none", "No forecast is available for the next 24 hours."); return out; }
+      const t = parseT(p.t);
+      out.main = fill(TL(L, "ans.fc_beyond", "{n} h ahead is outside the 24 hours Airlume forecasts, which run to {end}."), { n: f.beyond, end: relDay(t, nowMs, L) });
+      out.lines.push(fill(TL(L, "ans.fc_far", "The furthest hour it does forecast is {when}: {aqi} ({band}), with an 80% range of {lo}–{hi}."), { when: relDay(t, nowMs, L), aqi: aqiStr(p.aqi), band: bn(p.aqi), lo: isNum(p.lo) ? p.lo : "–", hi: isNum(p.hi) ? aqiStr(p.hi) : "–" }));
+      if (f.intent === "health" && isNum(d.now.aqi)) { out.lines.push(TL(L, "ans.health_now_instead", "Here is the advice for the current reading instead."), verdictLine(d.now.aqi, f.who, nowWord, L)); adviceLines(d.now.aqi, f.who, L, out); }
+      out.show = showChart(L, t);
+    } else if (f.intent === "now") {
       /* compare with yesterday only when both hours have a number, and only as far as the cap allows */
       const cd = capDiff(d.now.aqi, d.now.yesterday);
       const tpl = !isNum(d.now.aqi) ? null
@@ -2661,12 +2714,18 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
       }
     } else if (f.intent === "best_time") {
       /* the lowest expected hour in the window or day asked about, with its range and band */
-      const r = f.window || f.day ? resolveTime(f) : { kind: "all", pts: fcPoints().map(p => Object.assign({ ms: parseT(p.t) }, p)) };
+      const all = fcPoints().map(p => Object.assign({ ms: parseT(p.t) }, p));
+      /* resolveTime has no "today" day: it is the forecast hours that fall on today */
+      const r = !f.window && f.day === "today" ? { kind: "day", pts: all.filter(p => dayKey(p.ms) === dayKey(nowMs)) }
+        : f.window || f.day ? resolveTime(f) : { kind: "all", pts: all };
       const pts = (r.pts || []).filter(p => isNum(p.aqi));
       if (!pts.length) out.main = r.kind === "out" ? fill(TL(L, "ans.fc_out", "That time is outside the 24 hours Airlume forecasts, which run to {end}."), { end: relDay(r.endMs || nowMs, nowMs, L) }) : TL(L, "ans.fc_none", "No forecast is available for the next 24 hours.");
       else {
         const lo = pts.reduce((x, p) => p.aqi < x.aqi ? p : x, pts[0]);
         out.main = fill(TL(L, "ans.best", "Lowest expected: {aqi} at {when} (80% range {lo}–{hi}), {band}."), { aqi: aqiStr(lo.aqi), when: relDay(lo.ms, nowMs, L), lo: isNum(lo.lo) ? lo.lo : "–", hi: isNum(lo.hi) ? aqiStr(lo.hi) : "–", band: bn(lo.aqi) });
+        /* say so when the forecast stops before the day or window asked about does */
+        if (f.window && r.nAll && r.pts.length < r.nAll) out.lines.push(fill(TL(L, "ans.fc_window_part", "The forecast covers {n} of the {m} hours in that window."), { n: r.pts.length, m: r.nAll }));
+        else if (!f.window && f.day === "tomorrow" && pts[pts.length - 1].ms < dayStart(nowMs) + 47 * HOUR) out.lines.push(fill(TL(L, "ans.best_part", "The forecast reaches only {time} tomorrow, so later hours of tomorrow are not compared."), { time: fmtHM(pts[pts.length - 1].ms) }));
         const a = advisoryFor(lo.aqi);
         if (a && advText(a, "public", L)[0]) out.lines.push(fill(TL(L, "ans.v_adv", "Punjab advisory: \u201c{line}\u201d"), { line: advText(a, f.who ? "vulnerable" : "public", L)[0] }));
         out.lines.push(coverage(L).text);
@@ -2710,7 +2769,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
           focusT = pts[0].t;
         }
       } else {
-        let t = f.clock != null ? base + f.clock * HOUR : f.day === "yesterday" ? nowMs - 24 * HOUR : nowMs;
+        let t = f.ago ? nowMs - f.ago * HOUR : f.clock != null ? base + f.clock * HOUR : f.day === "yesterday" ? nowMs - 24 * HOUR : nowMs;
         if (t > nowMs) t -= 24 * HOUR;
         if (!Hm.has(t)) out.main = notStored(pw(t));
         else { out.main = fill(TL(L, "ans.past_point", "At {when} the city AQI was {aqi} ({band})."), { when: pw(t), aqi: aqiStr(Hm.get(t)), band: bn(Hm.get(t)) }); focusT = t; }
@@ -2862,7 +2921,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     let form = null, by = "";
     const raw = await modelForm(q);
     form = validForm(raw);
-    if (form) by = TL(qLang(q), "ask.by_model", "Claude filled this form (through claude.ai); code checked it and wrote the answer from the published numbers.");
+    if (form) { keepStated(form, q); by = TL(qLang(q), "ask.by_model", "Claude filled this form (through claude.ai); code checked it and wrote the answer from the published numbers."); }
     else {
       form = ruleForm(q);
       by = sampleFn ? TL(qLang(q), "ask.by_rule_fallback", "The model's form did not pass the check, so the rule-based reader filled it; code wrote the answer.")
@@ -3068,6 +3127,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     const st = liveStations().slice().sort((a, b) => b.aqi - a.aqi);
     const ids = [];
     const add = id => { if (id && !ids.includes(id)) ids.push(id); };
+    if (st.length) add(st[0].id);
     add(state.sel); add(state.hover);
     for (const x of st.slice(0, 3)) add(x.id);
     if (st.length > 3) add(st[st.length - 1].id);
@@ -3133,6 +3193,14 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
           ok = b; break;
         }
         if (ok) break;
+      }
+      /* the worst and the selected station are never dropped: search further out, the leader line shows which column */
+      if (!ok && (id === state.sel || id === want[0])) {
+        for (let d = 30; d <= 240 && !ok; d += 14) for (let k = 0; k < 16 && !ok; k++) {
+          const cx = x - w / 2 + Math.cos(k * Math.PI / 8) * (d + w / 2), cy = y - h / 2 + Math.sin(k * Math.PI / 8) * d;
+          const b = { x: cx, y: cy, w, h };
+          if (cx >= 4 && cy >= 4 && cx + w <= W - 4 && cy + h <= H - 4 && !rectsHit(ui, b) && !placed.some(p => rectsHit(p, b))) ok = b;
+        }
       }
       if (!ok) { el.style.display = "none"; continue; }
       placed.push(ok);
@@ -3219,6 +3287,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
   }
   function show3dFallback(why) {
     deckFailed = true;
+    $("#map-labels").classList.remove("handoff");
     $("#map-sk").hidden = true;
     $("#map3d").hidden = true;
     $("#map-ui").hidden = true;
@@ -3237,7 +3306,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     const sc = Math.min((W - 2 * pad) / sw, (H - 2 * pad) / sh);
     const ox = (W - sw * sc) / 2, oy = (H - sh * sc) / 2;
     const P = s => [ox + (s.lon - g.x0) * k * sc, oy + (g.y1 - s.lat) * sc];
-    const want = labelSet(), circles = svgEl("g", null, svg), labs = svgEl("g", null, svg), placed = [];
+    const want = labelSet(), circles = svgEl("g", null, svg), labs = svgEl("g", { class: "fl-lab" }, svg), placed = [];
     const pts = state.data.stations.filter(s => stState(s) !== "none").sort((a, b) => a.aqi - b.aqi);
     for (const s of pts) {
       const [x, y] = P(s), r = Math.min(20, 6 + Math.sqrt(s.aqi) * 0.6);
@@ -3252,7 +3321,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     const ctx = { x0: 4, x1: W - 4, y0: 4, y1: H - 4, boxes: [], lines: [] };
     /* labels in AQI order, worst first, so the worst station is always named; a label set further out gets a leader line */
     const order = want.map(stationById).filter(s => s && stState(s) !== "none").sort((a, b) => b.aqi - a.aqi);
-    const leads = svgEl("g", null, svg); svg.insertBefore(leads, labs);
+    const leads = svgEl("g", { class: "fl-lab" }, svg); svg.insertBefore(leads, labs);
     order.forEach((s, n) => {
       const id = s.id, [x, y] = P(s), r = Math.min(20, 6 + Math.sqrt(s.aqi) * 0.6), d = r + 26;
       ctx.boxes = placed.filter(b => b.own !== id).concat(ctx.boxes.filter(b => !b.own));
@@ -3260,7 +3329,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
       let t = placeLabel(labs, txt, [{ x, y: y - r - 6, a: "middle" }, { x: x + r + 4, y: y + 4 }, { x: x - r - 4, y: y + 4, a: "end" }, { x, y: y + r + 16, a: "middle" }], "ink b", ctx, false), far = false;
       if (!t) {
         const fc = [{ x: x + d, y: y - d + 4 }, { x: x - d, y: y - d + 4, a: "end" }, { x: x + d, y: y + d }, { x: x - d, y: y + d, a: "end" }, { x, y: y - d - 10, a: "middle" }, { x, y: y + d + 14, a: "middle" }];
-        t = placeLabel(labs, txt, fc, "ink b", ctx, n === 0); far = !!t;
+        t = placeLabel(labs, txt, fc, "ink b", ctx, n === 0 || id === state.sel); far = !!t;
       }
       if (!t) return;
       const bb = t.getBBox(); placed.push({ x: bb.x - 2, y: bb.y - 1, w: bb.width + 4, h: bb.height + 2 });
@@ -3297,6 +3366,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
           onError: () => {}
         });
         $("#map-sk").hidden = true;
+        if (!$("#map-flat").hidden) $("#map-labels").classList.add("handoff");
         $("#map-ui").hidden = false;
         const cv = $("#map3d canvas"); if (cv) cv.tabIndex = -1;   /* the station list is the keyboard equivalent */
         /* the start-up is split: the empty view first, then (after a yield to input) the layers, then the columns grow
@@ -3310,7 +3380,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
           idleOnce(() => requestAnimationFrame(() => {
             $("#map3d").classList.add("ready");
             const flat = $("#map-flat"); flat.classList.add("out");
-            setTimeout(() => { flat.hidden = true; flat.classList.remove("out"); }, reduced() ? 0 : MOTION.d3);
+            setTimeout(() => { flat.hidden = true; flat.classList.remove("out"); $("#map-labels").classList.remove("handoff"); }, reduced() ? 0 : MOTION.d3);
             growColumns();
           }));
         });
@@ -4132,7 +4202,18 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     const pill = seg.querySelector(".pill"), b = seg.querySelector("button[aria-pressed=true]");
     if (!pill) return;
     if (!b || !seg.offsetWidth) { pill.style.clipPath = "inset(0 100% 0 0 round 999px)"; return; }
+    pill.style.width = "0px";   /* so an earlier width cannot hold the scroll width open */
     const W = seg.scrollWidth; pill.style.width = W + "px";
+    clear(pill);
+    for (const btn of seg.querySelectorAll("button")) {
+      if (btn.hidden || !btn.offsetWidth) continue;
+      const cs = getComputedStyle(btn), c = htmlEl("span", btn.className, null, pill);
+      for (const n of btn.childNodes) c.appendChild(n.cloneNode(true));
+      for (const el of c.querySelectorAll("[id]")) el.removeAttribute("id");
+      for (const p of ["fontFamily", "fontSize", "fontWeight", "letterSpacing", "lineHeight", "paddingLeft", "paddingRight", "paddingTop", "paddingBottom", "columnGap", "direction"]) c.style[p] = cs[p];
+      if (btn.lang) c.lang = btn.lang;
+      Object.assign(c.style, { left: btn.offsetLeft + "px", top: (btn.offsetTop - pill.offsetTop) + "px", width: btn.offsetWidth + "px", height: btn.offsetHeight + "px", boxSizing: "border-box" });
+    }
     pill.style.clipPath = "inset(0 " + (W - b.offsetLeft - b.offsetWidth) + "px 0 " + b.offsetLeft + "px round 999px)";
     if (!pill.classList.contains("ready")) requestAnimationFrame(() => pill.classList.add("ready"));
   }

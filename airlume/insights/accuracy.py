@@ -118,8 +118,9 @@ def forecast_rows(d: dict | None, source: str) -> list[AccuracyRow]:
     if not d:
         return [AccuracyRow("Airlume's 1-hour forecast against the portal's own", "not yet scored on this machine",
                             "-", "-", "run scripts/score_forecasts.py")]
+    served = d.get("served_model") or "gbm"      # the model the page draws; older files name none
     for h in d.get("head_to_head") or []:
-        if h.get("lead") == 1 and h.get("model") == "gbm" and h.get("issue_age_h") == 0:
+        if h.get("lead") == 1 and h.get("model") == served and h.get("issue_age_h") == 0:
             # diff is ours minus theirs, so negative is better. An interval entirely
             # below zero is better, entirely above is worse, and one that straddles
             # zero shows no difference. Calling a significantly worse forecast "not
@@ -135,8 +136,14 @@ def forecast_rows(d: dict | None, source: str) -> list[AccuracyRow]:
                 f"mean error {h['model_mae']:.1f} against {h['portal_mae']:.1f}: "
                 f"{abs(h['diff']):.1f} points {'lower' if h['diff'] < 0 else 'higher'} "
                 f"(95% CI {h['diff_lo']:.1f} to {h['diff_hi']:.1f}), {verdict}",
-                f"{h['n']:,} forecast hours on {h['days']} days", d.get("series_range", "-"), source)]
+                f"{h['n']:,} forecast hours on {h['days']} days", _holdout_period(d), source)]
     return []
+
+
+def _holdout_period(d: dict) -> str:
+    """The head-to-head covers the hold-out only, so the whole series range would mislead."""
+    r = str(d.get("series_range") or "-")
+    return f"hold-out days only, up to {r.split(' to ')[1][:10]}" if " to " in r else r
 
 
 def accuracy_rows(root: Path = ROOT) -> list[AccuracyRow]:

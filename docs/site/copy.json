@@ -266,7 +266,10 @@
    "d_best": "the cleanest hour",
    "d_area": "a place that is not a station",
    "show_list": "See all stations",
-   "cmp_diff_least": "{hi} is at least {d} points higher than {lo}."
+   "cmp_diff_least": "{hi} is at least {d} points higher than {lo}.",
+   "fc_beyond": "{n} h ahead is outside the 24 hours Airlume forecasts, which run to {end}.",
+   "fc_far": "The furthest hour it does forecast is {when}: {aqi} ({band}), with an 80% range of {lo}–{hi}.",
+   "best_part": "The forecast reaches only {time} tomorrow, so later hours of tomorrow are not compared."
   },
   "ask": {
    "button": "Ask",
@@ -792,7 +795,10 @@
    "ct_yday": "kal isi ghante",
    "ct_main": "{a_when} taqreeban {a} ({a_band}), jabke {b_when} {b} ({b_band}): {verdict}.",
    "show_list": "Saare stations dekhein",
-   "cmp_diff_least": "{hi} ka AQI {lo} se kam az kam {d} points zyada hai."
+   "cmp_diff_least": "{hi} ka AQI {lo} se kam az kam {d} points zyada hai.",
+   "fc_beyond": "{n} ghante baad ka waqt Airlume ke 24 ghante ke forecast se bahar hai, jo {end} tak hai.",
+   "fc_far": "Sab se door ka forecast {when} ka hai: {aqi} ({band}), 80% range {lo}–{hi}.",
+   "best_part": "Kal ka forecast sirf {time} tak hai, is liye kal ke baad wale ghante shamil nahi."
   },
   "ask": {
    "button": "Poochein",

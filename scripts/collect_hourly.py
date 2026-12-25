@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd  # noqa: E402
 
 from airlume.collectors import epa, openmeteo, openmeteo_weather  # noqa: E402
-from airlume.pipeline import archive  # noqa: E402
+from airlume.pipeline import archive, fetch_log  # noqa: E402
 from airlume.pipeline.registry import Registry  # noqa: E402
 from airlume.pipeline.store import Store  # noqa: E402
 
@@ -32,6 +32,7 @@ def run(dry_run: bool = False) -> int:
     reg = Registry.load()
     ok = 0
     results: dict[str, pd.DataFrame] = {}
+    portal_read_at = datetime.now(timezone.utc)   # for the fetch log, taken before the request
 
     # 1. Punjab EPA, Lahore stations
     try:
@@ -120,6 +121,10 @@ def run(dry_run: bool = False) -> int:
     for table, df in results.items():
         touched = archive.export(table, df)
         print(f"[{table}] {len(df)} rows -> archive: {[str(p.relative_to(archive.ROOT)) for p in touched]}")
+    try:
+        fetch_log.record(results, portal_read_at)
+    except Exception as e:   # the log must never cost a reading
+        print(f"[fetch-log] skipped ({type(e).__name__})")
     try:
         store = Store()
         for table, df in results.items():

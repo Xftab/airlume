@@ -216,9 +216,10 @@ def network_city() -> dict:
     lookup = {c.name.lower(): c.city_id for c in Registry.load().cities}
     reg["city_id"] = [city_id_for(str(c), lookup) for c in reg["city"]]
     cid = reg.set_index("station_id")["city_id"].dropna().to_dict()
-    # NET-036 is archived (portal station 36, from 19 Dec) but not in the 2 Dec registry; its
-    # coordinates (32.93 N, 72.85 E) are Chakwal city, so it is assigned to PB-CKW.
+    # NET-036 (portal station 36, archived from 19 Dec) was not in the 2 Dec registry. It was added
+    # to the registry after the paper's first numbers, so it is taken out again for that variant.
     cid_fixed = {**cid, "NET-036": "PB-CKW"}
+    cid = {k: v for k, v in cid.items() if k != "NET-036"}
     out = {}
     for label, mapping in (("registry_as_of_2_dec", cid), ("with_NET_036_in_Chakwal", cid_fixed)):
         st = collections.defaultdict(dict)

@@ -42,6 +42,7 @@ from airlume.insights import faq as faq_mod  # noqa: E402
 from airlume.insights import portal_advisory as padv  # noqa: E402
 from airlume.insights import station_table as stab  # noqa: E402
 from airlume.insights import trend_grid as tgrid  # noqa: E402
+from airlume.insights.graded_response import SOURCE_LINE as GRADED_SOURCE_LINE  # noqa: E402
 from airlume.insights.graded_response import full_advisory, response_for_band  # noqa: E402
 from airlume.insights.priority import score_all_stations  # noqa: E402
 from airlume.insights.scenario import (  # noqa: E402
@@ -346,6 +347,9 @@ def _use_example(text: str) -> None:
 
 question = st.text_input("Ask about the air", key="ask", label_visibility="collapsed",
                          placeholder="Ask about the air in Lahore or any monitored city, in English or Roman Urdu")
+if model != "stub":
+    st.caption("Your question is sent to Groq, an outside language-model service, and is logged on this computer. "
+               "Please do not type personal details.")
 with st.container(key="chips"):
     for _col, _ex, _i in zip(st.columns(len(EXAMPLES)), EXAMPLES, range(len(EXAMPLES))):
         _col.button(_ex, key=f"ex{_i}", on_click=_use_example, args=(_ex,), width="stretch")
@@ -735,7 +739,7 @@ with st.expander(f"Every station in {_city_name}, worst first", expanded=False):
                 "row with no values, instead of disappearing from the table.")
         if _n_ceil > 1:
             _msg += (f" {_n_ceil} stations are at the published 500 ceiling, so the order among "
-                     "those is not known from the published number alone.")
+                     "those follows our estimate, not the published number.")
         st.caption(_msg)
 
 # ---------------------------------------------------------------- every named place
@@ -861,7 +865,10 @@ with tab_resp:
         if resolved is not None and resolved.station_id:
             picked = resp_frame[resp_frame["station_id"] == resolved.station_id]
         if picked.empty:
-            picked = resp_frame.nlargest(1, "aqi")
+            # 25 Dec 2026: rank on the shown value, as the answer card does. Ranking on the
+            # published value made two stations capped at 500 tie, and this tab could then
+            # name a different worst station from the rest of the page.
+            picked = resp_frame.nlargest(1, "aqi_shown")
             pick_note = "Showing the worst-reporting station in Lahore right now."
         else:
             pick_note = "Showing the station your question resolved to."
@@ -891,13 +898,7 @@ with tab_resp:
                 "government action": r.government_action,
             } for b in PUNJAB_BANDS if (r := response_for_band(b.label)) is not None])
             st.dataframe(table, hide_index=True, width="stretch")
-        st.caption(
-            "Compiled from the Punjab Smog Policy 2023, the National Environmental Quality "
-            "Standards, the WHO Air Quality Guidelines 2021 and the Lahore Smog Commission "
-            "recommendations 2023-2024. **General public-health guidance tied to a band, not "
-            "medical advice**, and not an instruction from any authority. The government-action "
-            "column records what those documents recommend at each level; it is not a claim "
-            "about what is being done.")
+        st.caption(GRADED_SOURCE_LINE)
 
 with tab_adv:
     st.markdown(
@@ -932,8 +933,8 @@ with tab_scn:
     st.caption(
         "How many anti-smog guns it would take to cover an area, under assumptions you set. "
         "**This is arithmetic about coverage, not a prediction that the air would improve.** "
-        "Published work on anti-smog guns in Delhi generally finds limited local effect "
-        "(Gupta et al. 2022). Airlume does not model the effect and does not claim one.")
+        "An analysis for Delhi found limited evidence that anti-smog guns work "
+        "([CEEW, 18 Nov 2025](https://www.ceew.in/node/4774)). Airlume does not model the effect and does not claim one.")
     zone_names = list(LAHORE_ZONES)
     sc1, sc2 = st.columns(2)
     with sc1:
@@ -986,7 +987,7 @@ with tab_fc:
         fc["target_ts"] = pd.to_datetime(fc["target_ts"], utc=True).dt.tz_convert(KARACHI)
         fc["source"] = fc["source"].map({"punjab_epa_forecast": "EPA Punjab forecast", "open_meteo_cams_forecast": "CAMS model (Open-Meteo)"}).fillna(fc["source"])
         issued = pd.to_datetime(fc["issued_at"].iloc[0], utc=True).tz_convert(KARACHI)
-        st.caption(f"Issued {issued:%d %b %H:%M} PKT. These are relayed forecasts, not ours; whose they are is always shown.")
+        st.caption(f"Issued {issued:%d %b %H:%M} PKT. The line marked Forecast is Airlume's own. The other forecasts are relayed from EPA Punjab and CAMS, and each is named.")
         # Our own forecast beside the relayed ones (3 Dec 2026). The band is this model's
         # measured error, the sentence is written by airlume/forecast/serve.py from the scored
         # numbers, and nothing is claimed at a lead time where the interval includes zero.

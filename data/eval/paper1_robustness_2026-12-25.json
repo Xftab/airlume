@@ -1,0 +1,672 @@
+{
+ "data_cut_commit": "bc998b50",
+ "lahore_station_hours": 6867,
+ "network_station_hours": 6663,
+ "gas_rule_rivals": {
+  "lahore": {
+   "post_change_station_hours": 3054,
+   "decisive_hours": 33,
+   "decisive_days": 16,
+   "decisive_stations": 6,
+   "decisive_by_gas": {
+    "co": 19,
+    "no2": 8,
+    "o3": 6
+   },
+   "pm_only_exact_on_decisive": 33,
+   "averaging": {
+    "gases_8h_pm_hourly": {
+     "any_hours_held": {
+      "decisive": {
+       "hours": 33,
+       "rival_exact": 25,
+       "pm_only_exact": 33,
+       "same_prediction_cannot_separate": 25,
+       "predictions_differ": 8,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 8,
+       "differ_days": 6
+      },
+      "all_post_change": {
+       "hours": 3054,
+       "rival_exact": 3036,
+       "pm_only_exact": 3048,
+       "same_prediction_cannot_separate": 3042,
+       "predictions_differ": 12,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 12,
+       "differ_days": 9
+      }
+     },
+     "at_least_75pct": {
+      "decisive": {
+       "hours": 2,
+       "rival_exact": 2,
+       "pm_only_exact": 2,
+       "same_prediction_cannot_separate": 2,
+       "predictions_differ": 0,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 0,
+       "differ_days": 0
+      },
+      "all_post_change": {
+       "hours": 614,
+       "rival_exact": 611,
+       "pm_only_exact": 613,
+       "same_prediction_cannot_separate": 612,
+       "predictions_differ": 2,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 2,
+       "differ_days": 2
+      }
+     }
+    },
+    "gases_24h_pm_hourly": {
+     "any_hours_held": {
+      "decisive": {
+       "hours": 33,
+       "rival_exact": 25,
+       "pm_only_exact": 33,
+       "same_prediction_cannot_separate": 25,
+       "predictions_differ": 8,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 8,
+       "differ_days": 5
+      },
+      "all_post_change": {
+       "hours": 3054,
+       "rival_exact": 2982,
+       "pm_only_exact": 3048,
+       "same_prediction_cannot_separate": 2988,
+       "predictions_differ": 66,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 66,
+       "differ_days": 16
+      }
+     },
+     "at_least_75pct": {
+      "decisive": {
+       "hours": 0,
+       "rival_exact": 0,
+       "pm_only_exact": 0,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 0,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 0,
+       "differ_days": 0
+      },
+      "all_post_change": {
+       "hours": 85,
+       "rival_exact": 85,
+       "pm_only_exact": 85,
+       "same_prediction_cannot_separate": 85,
+       "predictions_differ": 0,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 0,
+       "differ_days": 0
+      }
+     }
+    },
+    "all_8h": {
+     "any_hours_held": {
+      "decisive": {
+       "hours": 33,
+       "rival_exact": 1,
+       "pm_only_exact": 33,
+       "same_prediction_cannot_separate": 1,
+       "predictions_differ": 32,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 32,
+       "differ_days": 16
+      },
+      "all_post_change": {
+       "hours": 3054,
+       "rival_exact": 492,
+       "pm_only_exact": 3048,
+       "same_prediction_cannot_separate": 494,
+       "predictions_differ": 2560,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 2556,
+       "differ_days": 42
+      }
+     },
+     "at_least_75pct": {
+      "decisive": {
+       "hours": 2,
+       "rival_exact": 0,
+       "pm_only_exact": 2,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 2,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 2,
+       "differ_days": 2
+      },
+      "all_post_change": {
+       "hours": 604,
+       "rival_exact": 2,
+       "pm_only_exact": 603,
+       "same_prediction_cannot_separate": 2,
+       "predictions_differ": 602,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 601,
+       "differ_days": 19
+      }
+     }
+    },
+    "all_24h": {
+     "any_hours_held": {
+      "decisive": {
+       "hours": 33,
+       "rival_exact": 0,
+       "pm_only_exact": 33,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 33,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 33,
+       "differ_days": 16
+      },
+      "all_post_change": {
+       "hours": 3054,
+       "rival_exact": 34,
+       "pm_only_exact": 3048,
+       "same_prediction_cannot_separate": 34,
+       "predictions_differ": 3020,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 3014,
+       "differ_days": 42
+      }
+     },
+     "at_least_75pct": {
+      "decisive": {
+       "hours": 0,
+       "rival_exact": 0,
+       "pm_only_exact": 0,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 0,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 0,
+       "differ_days": 0
+      },
+      "all_post_change": {
+       "hours": 73,
+       "rival_exact": 0,
+       "pm_only_exact": 73,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 73,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 73,
+       "differ_days": 2
+      }
+     }
+    }
+   },
+   "suppression": {
+    "all_gases": {
+     "note": "identical to PM-only on every hour with particulates; only an hour without them, after the change is certain, could separate the two",
+     "hours_without_pm_from_rule_date": [
+      {
+       "station": "LHR-EG",
+       "pkt": "2026-11-12 23:00:00+05:00",
+       "published": 61.0,
+       "portal_names": "CO",
+       "gas_index": 61.0,
+       "after_change_bracket": false
+      }
+     ]
+    },
+    "leading_gas_only": {
+     "hours": 33,
+     "rival_exact": 33,
+     "pm_only_exact": 33,
+     "same_prediction_cannot_separate": 33,
+     "predictions_differ": 0,
+     "differ_rival_exact": 0,
+     "differ_pm_only_exact": 0,
+     "differ_days": 0
+    },
+    "gas_concentration_still_published_on_decisive_hours": 33
+   }
+  },
+  "network": {
+   "post_change_station_hours": 6524,
+   "decisive_hours": 45,
+   "decisive_days": 10,
+   "decisive_stations": 16,
+   "decisive_by_gas": {
+    "o3": 34,
+    "so2": 6,
+    "no2": 4,
+    "co": 1
+   },
+   "pm_only_exact_on_decisive": 45,
+   "averaging": {
+    "gases_8h_pm_hourly": {
+     "any_hours_held": {
+      "decisive": {
+       "hours": 45,
+       "rival_exact": 22,
+       "pm_only_exact": 45,
+       "same_prediction_cannot_separate": 22,
+       "predictions_differ": 23,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 23,
+       "differ_days": 8
+      },
+      "all_post_change": {
+       "hours": 6524,
+       "rival_exact": 6473,
+       "pm_only_exact": 6504,
+       "same_prediction_cannot_separate": 6493,
+       "predictions_differ": 31,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 31,
+       "differ_days": 9
+      }
+     },
+     "at_least_75pct": {
+      "decisive": {
+       "hours": 0,
+       "rival_exact": 0,
+       "pm_only_exact": 0,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 0,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 0,
+       "differ_days": 0
+      },
+      "all_post_change": {
+       "hours": 1755,
+       "rival_exact": 1750,
+       "pm_only_exact": 1751,
+       "same_prediction_cannot_separate": 1754,
+       "predictions_differ": 1,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 1,
+       "differ_days": 1
+      }
+     }
+    },
+    "gases_24h_pm_hourly": {
+     "any_hours_held": {
+      "decisive": {
+       "hours": 45,
+       "rival_exact": 30,
+       "pm_only_exact": 45,
+       "same_prediction_cannot_separate": 30,
+       "predictions_differ": 15,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 15,
+       "differ_days": 7
+      },
+      "all_post_change": {
+       "hours": 6524,
+       "rival_exact": 6480,
+       "pm_only_exact": 6504,
+       "same_prediction_cannot_separate": 6500,
+       "predictions_differ": 24,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 24,
+       "differ_days": 10
+      }
+     },
+     "at_least_75pct": {
+      "decisive": {
+       "hours": 0,
+       "rival_exact": 0,
+       "pm_only_exact": 0,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 0,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 0,
+       "differ_days": 0
+      },
+      "all_post_change": {
+       "hours": 539,
+       "rival_exact": 538,
+       "pm_only_exact": 538,
+       "same_prediction_cannot_separate": 539,
+       "predictions_differ": 0,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 0,
+       "differ_days": 0
+      }
+     }
+    },
+    "all_8h": {
+     "any_hours_held": {
+      "decisive": {
+       "hours": 45,
+       "rival_exact": 0,
+       "pm_only_exact": 45,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 45,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 45,
+       "differ_days": 10
+      },
+      "all_post_change": {
+       "hours": 6524,
+       "rival_exact": 1056,
+       "pm_only_exact": 6504,
+       "same_prediction_cannot_separate": 1061,
+       "predictions_differ": 5463,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 5448,
+       "differ_days": 14
+      }
+     },
+     "at_least_75pct": {
+      "decisive": {
+       "hours": 0,
+       "rival_exact": 0,
+       "pm_only_exact": 0,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 0,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 0,
+       "differ_days": 0
+      },
+      "all_post_change": {
+       "hours": 1725,
+       "rival_exact": 23,
+       "pm_only_exact": 1721,
+       "same_prediction_cannot_separate": 23,
+       "predictions_differ": 1702,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 1698,
+       "differ_days": 8
+      }
+     }
+    },
+    "all_24h": {
+     "any_hours_held": {
+      "decisive": {
+       "hours": 45,
+       "rival_exact": 0,
+       "pm_only_exact": 45,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 45,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 45,
+       "differ_days": 10
+      },
+      "all_post_change": {
+       "hours": 6524,
+       "rival_exact": 231,
+       "pm_only_exact": 6504,
+       "same_prediction_cannot_separate": 231,
+       "predictions_differ": 6293,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 6273,
+       "differ_days": 14
+      }
+     },
+     "at_least_75pct": {
+      "decisive": {
+       "hours": 0,
+       "rival_exact": 0,
+       "pm_only_exact": 0,
+       "same_prediction_cannot_separate": 0,
+       "predictions_differ": 0,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 0,
+       "differ_days": 0
+      },
+      "all_post_change": {
+       "hours": 513,
+       "rival_exact": 12,
+       "pm_only_exact": 512,
+       "same_prediction_cannot_separate": 12,
+       "predictions_differ": 501,
+       "differ_rival_exact": 0,
+       "differ_pm_only_exact": 500,
+       "differ_days": 2
+      }
+     }
+    }
+   },
+   "suppression": {
+    "all_gases": {
+     "note": "identical to PM-only on every hour with particulates; only an hour without them, after the change is certain, could separate the two",
+     "hours_without_pm_from_rule_date": []
+    },
+    "leading_gas_only": {
+     "hours": 45,
+     "rival_exact": 44,
+     "pm_only_exact": 45,
+     "same_prediction_cannot_separate": 44,
+     "predictions_differ": 1,
+     "differ_rival_exact": 0,
+     "differ_pm_only_exact": 1,
+     "differ_days": 1
+    },
+    "gas_concentration_still_published_on_decisive_hours": 45
+   }
+  }
+ },
+ "day_clustered": {
+  "station_lahore": {
+   "k": 6213,
+   "n": 6227,
+   "days": 66,
+   "pct": 99.78,
+   "day_bootstrap95": [
+    99.64,
+    99.9
+   ]
+  },
+  "station_lahore_table_only": {
+   "k": 6180,
+   "n": 6227,
+   "days": 66,
+   "pct": 99.25,
+   "day_bootstrap95": [
+    98.9,
+    99.54
+   ]
+  },
+  "station_lahore_holdout": {
+   "k": 1343,
+   "n": 1346,
+   "days": 18,
+   "pct": 99.78,
+   "day_bootstrap95": [
+    99.48,
+    100.0
+   ]
+  },
+  "station_network": {
+   "k": 6504,
+   "n": 6524,
+   "days": 14,
+   "pct": 99.69,
+   "day_bootstrap95": [
+    99.58,
+    99.79
+   ]
+  },
+  "city_rule_lahore": {
+   "k": 526,
+   "n": 526,
+   "days": 66,
+   "pct": 100.0,
+   "day_bootstrap95": [
+    100.0,
+    100.0
+   ]
+  },
+  "city_rule_network_multi": {
+   "k": 1674,
+   "n": 1698,
+   "days": 14,
+   "pct": 98.59,
+   "day_bootstrap95": [
+    97.12,
+    99.66
+   ]
+  },
+  "city_rule_network_multi_by_city": {
+   "k": 1674,
+   "n": 1698,
+   "days": 19,
+   "pct": 98.59,
+   "day_bootstrap95": [
+    96.92,
+    99.67
+   ],
+   "unit": "city"
+  },
+  "hours_with_capped_station": {
+   "k": 141,
+   "n": 317,
+   "days": 51,
+   "pct": 44.48,
+   "day_bootstrap95": [
+    35.37,
+    52.81
+   ]
+  },
+  "city_hours_revised": {
+   "k": 145,
+   "n": 1660,
+   "days": 70,
+   "pct": 8.73,
+   "day_bootstrap95": [
+    6.27,
+    11.95
+   ]
+  }
+ },
+ "confusion_500": {
+  "lahore": {
+   "all": {
+    "published_500": {
+     "predicted_500": 638,
+     "predicted_below_500": 2,
+     "no_prediction": 0
+    },
+    "published_below_500": {
+     "predicted_500": 0,
+     "predicted_below_500": 6227,
+     "no_prediction": 0
+    },
+    "published_500_but_predicted_below": [
+     {
+      "station": "LHR-BR",
+      "pkt": "2026-11-08 13:00:00+05:00",
+      "predicted": 224,
+      "pm25": 173.0,
+      "so2": 3278.79
+     },
+     {
+      "station": "LHR-BR",
+      "pkt": "2026-11-08 14:00:00+05:00",
+      "predicted": 223,
+      "pm25": 171.95,
+      "so2": 3514.16
+     }
+    ]
+   },
+   "before_3nov": {
+    "published_500": {
+     "predicted_500": 214,
+     "predicted_below_500": 0,
+     "no_prediction": 0
+    },
+    "published_below_500": {
+     "predicted_500": 0,
+     "predicted_below_500": 2329,
+     "no_prediction": 0
+    },
+    "published_500_but_predicted_below": []
+   },
+   "from_3nov": {
+    "published_500": {
+     "predicted_500": 424,
+     "predicted_below_500": 2,
+     "no_prediction": 0
+    },
+    "published_below_500": {
+     "predicted_500": 0,
+     "predicted_below_500": 3898,
+     "no_prediction": 0
+    },
+    "published_500_but_predicted_below": [
+     {
+      "station": "LHR-BR",
+      "pkt": "2026-11-08 13:00:00+05:00",
+      "predicted": 224,
+      "pm25": 173.0,
+      "so2": 3278.79
+     },
+     {
+      "station": "LHR-BR",
+      "pkt": "2026-11-08 14:00:00+05:00",
+      "predicted": 223,
+      "pm25": 171.95,
+      "so2": 3514.16
+     }
+    ]
+   }
+  },
+  "network": {
+   "all": {
+    "published_500": {
+     "predicted_500": 139,
+     "predicted_below_500": 0,
+     "no_prediction": 0
+    },
+    "published_below_500": {
+     "predicted_500": 0,
+     "predicted_below_500": 6524,
+     "no_prediction": 0
+    },
+    "published_500_but_predicted_below": []
+   },
+   "before_3nov": {
+    "published_500": {
+     "predicted_500": 0,
+     "predicted_below_500": 0,
+     "no_prediction": 0
+    },
+    "published_below_500": {
+     "predicted_500": 0,
+     "predicted_below_500": 0,
+     "no_prediction": 0
+    },
+    "published_500_but_predicted_below": []
+   },
+   "from_3nov": {
+    "published_500": {
+     "predicted_500": 139,
+     "predicted_below_500": 0,
+     "no_prediction": 0
+    },
+    "published_below_500": {
+     "predicted_500": 0,
+     "predicted_below_500": 6524,
+     "no_prediction": 0
+    },
+    "published_500_but_predicted_below": []
+   }
+  }
+ },
+ "half_ties": {
+  "lahore_complete": {
+   "multi_station_hours": 526,
+   "ties": 1,
+   "ties_that_test": 1,
+   "testing_published_half_up": 1,
+   "testing_published_half_even": 0,
+   "testing_days": 1
+  },
+  "network": {
+   "multi_station_hours": 1698,
+   "ties": 658,
+   "ties_that_test": 338,
+   "testing_published_half_up": 333,
+   "testing_published_half_even": 0,
+   "testing_days": 14
+  }
+ }
+}

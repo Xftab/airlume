@@ -458,21 +458,19 @@ CATALOGUE: dict[str, tuple[str, str]] = {
     "col_outdoor_activity": ("outdoor activity", "باہر کی سرگرمی"),
     "col_schools": ("schools", "اسکول"),
     "col_government_action": ("government action", "سرکاری اقدامات"),
-    "caption_graded_sources": ("Compiled from the Punjab Smog Policy 2023, the National "
-                               "Environmental Quality Standards, the WHO Air Quality "
-                               "Guidelines 2021 and the Lahore Smog Commission "
-                               "recommendations 2023-2024. General public-health guidance tied "
-                               "to a band, not medical advice, and not an instruction from any "
-                               "authority. The government-action column records what those "
-                               "documents recommend at each level; it is not a claim about "
-                               "what is being done.",
-                               "پنجاب سموگ پالیسی 2023، نیشنل انوائرنمنٹل کوالٹی اسٹینڈرڈز، "
-                               "عالمی ادارۂ صحت کی فضائی معیار کی ہدایات 2021 اور لاہور "
-                               "سموگ کمیشن کی سفارشات 2023-2024 سے مرتب کیا گیا۔ یہ کسی "
-                               "درجے سے جُڑی عام طبی رہنمائی ہے، طبی مشورہ نہیں، اور کسی "
-                               "ادارے کا حکم بھی نہیں۔ سرکاری اقدامات کا خانہ یہ بتاتا ہے "
-                               "کہ وہ دستاویزات ہر سطح پر کیا سفارش کرتی ہیں؛ یہ دعویٰ نہیں "
-                               "کہ عملاً کیا ہو رہا ہے۔"),
+    "caption_graded_sources": ("Adapted from the Punjab government's health advisory "
+                               "(aqi.punjab.gov.pk) and the US EPA's AQI statements. The school "
+                               "and government lines follow Punjab's weekly district report only "
+                               "in part; early dismissal above 250, odd-even vehicles and a full "
+                               "industrial shutdown are our own additions without a published "
+                               "source. General information, not medical advice, and not an "
+                               "instruction from any authority.",
+                               "حکومتِ پنجاب کے صحت کے ہدایت نامے (aqi.punjab.gov.pk) اور امریکی "
+                               "EPA کے AQI بیانات سے ترمیم کے ساتھ لیا گیا۔ اسکول اور سرکاری "
+                               "اقدامات کی سطریں پنجاب کی ہفتہ وار ضلعی رپورٹ سے صرف جزوی طور پر "
+                               "لی گئی ہیں؛ 250 سے اوپر جلد چھٹی، جفت طاق گاڑیاں اور صنعت کی مکمل "
+                               "بندش ہمارے اپنے اضافے ہیں جن کا کوئی شائع شدہ ماخذ نہیں۔ عام "
+                               "معلومات ہیں، طبی مشورہ نہیں، اور کسی ادارے کا حکم بھی نہیں۔"),
     "caption_portal_advisory_intro": ("The Punjab government publishes a health advisory for "
                                       "each AQI band. This is that advisory, adapted, next to "
                                       "what the air is doing right now. It is not medical "
@@ -493,14 +491,14 @@ CATALOGUE: dict[str, tuple[str, str]] = {
     "caption_scenario_intro": ("How many anti-smog guns it would take to cover an area, under "
                                "assumptions you set. This is arithmetic about coverage, not a "
                                "prediction that the air would improve. Published work on "
-                               "anti-smog guns in Delhi generally finds limited local effect "
-                               "(Gupta et al. 2022). Airlume does not model the effect and "
+                               "anti-smog guns in Delhi (CEEW, 18 Nov 2025) found limited "
+                               "evidence that they work. Airlume does not model the effect and "
                                "does not claim one.",
                                "آپ کے مقرر کردہ مفروضوں پر، کسی علاقے کو ڈھانپنے کے لیے "
                                "کتنی اینٹی سموگ گنیں درکار ہوں گی۔ یہ صرف احاطے کا حساب ہے، "
                                "یہ پیش گوئی نہیں کہ ہوا بہتر ہو جائے گی۔ دہلی میں اینٹی "
                                "سموگ گنوں پر شائع شدہ کام عموماً مقامی اثر محدود پاتا ہے "
-                               "(Gupta et al. 2022)۔ Airlume اس اثر کا ماڈل نہیں بناتا اور "
+                               "(CEEW، 18 نومبر 2025)۔ Airlume اس اثر کا ماڈل نہیں بناتا اور "
                                "نہ ہی اس کا دعویٰ کرتا ہے۔"),
     "label_area": ("Area", "علاقہ"),
     "opt_custom_area": ("Custom area", "اپنی مرضی کا علاقہ"),
@@ -551,10 +549,10 @@ CATALOGUE: dict[str, tuple[str, str]] = {
     "src_cams": ("CAMS model (Open-Meteo)", "CAMS ماڈل (Open-Meteo)"),
     "src_punjab_portal": ("Punjab portal", "پنجاب پورٹل"),
     "src_cams_short": ("CAMS model", "CAMS ماڈل"),
-    "caption_forecast_issued": ("Issued {when} PKT. These are relayed forecasts, not ours; "
-                                "whose they are is always shown.",
-                                "{when} PKT پر جاری کی گئی۔ یہ آگے پہنچائی گئی پیش گوئیاں "
-                                "ہیں، ہماری اپنی نہیں؛ یہ کس کی ہیں، ہمیشہ بتایا جاتا ہے۔"),
+    "caption_forecast_issued": ("Issued {when} PKT. The line marked Forecast is Airlume's own; the "
+                                "others are relayed and each is named.",
+                                "{when} PKT پر جاری کی گئی۔ Forecast والی لکیر Airlume کی "
+                                "اپنی ہے؛ باقی پیش گوئیاں دوسرے اداروں کی ہیں اور ہر ایک کا نام درج ہے۔"),
     "empty_no_observed_history": ("No observed history yet, so no forecast of ours is drawn.",
                                   "ابھی ناپا گیا کوئی ریکارڈ نہیں، اس لیے ہماری اپنی کوئی "
                                   "پیش گوئی نہیں دکھائی گئی۔"),

@@ -37,6 +37,15 @@ def r1(x):
     return None if x is None or (isinstance(x, float) and not np.isfinite(x)) else round(float(x), 1)
 
 
+def full_days(n: int) -> int:
+    """Days of hourly scored rows: a part day counts only with 12 or more rows (361 rows are 15 days, not 16)."""
+    return n // 24 + (1 if n % 24 >= 12 else 0)
+
+
+def with_full_days(by_lead: dict) -> dict:
+    return {lead: {**v, "days_full": full_days(v["n"])} for lead, v in by_lead.items()}
+
+
 def no_nan(o):
     """Replace NaN and +-Infinity with None anywhere in the tree, so the JSON is always valid (allow_nan=False)."""
     if isinstance(o, dict):
@@ -131,8 +140,10 @@ def main(out: Path = OUT) -> int:
         "stations": st,
         "scores": {
             "series": met["series"], "dev_days": met["dev_days"], "holdout_days": met["holdout_days"],
+            # holdout_days and each lead's "days" count calendar days, part days included; the *_full figures are what the page prints
+            "holdout_days_full": full_days(met["holdout_mae"]["1"]["n"]),
             "holdout_from": met["holdout_from_karachi_day"], "chosen": met["chosen"], "dev_mean_mae": met["dev_mean_mae"],
-            "holdout_mae": met["holdout_mae"], "dev_mae": met["dev_mae"],
+            "holdout_mae": with_full_days(met["holdout_mae"]), "dev_mae": met["dev_mae"],
             "vs_old": cmp("holdout_vs_gbm", [f"{l}|gbm_met_src" for l in leads]),
             "vs_persistence": cmp("holdout_vs_persistence", [f"{l}|{m}" for l in leads for m in ("gbm_met_src", "gbm")]),
             "vs_portal": [{"lead": h["lead"], "model": h["model"], "n": h["n"], "days": h["days"], "mae": r1(h["mae_a"]),
