@@ -1279,3 +1279,10 @@ Aftab asked for five reviewers of the UMT documentation, better diagrams, a chec
 - Reviews of the documentation, three rounds, score out of 10: facts 6.0, 8.0, 8.5; citations 6.5, 8.0, 8.3; diagrams and layout 4.0, 6.5, 7.5; template 5.5, 7.5, 8.5; writing 6.0, 7.0, 8.0. The points of the third round were then corrected and not scored again.
 - Tests: 902 passed, 1 skipped in the workspace copy.
 - Next: run `finish_today.bat` before midnight on 25 Dec, so that both plans for days from 26 Dec are dated on GitHub.
+
+## EPA Punjab email not delivered (26 December 2026)
+
+- The email of 24 Dec to support@aqi.punjab.gov.pk **has not been delivered**. Gmail reported "Delivery incomplete" on 24 Dec at 22:39 and again on 26 Dec at 09:54: the server aqi.punjab.gov.pk (31.97.70.173) does not accept mail connections ("No route to host"). Gmail keeps trying for 31 more hours from 09:54. So that email did not reach EPA Punjab.
+- **Sent again** on 26 Dec at about 16:07 PKT from Aftab's UMT Gmail to ddisepa@punjab.gov.pk, Dr Rimsha Anam in Cc, same subject, same short note and same 2-page PDF. Delivery is not confirmed yet: watch for a bounce. If it is delivered and there is no answer by about 16 Jan 2027, send a polite reminder. Record any reply word for word.
+- The forecast plans for days from 26 Dec are on GitHub in time: commit `e55ebf03`, 25 Dec 17:57 PKT.
+- Collection: the last laptop round was at 22:34 on 25 Dec, and none had run by 16:03 on 26 Dec.

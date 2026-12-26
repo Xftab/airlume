@@ -4,6 +4,13 @@ _Last updated: 25 December 2026_
 
 ## Where we are
 
+**26 Dec.**
+
+- The email of 24 Dec to support@aqi.punjab.gov.pk **has not been delivered**. Gmail reported "Delivery incomplete" on 24 Dec at 22:39 and again on 26 Dec at 09:54: the server aqi.punjab.gov.pk (31.97.70.173) does not accept mail connections ("No route to host"). Gmail keeps trying for 31 more hours from 09:54. So that email did not reach EPA Punjab.
+- **Sent again** on 26 Dec at about 16:07 PKT from Aftab's UMT Gmail to ddisepa@punjab.gov.pk, Dr Rimsha Anam in Cc, same subject, same short note and same 2-page PDF. Delivery is not confirmed yet: watch for a bounce. If it is delivered and there is no answer by about 16 Jan 2027, send a polite reminder. Record any reply word for word.
+- The forecast plans for days from 26 Dec are on GitHub in time: commit `e55ebf03`, 25 Dec 17:57 PKT.
+- Collection: the last laptop round was at 22:34 on 25 Dec, and none had run by 16:03 on 26 Dec.
+
 **25 Dec afternoon.** Aftab asked for five reviewers of the UMT documentation, better diagrams, a check of last night's collection, and work on the forecast model.
 
 - Collection: the night of 24 to 25 Dec is complete from 17:00 to 05:00 PKT (13 hours; all 11 stations in 12 of them, 9 at 19:00). No round ran between 05:34 and 12:29, so 06:00 to 11:00 is lost. From 17 Oct to 25 Dec 13:00, 663 of 1,670 hours (39.7%) hold a Lahore station reading.
