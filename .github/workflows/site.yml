@@ -12,6 +12,7 @@ on:
       - "data/archive/**"
       - "docs/site/index.html"
       - "docs/site/copy.json"
+      - "docs/site/og.png"
       - "scripts/build_site_data_2026_12_18.py"
       - "airlume/**"
       - ".github/workflows/site.yml"
@@ -43,7 +44,7 @@ jobs:
         run: |
           mkdir _site
           python scripts/build_site_data_2026_12_18.py --out _site/site-data.json
-          cp docs/site/index.html docs/site/copy.json _site/
+          cp docs/site/index.html docs/site/copy.json docs/site/og.png _site/
           python -c "import json; d = json.load(open('_site/site-data.json')); assert d['now']['aqi'] >= 0 and len(d['forecast']['points']) == 24 and len(d['stations']) == 11"
       - uses: actions/upload-pages-artifact@v3
         with:

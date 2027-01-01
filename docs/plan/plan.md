@@ -1309,3 +1309,30 @@ Aftab asked for five reviewers of the UMT documentation, better diagrams, a chec
 - **Live:** published on 1 Jan 2027 at https://xftab.github.io/airlume/ . The custom domain fxsyndicate.me was removed from the Xftab.github.io repository at Aftab's request, because its certificate was never issued and browsers blocked the page.
 - Corrected after going live: the page said a language model reads the question, but on the public page fixed rules do (the full app uses the model). Station names no longer split at narrow widths.
 - Limit: the page is only as fresh as the laptop's last collection. It shows the age of its data.
+
+## Website version 4 (1 January 2027)
+
+- Aftab asked for a more distinctive website with animation. Five agents built one section each from one art direction ("Look out over Lahore"); the main session merged, corrected and tested it. Website files only; no app, model or data change.
+- New: a view over Lahore whose sky and haze follow the chosen hour and its AQI, with a 24-hour slider and Play; "Plan your time outside" (lowest and highest forecast window, in code); "My area" (station remembered on the device only); 3D columns that rise, and a fly-through; week replay; "Draw yesterday's air", scored only against repeating the 07:00 reading; light and dark choice; bottom menu on phones; share picture; quiet refresh when a newer reading arrives.
+- One chosen hour now drives the whole page. The haze is labelled an illustration, not a measured visibility. Every interval, limit, advisory source and the EPA Punjab credit is kept.
+- Ask box: 67 of 67 check questions read correctly (37 before), but the rules were tuned on the same list. The public page still has no language model.
+- Checked in Chromium at 360, 390 and 1280 px, light and dark, both languages for the top: no sideways scroll, no console errors. **Not checked:** a real phone, Safari, Firefox, a screen reader. A fluent speaker should read the new Roman Urdu.
+- To publish: copy `docs/site/site-workflow.yml` over `.github/workflows/site.yml` (it now also publishes `og.png`), then `publish_site.bat`.
+
+## Website version 5 (1 January 2027)
+
+- Aftab asked for research first, then more creative reasons to come back. Four agents researched (products, habit, Lahore users, creative work: notes kept in `docs/site/research-2027-01-01/`), six built, the main session chose, merged, corrected and tested. Website and its data build only; no model change.
+- **Finding shown on the page:** the archive holds 2,025 consecutive Lahore city hours from 9 Oct 2026 to 1 Jan 2027 08:00 PKT, with no gap, and none is in the Good band; 1,398 (69%) are Unhealthy or worse. City figure, one season only, some hours filled from the portal's 7-day trend.
+- New: My day (saved routines), Call tomorrow morning (the visitor, Airlume and the day before, scored on the next visit), the season picture with week zoom, replay and sound, Punjab now (36 cities, readings only), See the dust (PM2.5 dots at a named station), Lahore window (full screen), install and offline, "Punjab says, WHO says" on masks, "Why does another app show a different number?".
+- Honesty fix: the 80% range at the top now says it held about 7 in 10 in tests. Forecast numbers are drawn hollow, readings solid.
+- Shorter: phone page 9,727 to 7,772 px; the proof, method and checks fold behind one control, nothing deleted. The 3D library (about 577 KB compressed) loads only on tap. Simulated slow phone: number shown in 1.4 s (3.1 to 3.7 s before).
+- No streaks, points or notifications, by choice. Saved choices stay in the visitor's browser, with a clear button.
+- `build_site_data_2026_12_18.py` also writes `season` and `cities`, and puts the page's static files beside the data when it builds elsewhere, so the publishing workflow needs no further change.
+- **Not checked:** a real phone, Safari, real installation, how the sound is heard, a fluent reader of the Roman Urdu. Most other cities hold about 5 of the last 24 hours because the laptop is often off.
+
+## Old readings and a new station (1 January 2027)
+
+- **Collection gap:** no run between 09:34 and at least 12:50 PKT on 1 Jan. The log shows no attempt, so the laptop was asleep or off; the collector itself is healthy.
+- **Website, old readings:** with a reading more than 3 hours old the page still said "Next 24 h" and offered hours that had passed. It now shows the forecast for the present hour ("Forecast for now"), counts only hours still to come, names the hour the forecast was made, and says so when the whole forecast has passed. Checked at 1, 4, 9 and 30 hours.
+- **New station:** Degree College Jaranwala (Faisalabad, portal id 211) has been on the portal since 31 Dec but was not in the registry, so its readings were not saved. Added as NET-211 with the portal's own coordinates. The registry now has 70 stations outside Lahore.
+- **Roman Urdu text restored:** merging version 5 had dropped 281 Roman Urdu strings, so the new parts would have appeared in English. Restored, with a test that every page string exists in both languages.

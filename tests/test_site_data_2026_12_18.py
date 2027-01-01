@@ -47,3 +47,34 @@ def test_part_day_counts_only_with_twelve_rows():
     d = json.loads((ROOT / "docs" / "site" / "site-data.json").read_text(encoding="utf-8"))["scores"]
     assert d["holdout_days_full"] == bsd.full_days(d["holdout_mae"]["1"]["n"])
     assert all(v["days_full"] == bsd.full_days(v["n"]) for v in d["holdout_mae"].values())
+
+
+def test_season_and_cities_blocks():
+    """Season: one value an hour, ends at the latest hour. Cities: 24 values that end with the city's own reading (1 Jan 2027)."""
+    import pandas as pd
+    idx = pd.date_range("2026-12-30", periods=50, freq="h", tz="UTC")
+    s = pd.Series(range(100, 150), index=idx, dtype=float).drop(idx[10])
+    b = bsd.season_block(s)
+    assert len(b["aqi"]) == 50 and b["aqi"][10] is None and b["aqi"][-1] == 149
+    rows = pd.DataFrame({"city_id": "PB-MUX", "source": bsd.serve.PORTAL_SOURCE, "ts": idx[-3:], "aqi": [200, 210, 220]})
+    future = rows.tail(1).assign(ts=idx[-1] + pd.Timedelta(days=300), aqi=1)
+    c = bsd.cities_block(pd.concat([rows, future]), idx[-1])[0]
+    assert c["name"] == "Multan" and c["aqi"] == 220 and len(c["day"]) == 24 and c["day"][-3:] == [200, 210, 220] and c["day"][0] is None
+
+
+def test_every_page_string_exists_in_both_languages():
+    """On 1 Jan 2027 a merge dropped 281 Roman Urdu strings and the page would have fallen back to English without a sign."""
+    import re
+    site = ROOT / "docs" / "site"
+    copy = json.loads((site / "copy.json").read_text(encoding="utf-8")); page = (site / "index.html").read_text(encoding="utf-8")
+    keys = set(re.findall(r'\bTL?\((?:L, )?"([a-z_0-9]+(?:\.[a-z_0-9]+)+)"\s*,', page)) | set(re.findall(r'data-k="([^"]+)"', page))
+
+    def get(tree, path):
+        for k in path.split("."):
+            tree = tree.get(k) if isinstance(tree, dict) else None
+        return tree
+    assert len(keys) > 500
+    for lang in ("en", "ur_roman"):
+        assert [k for k in sorted(keys) if get(copy[lang], k) is None] == []
+    slots = lambda s: set(re.findall(r"\{\w+\}", s)) if isinstance(s, str) else set()
+    assert [k for k in keys if slots(get(copy["en"], k)) != slots(get(copy["ur_roman"], k))] == []

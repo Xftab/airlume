@@ -1,0 +1,18 @@
+{
+  "name": "Airlume: Lahore air quality",
+  "short_name": "Airlume",
+  "description": "Lahore's latest AQI and a 24-hour forecast with its 80% range. A student project; readings by EPA Punjab.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbfaf7",
+  "theme_color": "#fbfaf7",
+  "categories": ["weather", "health"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [{ "name": "Lahore window", "url": "./#window", "icons": [{ "src": "./icon-192.png", "sizes": "192x192" }] }]
+}

@@ -11,6 +11,8 @@ Writes docs/site/site-data.json.
 from __future__ import annotations
 
 import json
+import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -55,6 +57,42 @@ def no_nan(o):
     if isinstance(o, (float, np.floating)) and not np.isfinite(o):
         return None
     return o
+
+
+def season_block(s: pd.Series) -> dict:
+    """Every published Lahore city hour held, as bare integers from the first hour; None where no value is held."""
+    full = s.reindex(pd.date_range(s.index.min(), s.index.max(), freq="h"))
+    return {"from": iso(full.index[0]), "aqi": [None if pd.isna(v) else int(v) for v in full]}
+
+
+def cities_block(city: pd.DataFrame, now: pd.Timestamp) -> list:
+    """The latest published AQI of every other Punjab city, with its last 24 hours. Readings only: no forecast is made for them."""
+    reg = pd.read_csv(ROOT / "data" / "registry" / "cities.csv").set_index("city_id")
+    c = city[(city.source == serve.PORTAL_SOURCE) & city.aqi.notna()].copy()
+    c["ts"] = pd.to_datetime(c.ts, utc=True)
+    c = c[c.ts <= now + pd.Timedelta(hours=1)]
+    out = []
+    for cid, g in c.groupby("city_id"):
+        if cid not in reg.index:
+            continue
+        v = g.drop_duplicates("ts", keep="last").set_index("ts").aqi.sort_index()
+        last = v.index.max()
+        day = v.reindex(pd.date_range(last - pd.Timedelta(hours=23), last, freq="h"))
+        r = reg.loc[cid]
+        out.append({"id": cid, "name": r["name"], "lat": round(float(r.lat), 4), "lon": round(float(r.lon), 4), "aqi": int(v.iloc[-1]),
+                    "at": iso(last), "day": [None if pd.isna(x) else int(x) for x in day]})
+    return sorted(out, key=lambda r: r["name"])
+
+
+STATIC = ("index.html", "copy.json", "og.png", "sw.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png")
+
+
+def copy_static(folder: Path) -> None:
+    """When building somewhere else (the publishing job), put the page's own files beside the data."""
+    for name in STATIC:
+        src = OUT.parent / name
+        if src.exists() and src.parent.resolve() != folder.resolve():
+            shutil.copyfile(src, folder / name)
 
 
 def main(out: Path = OUT) -> int:
@@ -139,6 +177,8 @@ def main(out: Path = OUT) -> int:
         "others": others,
         "week": {"cells": grid, "max": [iso(wmax), int(wk.max())], "min": [iso(wmin), int(wk.min())]},
         "stations": st,
+        "season": season_block(s),
+        "cities": cities_block(city, pd.Timestamp.now(tz="UTC")),
         "scores": {
             "series": met["series"], "dev_days": met["dev_days"], "holdout_days": met["holdout_days"],
             # holdout_days and each lead's "days" count calendar days, part days included; the *_full figures are what the page prints
@@ -170,7 +210,10 @@ def main(out: Path = OUT) -> int:
     }
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(no_nan(data), indent=1, default=str, allow_nan=False), encoding="utf-8")
+    text = json.dumps(no_nan(data), indent=1, default=str, allow_nan=False)
+    text = re.sub(r"\[[^\[\]{}\"]*\]", lambda m: re.sub(r"\s+", "", m.group(0)), text)   # number lists on one line
+    out.write_text(text, encoding="utf-8")
+    copy_static(out.parent)
     print(f"wrote {out} ({out.stat().st_size} bytes); model {model}; origin {iso(origin)}; {len(fc)} forecast hours")
     return 0
 
