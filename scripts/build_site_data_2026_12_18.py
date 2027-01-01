@@ -172,8 +172,9 @@ def main(out: Path = OUT) -> int:
         "built_from": {"generated_pkt": pd.Timestamp.now(tz=TZ).strftime("%Y-%m-%dT%H:%M"), "last_city_hour_pkt": iso(origin)},
         "history": hist,
         "forecast": {"model": model, "caption": caption, "headline": serve.headline(skill, model),
-                     "points": [{"t": iso(r.t), "aqi": int(round(r.aqi)), "lo": None if pd.isna(r.lower) else int(round(r.lower)),
-                                 "hi": None if pd.isna(r.upper) else int(round(r.upper)), "lead": int(r.lead)} for r in fc.itertuples()]},
+                     # the range comes from models of its own, so the estimate can fall just outside it (20:00 and 21:00 on 1 Jan 2027): widen it to hold the estimate, never narrow it
+                     "points": [{"t": iso(r.t), "aqi": int(round(r.aqi)), "lo": None if pd.isna(r.lower) else int(round(min(r.lower, r.aqi))),
+                                 "hi": None if pd.isna(r.upper) else int(round(max(r.upper, r.aqi))), "lead": int(r.lead)} for r in fc.itertuples()]},
         "others": others,
         "week": {"cells": grid, "max": [iso(wmax), int(wk.max())], "min": [iso(wmin), int(wk.min())]},
         "stations": st,
