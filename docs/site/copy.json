@@ -55,7 +55,7 @@
   "hero_h1": "Lahore air quality, now and for the next 24 hours",
   "hero_finding_template": "Airlume expects a low of {low} at {lowTime} and a high of {peak} at {peakTime}.",
   "ask_title": "Ask Airlume, and see Lahore's stations in 3D",
-  "ask_intro": "Ask about Lahore's air in English or Roman Urdu. A language model only fills in a short form; the answer is written by code from the published numbers, and the 3D view moves to show it.",
+  "ask_intro": "Ask about Lahore's air in English or Roman Urdu. On this public page, fixed rules read your question into a short form; in the full Airlume app, a language model fills it. Code writes the answer from the published numbers, and the 3D view moves to show it.",
   "acc": {
    "against": "Against",
    "axis_better": "← Airlume better",
@@ -584,7 +584,7 @@
   "hero_h1": "Lahore ki hawa, abhi aur agle 24 ghante",
   "hero_finding_template": "Airlume ke mutabiq sab se kam {low} ({lowTime}) aur sab se zyada {peak} ({peakTime}) hoga.",
   "ask_title": "Airlume se poochein, aur Lahore ke stations 3D mein dekhein",
-  "ask_intro": "Lahore ki hawa ke baare mein English ya Roman Urdu mein poochein. Language model sirf ek chhota form bharta hai; jawab code published numbers se likhta hai, aur 3D view us jagah chala jata hai.",
+  "ask_intro": "Lahore ki hawa ke baare mein English ya Roman Urdu mein poochein. Is public page par fixed rules aap ke sawal se ek chhota form bharte hain; mukammal Airlume app mein yeh kaam language model karta hai. Jawab code published numbers se likhta hai, aur 3D view us jagah chala jata hai.",
   "acc": {
    "against": "Kis ke muqable mein",
    "axis_better": "← Airlume behtar",

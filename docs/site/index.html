@@ -532,7 +532,7 @@ table.data thead th { font-weight: 600; color: var(--muted); font-size: 13px; }
 .st-list { margin-top: 12px; border-top: 1px solid var(--line); }
 .st-item { border-bottom: 1px solid var(--line); }
 .st-row {
-  width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 200px 5ch 16px; align-items: center; gap: 12px;
+  width: 100%; display: grid; grid-template-columns: minmax(132px, 1fr) minmax(64px, 200px) 5ch 16px; align-items: center; gap: 12px;
   min-height: 52px; padding: 5px 6px; border: 0; background: transparent; text-align: start; border-radius: 10px;
   transition: background-color var(--d2) var(--e-out);
 }
@@ -1090,7 +1090,7 @@ details[open] > :not(summary), .st-item.open .st-more, .steps li.open p, .acc-no
     <div class="wrap">
       <div class="sec-head">
         <h2 class="title" id="ask-title"><span class="t-l" data-k="ask_title">Ask Airlume, and see Lahore's stations in 3D</span><span class="t-s" data-k="ask.title_short">Ask Airlume</span></h2>
-        <p class="lede" data-k="ask_intro">Ask about Lahore's air in English or Roman Urdu. A language model only fills in a short form; the answer is written by code from the published numbers, and the 3D view moves to show it.</p>
+        <p class="lede" data-k="ask_intro">Ask about Lahore's air in English or Roman Urdu. On this public page, fixed rules read your question into a short form; in the full Airlume app, a language model fills it. Code writes the answer from the published numbers, and the 3D view moves to show it.</p>
       </div>
       <form class="askbar" id="ask-form" role="search" onsubmit="return false" novalidate>
         <label class="sr" for="ask-q" data-k="ask.label">Your question about Lahore's air</label>
