@@ -7,7 +7,7 @@ HTML = (Path(__file__).parent / "fixtures" / "lahore_page_2026-10-14.html").read
 
 
 def test_station_table_live_fixture():
-    df = parse_lahore_html(HTML)
+    df = parse_lahore_html(HTML, now=datetime(2026, 10, 14, 5, tzinfo=timezone.utc))
     assert len(df) == 10 and set(df.columns) >= {"co", "so2", "no2", "o3"}
     mr = df[df.station_id == "LHR-MR"].iloc[0]
     assert mr.aqi == 248 and mr.pm25 == 110.7 and mr.ts == datetime(2026, 10, 14, 4, tzinfo=timezone.utc)

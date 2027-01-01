@@ -1,0 +1,52 @@
+# Publishes the Airlume website to GitHub Pages.
+# Runs after every push that changes the data archive (the laptop pushes once an hour),
+# the site files or the code that builds its data. Nothing is committed: the data file is
+# rebuilt from the archive here and only three files are published.
+# EPA Punjab permitted the public archive, with credit, for this non-commercial project.
+name: Publish website
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "data/archive/**"
+      - "docs/site/index.html"
+      - "docs/site/copy.json"
+      - "scripts/build_site_data_2026_12_18.py"
+      - "airlume/**"
+      - ".github/workflows/site.yml"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requirements-site.txt
+      - run: pip install -r requirements-site.txt
+      - name: Build the page data from the archive
+        run: |
+          mkdir _site
+          python scripts/build_site_data_2026_12_18.py --out _site/site-data.json
+          cp docs/site/index.html docs/site/copy.json _site/
+          python -c "import json; d = json.load(open('_site/site-data.json')); assert d['now']['aqi'] >= 0 and len(d['forecast']['points']) == 24 and len(d['stations']) == 11"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

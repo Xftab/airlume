@@ -2,6 +2,38 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 1 January 2027: EPA Punjab grants permission, website prepared for GitHub Pages
+
+- EPA Punjab replied by email. Aftab shared a screenshot on 1 Jan 2027, 07:42 PKT; sender address and date: [to be filled from the email]. Body, word for word:
+
+> Thank you for your email and for informing us about your final-year project, Airlume, being developed under the supervision of Dr. Rimsha Anam at the University of Management and Technology, Lahore.
+>
+> We hereby grant you permission to maintain a public archive of the published AQI readings from aqi.punjab.gov.pk for the purpose of your free, non-commercial academic project. Please ensure that all such data is clearly credited to EPA Punjab.
+>
+> Regarding the details of how the AQI is calculated, we are unable to provide confirmation or guidance on the calculation methodology. You are requested to determine and implement this independently based on publicly available information and your own analysis.
+>
+> We wish you success with your project.
+
+- **What it settles:** the public archive, with credit, for a free and non-commercial project. **What it does not:** the method changes are neither confirmed nor denied. Paper 1 should say the agency was asked and gave no confirmation.
+- Website: new workflow `.github/workflows/site.yml` rebuilds the page data from the archive after every hourly push and publishes three files to GitHub Pages. The footer now credits EPA Punjab. The test page is removed. To publish: `publish_site.bat`.
+- **New Year defect fixed before it stored anything wrong:** a label without a year ("Dec 31, 11:00 PM") read in January was given the new year, a year ahead. Fixed in `airlume/collectors/epa.py`, with tests and a second guard in the site build. The archive was checked: no row is dated in the future.
+- Limit: the page is only as fresh as the laptop's last collection. It shows the age of its data.
+
+## 27 December 2026: re-score, rounding ties explained, Paper 1 supplement
+
+Aftab asked to start the research work, see the results and check what is left.
+
+- Weekly re-score, data to 27 Dec 03:00 PKT. Station AQI: Lahore 99.78% exact of 6,444 station-hours, other cities 99.71% of 7,599. Lahore city rule: 541 of 541 complete hours. City-hours revised after first read: 8.9% of 1,708. No new decisive gas hour since 18 Dec.
+- Hours after the paper's data cut (25 Dec 04:00 to 27 Dec 03:00), nothing refitted: Lahore stations 217 of 217, other cities 1,073 of 1,075, Lahore city rule 15 of 15, multi-station cities 251 of 255 (98.4%).
+- **New finding: the remaining misses are rounding ties.** On the paper's cut, 33 of the 34 misses are hours where the shown concentration ends in 5 at the second decimal, so rounding up or down gives different AQIs. There are 102 such hours; the portal took the upper value in 51 and the lower in 51. Six shown values (for example PM2.5 52.65) were rounded both ways. So the shown value does not fix the AQI in those hours; the likely reason is that the portal computes from more decimals than it shows. Outside ties the function is exact in 12,648 of 12,649; the other miss is the known NO2 reading.
+- **Correction to Paper 1:** the sentence that the portal "probably rounds the same way" as our code is withdrawn. Outside Lahore our rounding is right on 29 of 49 ties, no better than chance. Section 5.1 and the rounding limitation are rewritten. Section 8 now says that the 24 Dec email was not delivered and was sent again on 26 Dec.
+- Paper 1 supplement written: `docs/paper/paper1-supplement-2026-12-27.md`, from `scripts/paper1_supplement_2026_12_27.py`. Annexure IV still needs a check by a second person against page 133; Scopus, Web of Science and Google Scholar are still not searched.
+- Fix: `scripts/w1_rescore_2026_12_10.py` wrote every weekly run over the 10 Dec result file. It now writes a dated file.
+- The two 28-day forecast tests that started on 26 Dec were not scored or looked at.
+- Collection: no laptop round between 03:34 and 19:46 on 27 Dec. From 17 Oct to 27 Dec 03:00, 683 of 1,708 hours (40.0%) hold a Lahore station reading.
+- Tests: 907 passed in the workspace copy.
+- Next: `test.bat`, then `save RoundingTiesAndSupplement`; SITED abstract by 31 Dec; check that the 26 Dec email did not bounce.
+
 ## 26 December 2026: the email to EPA Punjab was not delivered
 
 - The email of 24 Dec to support@aqi.punjab.gov.pk **has not been delivered**. Gmail reported "Delivery incomplete" on 24 Dec at 22:39 and again on 26 Dec at 09:54: the server aqi.punjab.gov.pk (31.97.70.173) does not accept mail connections ("No route to host"). Gmail keeps trying for 31 more hours from 09:54. So that email did not reach EPA Punjab.

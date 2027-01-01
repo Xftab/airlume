@@ -50,7 +50,7 @@
    "This is a student research project, not medical advice."
   ],
   "footer_sources": "Observations and the portal forecast: Punjab EPA portal (aqi.punjab.gov.pk). CAMS forecast: Copernicus Atmosphere Monitoring Service, via Open-Meteo. Weather forecast: Open-Meteo Previous Runs API (CC BY 4.0).",
-  "footer_permission": "Observations are EPA Punjab's published figures, shown for research; permission to redistribute the raw data has been requested.",
+  "footer_permission": "AQI readings: credit to EPA Punjab. It has permitted a public archive of its published readings for this free, non-commercial academic project. Airlume's forecast and calculations are our own, not EPA Punjab's.",
   "footer_medical": "This is a research forecast, not medical advice. For health decisions, follow official guidance and your doctor.",
   "hero_h1": "Lahore air quality, now and for the next 24 hours",
   "hero_finding_template": "Airlume expects a low of {low} at {lowTime} and a high of {peak} at {peakTime}.",
@@ -579,7 +579,7 @@
    "Yeh student research project hai, medical advice nahi."
   ],
   "footer_sources": "Readings aur portal forecast: Punjab EPA portal (aqi.punjab.gov.pk). CAMS forecast: Copernicus Atmosphere Monitoring Service, Open-Meteo ke zariye. Weather forecast: Open-Meteo Previous Runs API (CC BY 4.0).",
-  "footer_permission": "Readings EPA Punjab ke published figures hain, research ke liye dikhaye gaye hain; raw data dobara share karne ki ijazat maangi gayi hai.",
+  "footer_permission": "AQI readings ka credit EPA Punjab ko jata hai. EPA Punjab ne is free, non-commercial academic project ke liye apni published readings ka public archive rakhne ki ijazat di hai. Forecast aur calculations Airlume ki apni hain, EPA Punjab ki nahi.",
   "footer_medical": "Yeh research forecast hai, medical advice nahi. Sehat ke faislon ke liye sarkari hidayat aur apne doctor ki baat maanein.",
   "hero_h1": "Lahore ki hawa, abhi aur agle 24 ghante",
   "hero_finding_template": "Airlume ke mutabiq sab se kam {low} ({lowTime}) aur sab se zyada {peak} ({peakTime}) hoga.",
@@ -1140,4 +1140,4 @@
   },
   "source": "aqi.punjab.gov.pk par shaya ki gayi health advisory se liya gaya (Hukumat-e-Punjab; page par tareekh nahi, 2 Dec 2026 ko parha gaya). Aam maloomat, tibbi mashwara nahi."
  }
-}
+}

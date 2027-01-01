@@ -18,7 +18,7 @@ from __future__ import annotations
 import json
 import re
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -99,6 +99,11 @@ def _parse_updated(text: str, now: datetime | None = None) -> datetime | None:
     year = int(year_s) if year_s else now.year
     local = datetime.strptime(f"{time_s} {mon} {day} {year}", "%I:%M %p %b %d %Y")
     local = local.replace(tzinfo=KARACHI)
+    # 1 Jan 2027: a label without a year, such as "Dec 31, 11:00 PM" read in January, belongs to last
+    # year. A published hour is never more than a day ahead, so a date that is means the wrong year.
+    now = now if now.tzinfo else now.replace(tzinfo=KARACHI)
+    if not year_s and local > now + timedelta(days=1):
+        local = local.replace(year=year - 1)
     return local.astimezone(timezone.utc)
 
 

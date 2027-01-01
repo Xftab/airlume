@@ -61,6 +61,7 @@ def main(out: Path = OUT) -> int:
     city = archive.load_all("city_hourly")
     p = city[(city.city_id == "PB-LHE") & (city.source == serve.PORTAL_SOURCE)].copy()
     p["ts"] = pd.to_datetime(p.ts, utc=True)
+    p = p[p.ts <= pd.Timestamp.now(tz="UTC") + pd.Timedelta(hours=1)]   # a mis-dated row must never become "now"
     s = p.drop_duplicates("ts", keep="last").set_index("ts").sort_index()["aqi"].astype(float)
     origin = s.index.max()
 
