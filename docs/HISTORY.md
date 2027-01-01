@@ -2,6 +2,19 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 1 January 2027, evening: website version 6, rated by a council of judges
+
+- Aftab asked for a loop: a council rates the website, the drawbacks are fixed, new judges rate it again. Round 1, five judges (average out of 10): art director 8.0, creative director 7.7, air-quality data 7.7, engineer 7.6, phone and accessibility 7.5. These are AI reviewers, not visitors. Website files only; no model, app or collection change.
+- **New: "Find me a clean hour".** The page searches back through every hour it holds while the sky clears with the cleanest hour found. On 1 January: no Good hour in 2,029; the clearest was 67 on 15 October, 12:00. Today's advice stays visible during the search.
+- **Top of the page:** what AQI means, how today compares with the season, the saved routine and station as one line. The Now tab always returns to the real reading (it could show a forecast).
+- **Honesty:** the 1-hour result now says 10.0 points closer than the portal [5.5, 15.7] but 2.7 closer than repeating the last reading [0.9, 4.4]. Old readings are never called "now"; over 24 hours old they are called too old to act on. The CAMS line is labelled as a 24-hour average on a US scale and is off at first.
+- **Health:** masks in one block by reader, each line sourced, with the WHO caution for heart and lung patients; the school run shows the advisory's line for children and no longer suggests 04:00.
+- **Ask:** the other Punjab cities, symptoms and fog; a second question always replaces the first.
+- **Design:** sections differ in scale and ground; the season picture is full width with a sky that follows the hour being read; the text is larger; sound and replay removed.
+- **Loading:** the number no longer waits for the text file; longest task on a slowed phone test 700 to 80 ms; a message when JavaScript is off.
+- **Not checked:** a real phone, Safari, Firefox, a screen reader. A fluent reader must still read the Roman Urdu.
+- **Serious fault found by a round 2 judge and fixed before publishing:** the Ask box read an age as an AQI ("meri umar 65 hai, kya shaam ko walk theek hai" was told that 65 is Satisfactory while Lahore read 354). Ages are now never read as AQI, they select the advice for children or older people, and any number asked about is followed by Lahore's real figure. 40 check questions in both languages.
+
 ## 1 January 2027, afternoon: old readings on the website, a new station
 
 - **Collection gap:** no run between 09:34 and at least 12:50 PKT on 1 Jan. The log shows no attempt, so the laptop was asleep or off; the collector itself is healthy.

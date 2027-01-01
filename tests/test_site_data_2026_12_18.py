@@ -28,6 +28,10 @@ def test_snapshot_is_portal_only_and_carries_the_scores(tmp_path):
     assert d["scores"]["chosen"] == met["chosen"] and d["scores"]["holdout_days"] == met["holdout_days"]
     v = {(x["lead"], x["model"]): x for x in d["scores"]["vs_portal"]}
     assert v[(1, "gbm_met_src")]["hi"] < 0                             # the one claimed win
+    # the page says beside that win what repeating the last reading achieves on the same forecasts, and what the model adds to it
+    base, adds = v[(1, "persistence")], next(x for x in d["scores"]["vs_persistence"] if x["lead"] == 1 and x["model"] == met["chosen"])
+    assert base["n"] == v[(1, "gbm_met_src")]["n"] and base["hi"] < 0 and abs(base["diff"]) < abs(v[(1, "gbm_met_src")]["diff"])
+    assert adds["hi"] < 0
     assert len(d["stations"]) == 11 and len(d["week"]["cells"]) <= 168
 
 
@@ -76,5 +80,6 @@ def test_every_page_string_exists_in_both_languages():
     assert len(keys) > 500
     for lang in ("en", "ur_roman"):
         assert [k for k in sorted(keys) if get(copy[lang], k) is None] == []
-    slots = lambda s: set(re.findall(r"\{\w+\}", s)) if isinstance(s, str) else set()
+    # {a12} is {a} on a 12-hour clock: Roman Urdu says "9 se 2 baje" where English writes 21:00 to 02:00
+    slots = lambda s: {x.replace("12}", "}") for x in re.findall(r"\{\w+\}", s)} if isinstance(s, str) else set()
     assert [k for k in keys if slots(get(copy["en"], k)) != slots(get(copy["ur_roman"], k))] == []

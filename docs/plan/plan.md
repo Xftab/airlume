@@ -1336,3 +1336,16 @@ Aftab asked for five reviewers of the UMT documentation, better diagrams, a chec
 - **Website, old readings:** with a reading more than 3 hours old the page still said "Next 24 h" and offered hours that had passed. It now shows the forecast for the present hour ("Forecast for now"), counts only hours still to come, names the hour the forecast was made, and says so when the whole forecast has passed. Checked at 1, 4, 9 and 30 hours.
 - **New station:** Degree College Jaranwala (Faisalabad, portal id 211) has been on the portal since 31 Dec but was not in the registry, so its readings were not saved. Added as NET-211 with the portal's own coordinates. The registry now has 70 stations outside Lahore.
 - **Roman Urdu text restored:** merging version 5 had dropped 281 Roman Urdu strings, so the new parts would have appeared in English. Restored, with a test that every page string exists in both languages.
+
+## Website version 6 (1 January 2027)
+
+- Aftab asked for a loop: a council rates the website, the drawbacks are fixed, new judges rate it again. Round 1, five judges (average out of 10): art director 8.0, creative director 7.7, air-quality data 7.7, engineer 7.6, phone and accessibility 7.5. These are AI reviewers, not visitors. Website files only; no model, app or collection change.
+- **New: "Find me a clean hour".** The page searches back through every hour it holds while the sky clears with the cleanest hour found. On 1 January: no Good hour in 2,029; the clearest was 67 on 15 October, 12:00. Today's advice stays visible during the search.
+- **Top of the page:** what AQI means, how today compares with the season, the saved routine and station as one line. The Now tab always returns to the real reading (it could show a forecast).
+- **Honesty:** the 1-hour result now says 10.0 points closer than the portal [5.5, 15.7] but 2.7 closer than repeating the last reading [0.9, 4.4]. Old readings are never called "now"; over 24 hours old they are called too old to act on. The CAMS line is labelled as a 24-hour average on a US scale and is off at first.
+- **Health:** masks in one block by reader, each line sourced, with the WHO caution for heart and lung patients; the school run shows the advisory's line for children and no longer suggests 04:00.
+- **Ask:** the other Punjab cities, symptoms and fog; a second question always replaces the first.
+- **Design:** sections differ in scale and ground; the season picture is full width with a sky that follows the hour being read; the text is larger; sound and replay removed.
+- **Loading:** the number no longer waits for the text file; longest task on a slowed phone test 700 to 80 ms; a message when JavaScript is off.
+- **Not checked:** a real phone, Safari, Firefox, a screen reader. A fluent reader must still read the Roman Urdu.
+- **Serious fault found by a round 2 judge and fixed before publishing:** the Ask box read an age as an AQI ("meri umar 65 hai, kya shaam ko walk theek hai" was told that 65 is Satisfactory while Lahore read 354). Ages are now never read as AQI, they select the advice for children or older people, and any number asked about is followed by Lahore's real figure. 40 check questions in both languages.
