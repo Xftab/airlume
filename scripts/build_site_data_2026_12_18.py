@@ -26,6 +26,8 @@ from airlume.aqi import band_for  # noqa: E402
 from airlume.forecast import serve  # noqa: E402
 from airlume.insights import portal_advisory as adv  # noqa: E402
 from airlume.pipeline import archive  # noqa: E402
+from airlume.pipeline.registry import KNOWN_AREAS, OSM_AREAS_FILE  # noqa: E402
+from airlume.spatial import field  # noqa: E402
 
 OUT = ROOT / "docs" / "site" / "site-data.json"
 TZ = "Asia/Karachi"
@@ -93,6 +95,31 @@ def copy_static(folder: Path) -> None:
         src = OUT.parent / name
         if src.exists() and src.parent.resolve() != folder.resolve():
             shutil.copyfile(src, folder / name)
+
+
+# area names that are also everyday words in English or Roman Urdu, or the name of another city: never read as a place
+NOT_A_PLACE = {"asal", "bole", "burj", "dhund", "heir", "islamabad", "kacha", "kharak", "mull", "sundar", "theh", "theri"}
+
+
+def areas_block() -> dict:
+    """Lahore places with no station, and the app's tested way of estimating the air there (2 Jan 2027).
+
+    The method, its limits and its measured errors are read from airlume/spatial/field.py, so the page
+    and the app cannot drift apart. Coordinates are OpenStreetMap's; KNOWN_AREAS wins, as in the app.
+    """
+    osm = pd.read_csv(OSM_AREAS_FILE)
+    key = lambda n: " ".join(re.sub(r"[^a-z0-9]+", " ", str(n).lower()).split())
+    places = {key(r.name): [r.name, r.lat, r.lon] for r in osm.itertuples(index=False)}
+    known = {k: v for k, v in KNOWN_AREAS.items() if k not in ("dha", "gulberg")}   # stations answer for these two
+    for k, (lat, lon) in known.items():
+        places[k] = [places[k][0] if k in places else k.title(), lat, lon]
+    places["cantt"] = ["Lahore Cantt", *KNOWN_AREAS["cantt"]]
+    places = {k: v for k, v in places.items() if k and k not in NOT_A_PLACE}
+    # the search key is the name in lower case; it is written out only where the two differ
+    return {"places": [[v[0][:1].upper() + v[0][1:], round(float(v[1]), 4), round(float(v[2]), 4)] + ([] if key(v[0]) == k else [k]) for k, v in sorted(places.items())],
+            "known": sorted(known),
+            "power": field.POWER, "min_stations": field.MIN_STATIONS, "max_km": field.MAX_NEAREST_KM, "at_station_km": field.AT_STATION_KM,
+            "error": [[lo, m] for lo, _, m, _ in field.MEASURED_MAE_BY_LEVEL], "tested": field.VALIDATION}
 
 
 def main(out: Path = OUT) -> int:
@@ -178,6 +205,7 @@ def main(out: Path = OUT) -> int:
         "others": others,
         "week": {"cells": grid, "max": [iso(wmax), int(wk.max())], "min": [iso(wmin), int(wk.min())]},
         "stations": st,
+        "areas": areas_block(),
         "season": season_block(s),
         "cities": cities_block(city, pd.Timestamp.now(tz="UTC")),
         "scores": {

@@ -405,7 +405,20 @@
    "win_gap": "For {low} the same Punjab advisory tells children, older people and people with heart or lung conditions to keep doors and windows closed; its {own} text does not repeat it.",
    "preg": "The Punjab advisory has no line for pregnancy. Ask your doctor; these are its lines for children and older people.",
    "call_umang": "Call Umang, 0311 7786264",
-   "call_1122": "Call Rescue 1122"
+   "call_1122": "Call Rescue 1122",
+   "area_here": "{name}: AQI {aqi} ({band}) at {time} PKT, read at {station} station, which stands there.",
+   "area_est": "{name}: about {aqi} AQI ({band}) at {time} PKT. This is an estimate, because no station stands there.",
+   "area_lab": "{name}, estimate",
+   "area_how": "Averaged over {n} current stations, nearer ones counting more. In tests, estimates at this level missed by about {err} points on average.",
+   "area_cap": "Stations at the portal's 500 cap: {k}. The real figure may be higher.",
+   "area_far": "There are too few current stations near it for an estimate. The nearest, {station}, is {km} km away.",
+   "area_src": "Place positions: OpenStreetMap contributors (ODbL).",
+   "area_city": "This answer is for Lahore as a whole, not {name} alone.",
+   "area_city_est": "This answer is for Lahore as a whole. At {name} the AQI at {time} PKT was about {aqi} ({band}), estimated.",
+   "cmp_est": "{name} about {aqi} ({band}), estimated",
+   "cmp_est_tie": "Estimates like these missed by about {err} points on average in tests, at least as much as the gap between these places, so Airlume cannot say which is cleaner.",
+   "cmp_est_err": "Estimates like these missed by about {err} points on average in tests.",
+   "area_unknown": "Airlume does not know the place you named, so this is the figure for Lahore as a whole."
   },
   "ask": {
    "button": "Ask",
@@ -1749,7 +1762,20 @@
    "win_gap": "{low} ke liye yehi Punjab advisory bachon, buzurgon aur dil ya phephron ke mareezon ko darwaze aur khirkiyan band rakhne ko kehti hai; {own} ke text mein yeh baat dohrai nahi gayi.",
    "preg": "Punjab advisory mein hamal ke liye koi alag baat nahi. Apne doctor se poochein; yeh us ki bachon aur buzurgon wali hidayat hai.",
    "call_umang": "Umang ko call karein, 0311 7786264",
-   "call_1122": "Rescue 1122 ko call karein"
+   "call_1122": "Rescue 1122 ko call karein",
+   "area_here": "{name}: {time} PKT par AQI {aqi} ({band}). Yeh reading wahin maujood {station} station ki hai.",
+   "area_est": "{name}: {time} PKT par AQI taqreeban {aqi} ({band}). Yeh andaza hai, kyunke wahan koi station nahi.",
+   "area_lab": "{name}, andaza",
+   "area_how": "Yeh {n} current stations ki ausat hai, qareeb wale stations ka hissa zyada hai. Tests mein is satah par andaza ausatan {err} points ghalat nikla.",
+   "area_cap": "Portal ki 500 ki had par stations: {k}. Asal figure is se zyada ho sakta hai.",
+   "area_far": "Andaze ke liye wahan ke qareeb current stations kam hain. Sab se qareeb {station} hai, {km} km door.",
+   "area_src": "Jagahon ki positions: OpenStreetMap contributors (ODbL).",
+   "area_city": "Yeh jawab poore Lahore ke liye hai, sirf {name} ke liye nahi.",
+   "area_city_est": "Yeh jawab poore Lahore ke liye hai. {name} mein {time} PKT par AQI taqreeban {aqi} ({band}) tha, yeh andaza hai.",
+   "cmp_est": "{name} taqreeban {aqi} ({band}), andaza",
+   "cmp_est_tie": "Tests mein aise andaze ausatan {err} points ghalat nikle, jo in jagahon ke farq se kam nahi, is liye Airlume nahi bata sakta ke kaunsi jagah zyada saaf hai.",
+   "cmp_est_err": "Tests mein aise andaze ausatan {err} points ghalat nikle.",
+   "area_unknown": "Airlume ko yeh jagah nahi mili, is liye yeh figure poore Lahore ka hai."
   },
   "ask": {
    "button": "Poochein",

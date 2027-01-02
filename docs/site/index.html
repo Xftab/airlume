@@ -4736,11 +4736,55 @@ const kn = T("dust.kn", "{n}: {name}"), names = !du.st.mine && du.st.tie.length 
   /* one language per answer: Roman Urdu for a Roman Urdu question, English for an English one, otherwise the page language */
   function isEnglish(q) { return /\b(what|is|are|was|were|the|will|how|which|when|where|why|can|should|air|today|tomorrow|tonight|yesterday|now|best|worst|better|worse|station|forecast|safe|morning|evening|night|hours?|ago|than|it|be|this|week|highest|lowest|compare|and|at|am|pm|in|on|of|for|my|me|do|does|did|with|about|show|tell|area|aqi)\b/i.test(q); }
   function qLang(q) { return isRomanUrdu(q) ? "ur_roman" : isEnglish(q) ? "en" : (state.lang === "ur_roman" ? "ur_roman" : "en"); }
-  /* well-known Lahore areas that are not stations: names only. No coordinates are stored, so no distance is claimed. */
-  const AREAS = { "township": "Township", "johar town": "Johar Town", "model town": "Model Town", "iqbal town": "Iqbal Town",
-    "garden town": "Garden Town", "bahria town": "Bahria Town", "cantt": "Lahore Cantt", "anarkali": "Anarkali",
-    "wapda town": "Wapda Town", "valencia": "Valencia", "faisal town": "Faisal Town", "samanabad": "Samanabad" };
-  function areaInText(q) { const ql = " " + q.toLowerCase() + " "; for (const k in AREAS) if (ql.includes(k)) return { name: AREAS[k] }; return null; }
+  /* Lahore places with no station: OpenStreetMap names and positions, built into the data file with the app's tested estimate
+     (airlume/spatial/field.py). Every place named in a question, in the order it was written; the longest name wins. */
+  const areaKey = q => q.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  let areaIdx = null;
+  function areaIndex() {
+    const A = state.data.areas;
+    if (!A || !A.places) return null;
+    if (!areaIdx || areaIdx.A !== A) {
+      const by = new Map(A.places.map(p => [p[3] || areaKey(p[0]), { name: p[0], lat: p[1], lon: p[2] }]));
+      areaIdx = { A, by, known: new Set(A.known), max: Math.max(...[...by.keys()].map(k => k.split(" ").length)) };
+    }
+    return areaIdx;
+  }
+  /* a one-word village name needs a word of place beside it ("in Chung", "Chung mein"), because many are also names or words */
+  const PLACE_BEFORE = /^(in|at|of|near|around|for|from|to)$/, PLACE_AFTER = /^(mein|main|me|mai|ki|ka|ke|ko|par|pe|se|aqi|air|hawa)$/;
+  function areasInText(q) {
+    const X = areaIndex(), w = areaKey(q).split(" "), out = [];
+    if (!X) return out;
+    for (let i = 0; i < w.length; i++) {
+      let hit = null, n = Math.min(X.max, w.length - i);
+      for (; n > 0 && !hit; n--) {
+        const k = w.slice(i, i + n).join(" "), a = X.by.get(k);
+        if (a && (n > 1 || X.known.has(k) || w.length === 1 || k.length > 3 && (PLACE_BEFORE.test(w[i - 1] || "") || PLACE_AFTER.test(w[i + 1] || "")))) hit = { a, k, n };
+      }
+      /* the places people ask about most, written as one word or with a slip: "modeltown", "modal town" */
+      if (!hit) for (const k of X.known) {
+        if (!k.includes(" ")) continue;
+        const m = k.split(" ").length, two = w.slice(i, i + m).join(" ");
+        if (w[i] === k.replace(/ /g, "")) { hit = { a: X.by.get(k), k: w[i], n: 1 }; break; }
+        if (w.length - i >= m && two[0] === k[0] && / town$/.test(k) && / (town|twon|town)$/.test(two) && lev(two, k) <= (k.length >= 10 ? 2 : 1)) { hit = { a: X.by.get(k), k: two, n: m }; break; }
+      }
+      /* where a station answers to the name (Gulberg, Wagah), its reading wins; the other DHA phases are places of their own */
+      if (hit && stationsInText(hit.k).length && !(/^dha ph/.test(hit.k) && !/ (6|vi)\b/.test(hit.k))) { i += hit.n - 1; continue; }
+      if (hit) { if (!out.some(x => x.name === hit.a.name)) out.push(Object.assign({ said: hit.k }, hit.a)); i += hit.n - 1; }
+    }
+    return out;
+  }
+  /* the air at a place with no station: every current station, nearer ones counting more. Tested by leaving each station out in turn. */
+  function areaEstimate(a) {
+    const A = state.data.areas, flat = (x, y) => Math.hypot((x.lat - y.lat) * 111.32, (x.lon - y.lon) * 111.32 * Math.cos((x.lat + y.lat) / 2 * Math.PI / 180));
+    if (!A || !isNum(a.lat)) return null;
+    const xs = liveStations().filter(s => isNum(s.aqi)).map(s => ({ s, km: flat(a, s) })).sort((x, y) => x.km - y.km);
+    if (!xs.length) return null;
+    const near = xs[0], e = { near: near.s, km: near.km, n: xs.length, capped: xs.filter(x => x.s.aqi >= 500).length };
+    if (near.km <= A.at_station_km) return Object.assign(e, { v: near.s.aqi, here: true });
+    if (xs.length < A.min_stations || near.km > A.max_km) return e;
+    const w = xs.map(x => 1 / Math.pow(Math.max(x.km, .1), A.power)), v = Math.round(xs.reduce((t, x, i) => t + w[i] * x.s.aqi, 0) / w.reduce((t, x) => t + x, 0));
+    return Object.assign(e, { v, err: Math.round(A.error.filter(r => v >= r[0]).pop()[1]) });
+  }
   const WEEKDAYS = [["sunday", "itwar", "itwaar"], ["monday", "peer", "pir"], ["tuesday", "mangal"], ["wednesday", "budh"], ["thursday", "jumerat", "jumeraat"], ["friday", "juma", "jumma"], ["saturday", "hafta ke din", "sanichar"]];
   const STOP = /\b(is|the|a|an|in|at|air|aqi|hawa|ki|ka|ke|which|what|how|better|worse|cleaner|more|less|polluted|than|now|abhi|ya|or|vs|versus|and|aur|compare|compared|to|with|mein|kya|hai|kaisi|kaisa)\b/g;
   /* "6 pm", "shaam 6 baje", "raat 2 baje": the hour of the day (0 to 23) a question names, or null */
@@ -4784,7 +4828,9 @@ const kn = T("dust.kn", "{n}: {name}"), names = !du.st.mine && du.st.tie.length 
       .replace(/\b(1?\d)(?= (tonight|in the (morning|evening|afternoon))\b)/gi, "$1 baje").replace(/\bat (1?\d)\b(?!\s*(am|pm|ba[j]|:|\d))/gi, "at $1 baje");
     const nq = normalise(q);
     /* "aaj kal hawa kaisi hai" means nowadays, not tomorrow ("aaj kal se behtar" still compares today with yesterday) */
-    const ql = /\b(will|hoga|hogi|honge|rahega|rahegi|rahenge|gi|ga|ge)\b/.test(nq.text) ? nq.text : nq.text.replace(/\b(aaj ?kal|aajkal)\b(?!\s+(se|ke|ki|aur|ya)\b)/g, "abhi");
+    const ql0 = /\b(will|hoga|hogi|honge|rahega|rahegi|rahenge|gi|ga|ge)\b/.test(nq.text) ? nq.text : nq.text.replace(/\b(aaj ?kal|aajkal)\b(?!\s+(se|ke|ki|aur|ya)\b)/g, "abhi");
+    /* a place's own words are not part of the question: "model" in Model Town is not the forecast model, "garden" is not a plan */
+    const areas = areasInText(q0), ql = areas.reduce((t, a) => t.replace(new RegExp("\\b" + a.said.replace(/ /g, "[^a-z0-9]+") + "\\b", "g"), " "), ql0);
     const sts = stationsInText(ql), st = sts[0] || null;
     let win = null;
     if (/\bschool\b/.test(ql)) win = "school";
@@ -4866,7 +4912,7 @@ const kn = T("dust.kn", "{n}: {name}"), names = !du.st.mine && du.st.tie.length 
     const num = (ql.match(/\b(\d{1,3})\b(?!\s*(h\b|hr|hour|ghant|am|pm|baj|:))/) || [])[1];
     /* a city with a reading on this page first, then the ones it has nothing for */
     const pc = !st && cityInText(q), oc = pc ? pc.name : !st && OTHER_CITIES.find(c => new RegExp("\\b" + c + "\\b").test(ql));
-    const area = !st && areaInText(ql);
+    const area = !st && areas[0] || null;
     const CT = /(better|worse|behtar|bura|buri|kharab|cleaner|dirtier|saaf)\b.*(than|\bse\b|today|aaj|now|abhi|yesterday|tonight|raat|tomorrow|kal|later)|(tonight|tomorrow|kal|raat|later).*(better|worse|behtar|kharab|bura|buri)\b/;
     const sides = ql.split(/\bvs\.?\b|\bversus\b|\bor\b|\band\b|\baur\b|\bya\b|\bcompared? (?:to|with)\b/).map(x => x.trim()).filter(Boolean);
     let intent = "unknown", order = null, guess = false, places = null, topic = null, turn = false, ends = false;
@@ -4928,7 +4974,11 @@ const kn = T("dust.kn", "{n}: {name}"), names = !du.st.mine && du.st.tie.length 
     else if (past) intent = "past";
     /* week superlatives before trend: "highest this week" is about the last 7 days */
     else if (/(highest|peak|lowest|max|min|worst|best).*(week|hafte|7 din)|(week|hafte).*(highest|peak|lowest)/.test(ql)) intent = "week";
-    else if (age == null && !/\b(kg|rupees?|rs|price|qeemat|house|ghar|bus|number|degree|pm)\b/.test(ql) && (/^\W*is (?:an? |aqi )*\d{2,3} (good|bad|safe|ok|okay|high|normal)\b/.test(ql) || /(\bmean|meaning|matlab|what is an? aqi|aqi kya hai|what does)/.test(ql) || !who && !healthW.test(ql.replace(/\b(theek|thik|safe|khatarnak|nuksan)\b/g, "")) && /\b\d{2,3}\b(?!\s*(h\b|hr|hour|ghant|am|pm|baj|:)).*\b(kya|matlab|mean)\b/.test(ql))) intent = "explain";
+    else if (!area && !sts.length && age == null && !/\b(kg|rupees?|rs|price|qeemat|house|ghar|bus|number|degree|pm)\b/.test(ql) && (/^\W*is (?:an? |aqi )*\d{2,3} (good|bad|safe|ok|okay|high|normal)\b/.test(ql) || /(\bmean|meaning|matlab|what is an? aqi|aqi kya hai|what does)/.test(ql) || !who && !healthW.test(ql.replace(/\b(theek|thik|safe|khatarnak|nuksan)\b/g, "")) && /\b\d{2,3}\b(?!\s*(h\b|hr|hour|ghant|am|pm|baj|:)).*\b(kya|matlab|mean)\b/.test(ql))) intent = "explain";
+    /* two places, at least one without a station: each gets its reading or its estimate */
+    else if (areas.length && areas.length + sts.length >= 2 && /\b(better|worse|cleaner|dirtier|safer|than|behtar|kharab|saaf|ganda|gandi|bura|buri|zyada|kam|muqabl\w*|vs|versus|or|ya|aur|and|compare\w*)\b/.test(ql)) {
+      intent = "compare"; places = [...new Set(sts.map(x => x.name).concat(areas.map(x => x.name)))].slice(0, 3);
+    }
     else if (sts.length >= 2 && /\b(better|worse|cleaner|dirtier|safer|than|behtar|kharab|saaf|ganda|gandi|bura|buri|zyada|kam|muqabl\w*|vs|versus|or|ya|aur|and|compare\w*)\b/.test(ql) && win == null && lead == null && day !== "tomorrow") {
       intent = "compare"; places = [...new Set(sts.map(x => x.name))].slice(0, 3);
     }
@@ -5294,10 +5344,11 @@ const kn = T("dust.kn", "{n}: {name}"), names = !du.st.mine && du.st.tie.length 
       out.cam = list[0].id;
       out.show = { label: TL(L, "ans.show_station", "Show the station"), go: () => { selectStation(list[0].id, true); focusRow(list[0].id); } };
     } else if (f.intent === "compare") {
-      const named = (f.places || []).map(pn => d.stations.find(s => s.name === pn) || pn);
+      const est = pn => { const p = ((d.areas && d.areas.places) || []).find(x => x[0] === pn), a = p && { name: p[0], lat: p[1], lon: p[2] }, e = a && areaEstimate(a); return e && isNum(e.v) ? e : null; }, named = (f.places || []).map(pn => d.stations.find(s => s.name === pn) || pn);
       const sts = named.filter(x => typeof x === "object" && stState(x) !== "none");
       const parts = named.map(x => typeof x === "object"
         ? (stState(x) === "none" ? fill(TL(L, "ans.cmp_none", "{name}: no reading"), { name: x.name }) : fill(TL(L, "ans.cmp_one", "{name} {aqi} ({band}){old}"), { name: x.name, aqi: aqiStr(x.aqi), band: bn(x.aqi), old: stState(x) === "stale" ? " · " + fill(TL(L, "ans.cmp_old", "from {when}, not current"), { when: whenStr(parseT(x.at), L) }) : "" }))
+        : est(x) ? fill(TL(L, "ans.cmp_est", "{name} about {aqi} ({band}), estimated"), { name: x, aqi: aqiStr(est(x).v), band: bn(est(x).v) })
         : fill(TL(L, "ans.cmp_notst", "{name} is not one of Lahore's {n} monitoring stations, so Airlume has no reading there"), { name: x, n: nSt }));
       out.main = parts.join("; ") + ".";
       const live2 = sts.filter(x => stState(x) === "live").sort((a, b) => b.aqi - a.aqi);
@@ -5307,6 +5358,13 @@ const kn = T("dust.kn", "{n}: {name}"), names = !du.st.mine && du.st.tie.length 
         if (cd2 && !cd2.unknown && cd2.d > 0) out.lines.push(fill(cd2.least ? TL(L, "ans.cmp_diff_least", "{hi} is at least {d} points higher than {lo}.") : TL(L, "ans.cmp_diff", "{hi} is {d} points higher than {lo}."), { hi: hi2.name, lo: lo2.name, d: cd2.d }));
       }
       out.lines.push(TL(L, "ans.station_note", "Airlume forecasts the city figure only, not single stations."));
+      /* an estimate cannot rank two places closer together than its own error */
+      const es = named.filter(x => typeof x === "string").map(est).filter(Boolean);
+      if (es.length) {
+        const m = Math.max(...es.map(e => e.err || 0)), vs = es.map(e => e.v).concat(live2.map(x => x.aqi)), gap = Math.max(...vs) - Math.min(...vs);
+        if (m) out.lines.unshift(fill(vs.length > 1 && gap <= m ? TL(L, "ans.cmp_est_tie", "Estimates like these missed by about {err} points on average in tests, at least as much as the gap between these places, so Airlume cannot say which is cleaner.") : TL(L, "ans.cmp_est_err", "Estimates like these missed by about {err} points on average in tests."), { err: m }));
+        out.lines.push({ src: TL(L, "ans.area_src", "Place positions: OpenStreetMap contributors (ODbL).") });
+      }
       if (sts[0]) { out.cam = sts[0].id; out.show = { label: TL(L, "ans.show_station", "Show the station"), go: () => { selectStation(sts[0].id, true); focusRow(sts[0].id); } }; }
     } else if (f.intent === "explain") {
       const v = isNum(f.number) ? f.number : d.now.aqi, b0 = band(v);
@@ -5556,13 +5614,42 @@ const kn = T("dust.kn", "{n}: {name}"), names = !du.st.mine && du.st.tie.length 
     out.t = snT(i);
     out.show = { label: TL(L, "ans.show_season", "Show in the season picture"), go: () => { scrollToEl($("#week")); setTimeout(() => wkFocusT(snT(i)), reduced() ? 0 : 450); } };
   }
-  /* a neighbourhood that is not a station: say so, give the city figure, and point to the station list (no distances: area centres are not in the data) */
-  function areaLines(a, L, out, rank, nSt, bn, nowMs, asLine) {
-    const head = fill(TL(L, "ans.area_not", "{name} is not one of Lahore's {n} monitoring stations, so Airlume has no reading there."), { name: a.name, n: nSt });
-    out.main = head;
-    const d = state.data;
-    if (isNum(d.now.aqi)) out.lines.push(fill(TL(L, "ans.st_city", "The city AQI at {time} PKT is {aqi} ({band})."), { time: atStr(nowMs), aqi: aqiStr(d.now.aqi), band: bn(d.now.aqi) }));
-    out.show = { label: TL(L, "ans.show_list", "See all stations"), go: () => { const el = $("#st-list"); if (el) { scrollToEl(el, "start"); focusTo(el.querySelector(".st-row") || el); } } };
+  /* a place with no station: the estimate first, always called one, with its tested error and the nearest real reading.
+     Too few stations, or too far from all of them: no number, and the answer says so. */
+  function areaLines(a, L, out, rank, nSt, bn, nowMs) {
+    const d = state.data, e = areaEstimate(a), time = atStr(nowMs), city = () => { if (isNum(d.now.aqi)) out.lines.push(fill(TL(L, "ans.st_city", "The city AQI at {time} PKT is {aqi} ({band})."), { time, aqi: aqiStr(d.now.aqi), band: bn(d.now.aqi) })); };
+    if (e && e.here) {
+      out.main = fill(TL(L, "ans.area_here", "{name}: AQI {aqi} ({band}) at {time} PKT, read at {station} station, which stands there."), { name: a.name, aqi: aqiStr(e.v), band: bn(e.v), time, station: e.near.name });
+      city();
+    } else if (e && isNum(e.v)) {
+      out.main = fill(TL(L, "ans.area_est", "{name}: about {aqi} AQI ({band}) at {time} PKT. This is an estimate, because no station stands there."), { name: a.name, aqi: aqiStr(e.v), band: bn(e.v), time });
+      out.val = { v: e.v, label: fill(TL(L, "ans.area_lab", "{name}, estimate"), { name: a.name }) };
+      out.lines.push(fill(TL(L, "ans.st_next", "Nearest current station: {name}, {km} km away, AQI {aqi} ({band})."), { name: e.near.name, km: e.km < 9.95 ? e.km.toFixed(1) : Math.round(e.km), aqi: aqiStr(e.near.aqi), band: bn(e.near.aqi) }));
+      out.lines.push(fill(TL(L, "ans.area_how", "Averaged over {n} current stations, nearer ones counting more. In tests, estimates at this level missed by about {err} points on average."), { n: e.n, err: e.err }));
+      if (e.capped) out.lines.push(fill(TL(L, "ans.area_cap", "Stations at the portal's 500 cap: {k}. The real figure may be higher."), { k: e.capped }));
+      city();
+    } else {
+      out.main = fill(TL(L, "ans.area_not", "{name} is not one of Lahore's {n} monitoring stations, so Airlume has no reading there."), { name: a.name, n: nSt });
+      if (e) out.lines.push(fill(TL(L, "ans.area_far", "There are too few current stations near it for an estimate. The nearest, {station}, is {km} km away."), { station: e.near.name, km: Math.round(e.km) }));
+      city();
+    }
+    if (isNum(a.lat)) out.lines.push({ src: TL(L, "ans.area_src", "Place positions: OpenStreetMap contributors (ODbL).") });
+    out.show = e ? { label: TL(L, "ans.show_nearest", "Show the nearest station"), go: () => { selectStation(e.near.id, true); focusRow(e.near.id); } }
+      : { label: TL(L, "ans.show_list", "See all stations"), go: () => { const el = $("#st-list"); if (el) { scrollToEl(el, "start"); focusTo(el.querySelector(".st-row") || el); } } };
+  }
+  /* "aqi in Raiwind": a place this page does not know gets the city figure, and is told so */
+  const NOT_PLACE = /^(lahore|punjab|pakistan|the|my|our|this|that|here|there|now|today|city|morning|evening|night|afternoon|air|aqi|hawa|general|urdu|english|winter|summer|season|points?|numbers?|all|least|best|worst|home|school|office|work|ghar|shehar|shahar|sheher|yahan|wahan|abhi|aaj|kal|subah|shaam|raat|dopahar|sardi|garmi|hours?|ghante|ilaqe|area)$/;
+  function unknownPlace(f, q) {
+    if (f.intent !== "now" || f.area || f.station) return "";
+    const k = areaKey(q), m = k.match(/\b(?:in|at|near)\s+([a-z]{4,})(?:\s+[a-z]+)?(?:\s+(?:now|today))?$/) || k.match(/\b([a-z]{4,})\s+(?:mein|main)\b/);
+    return !m || NOT_PLACE.test(m[1]) ? "" : TL(f.language, "ans.area_unknown", "Airlume does not know the place you named, so this is the figure for Lahore as a whole.");
+  }
+  /* advice, forecasts and past hours are for the whole city: say so when the question named a place, and give its estimate */
+  function areaNote(f) {
+    if (!f.area || !["now", "forecast", "health", "past", "best_time", "worst_time", "compare_time", "trend", "week", "why", "pollutant"].includes(f.intent) || ["urgent", "symptom", "crisis", "fog"].includes(f.topic)) return "";
+    const L = f.language, e = areaEstimate(f.area), d = state.data;
+    if (!e || !isNum(e.v)) return fill(TL(L, "ans.area_city", "This answer is for Lahore as a whole, not {name} alone."), { name: f.area.name });
+    return fill(TL(L, "ans.area_city_est", "This answer is for Lahore as a whole. At {name} the AQI at {time} PKT was about {aqi} ({band}), estimated."), { name: f.area.name, time: atStr(parseT(d.now.at)), aqi: aqiStr(e.v), band: bandName(band(e.v)) });
   }
   /* a station row: shown in the list (expanded if needed), centred in the window and focused */
   function focusRow(id) {
@@ -5661,7 +5748,8 @@ const kn = T("dust.kn", "{n}: {name}"), names = !du.st.mine && du.st.tie.length 
     return b;
   }
   function renderAnswer(q, form, by, fresh) {
-    const res = writeAnswer(form);
+    const res = writeAnswer(form), an = areaNote(form) || unknownPlace(form, q);
+    if (an) res.lines.unshift(an);
     /* a reading more than a day old is not something to act on: say so first, on every answer that leans on it */
     /* help first: the line in both languages, and a button that dials; nothing about the air for someone in crisis */
     const dial = (n, k, en) => ({ label: TL(form.language, k, en), go: () => { location.href = "tel:" + n; } });
@@ -5738,7 +5826,7 @@ const kn = T("dust.kn", "{n}: {name}"), names = !du.st.mine && du.st.tie.length 
     }
     /* the answer's language and any named neighbourhood come from the question itself, whoever filled the form */
     form.language = qLang(q);
-    if (!form.area) { const a = areaInText(q); if (a) form.area = a; }
+    if (!form.area) { const a = areasInText(q)[0]; if (a) form.area = a; }
     if (!sampleFn) await new Promise(r => setTimeout(r, reduced() ? 0 : MOTION.d1));
     if (askNext != null) { const n = askNext; askNext = null; busy = false; return ask(n); }
     const res = safe("answer", () => renderAnswer(q, form, by, true)) || {};

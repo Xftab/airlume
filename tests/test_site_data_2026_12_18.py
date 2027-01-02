@@ -83,3 +83,20 @@ def test_every_page_string_exists_in_both_languages():
     # {a12} is {a} on a 12-hour clock: Roman Urdu says "9 se 2 baje" where English writes 21:00 to 02:00
     slots = lambda s: {x.replace("12}", "}") for x in re.findall(r"\{\w+\}", s)} if isinstance(s, str) else set()
     assert [k for k in keys if slots(get(copy["en"], k)) != slots(get(copy["ur_roman"], k))] == []
+
+
+def test_places_without_a_station_use_the_apps_own_method():
+    """2 Jan 2027: the page said "no reading there" for Model Town while the app had estimated it since 4 Dec."""
+    import re
+
+    from airlume.pipeline.registry import Registry
+    from airlume.spatial import field
+    a, reg = bsd.areas_block(), Registry.load()
+    by = {(p[3] if len(p) > 3 else " ".join(re.sub(r"[^a-z0-9]+", " ", p[0].lower()).split())): tuple(p[:3]) for p in a["places"]}
+    assert len(by) == len(a["places"]) > 1000
+    for name in ("Model Town", "Johar Town", "Bahria Town", "Shadman"):
+        _, lat, lon = reg.area_point(name, "PB-LHE")
+        assert by[name.lower()] == (name, lat, lon), name
+    assert (a["power"], a["min_stations"], a["max_km"], a["at_station_km"]) == (field.POWER, field.MIN_STATIONS, field.MAX_NEAREST_KM, field.AT_STATION_KM)
+    assert [m for _, m in a["error"]] == [field.mae_for_level(v)[0] for v in (100, 250, 350, 450)]
+    assert not {"dhund", "islamabad", "gulberg", "dha"} & set(a["known"]) and "dhund" not in by   # dhund is fog

@@ -2,6 +2,15 @@
 
 Newest first. Each entry records what was decided and why.
 
+## 2 January 2027: the website answers for places with no station
+
+- Aftab asked the website "what is the AQI in Model Town" and got no answer. The app has estimated places with no station since 4 December, but the website's Ask box is separate code. On 24 December it was made to say "no reading there", because area positions typed from memory had been removed. So the earlier fix never reached the website.
+- **Fixed:** the Ask box now gives the app's estimate: every current station averaged, nearer ones counting more. Method, limits and tested errors are read from `airlume/spatial/field.py` when the page data is built, and positions from `data/registry/lahore_areas_osm.csv` (OpenStreetMap, credited in the answer). On five places the page and the app gave the same number.
+- At 10:00 on 2 January: Model Town about 381, called an estimate, with the nearest station (Gulberg III, 3.2 km, 364), the average test error at that level (57 points; 113 above AQI 400) and the city figure (406).
+- **Also fixed:** "modeltown" and "modal town"; over 1,100 more places, such as Shadman, which silently got the city figure; DHA Phase 5, which got the Phase 6 reading; "compare Model Town and Johar Town", which was answered with the accuracy of the forecast model because of the word "model"; "Sabzazar mein aqi kya hai", which explained AQI. Two places closer together than the error are not ranked. Advice and forecasts say they are for the whole city. A place the page does not know (Raiwind) is now said to be unknown.
+- Unchanged: station names still give the station's own reading, and emergency answers come first. Of 232 other questions, 231 answers are identical before and after; the other now names its place. Page data grows by about 16 KB compressed. No model, collection or app change.
+- **Limits:** the estimate knows nothing about roads, kilns or wind; its error was measured on Lahore stations from 14 October to 2 December only; above AQI 400 it is no better than the nearest station. Urdu script is still not read. A fluent reader should check the 13 new Roman Urdu lines.
+
 ## 1 January 2027, evening: website version 6, rated by a council of judges
 
 - Aftab asked for a loop: a council rates the website, the drawbacks are fixed, new judges rate it again. Round 1, five judges (average out of 10): art director 8.0, creative director 7.7, air-quality data 7.7, engineer 7.6, phone and accessibility 7.5. These are AI reviewers, not visitors. Website files only; no model, app or collection change.
